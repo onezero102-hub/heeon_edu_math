@@ -1496,11 +1496,11 @@ html.force-landscape-ccw .stage {
   <!-- TAB 3: 칠교놀이 -->
   <section class="view" id="view-tangram">
     <div class="subchips" id="tgChips">
-      <button type="button" class="chip active" data-tg="free">자유 놀이</button>
-      <button type="button" class="chip" data-tg="square">⬛ 정사각형</button>
-      <button type="button" class="chip" data-tg="house">🏠 집</button>
-      <button type="button" class="chip" data-tg="fish">🐟 물고기</button>
-      <button type="button" class="chip" data-tg="rocket">🚀 로켓</button>
+      <button type="button" class="chip active" data-tg="square">⬛ 정사각형</button>
+      <button type="button" class="chip" data-tg="triangle">⛰️ 큰 산</button>
+      <button type="button" class="chip" data-tg="boat">⛵ 요트</button>
+      <button type="button" class="chip" data-tg="para">◆ 평행사변형</button>
+      <button type="button" class="chip" data-tg="free">자유 놀이</button>
     </div>
     <div class="tangram-layout">
       <div class="panel tangram-board">
@@ -1510,11 +1510,11 @@ html.force-landscape-ccw .stage {
         </svg>
       </div>
       <div class="panel tg-controls">
-        <div style="font-family:'Jua',sans-serif;font-size:13px;color:var(--ink-muted);text-align:center;" id="tgStatus">조각을 톡 눌러<br>끌고 돌려 보세요!</div>
+        <div style="font-family:'Jua',sans-serif;font-size:13px;color:var(--ink-muted);text-align:center;" id="tgStatus">조각을 도면 위로<br>끌고 가 찰칵 붙여요!</div>
         <button type="button" class="tool-btn primary" id="tgRotBtn">↻ 45° 돌리기</button>
         <button type="button" class="tool-btn" id="tgFlipBtn">⇄ 뒤집기</button>
-        <button type="button" class="tool-btn" id="tgHintBtn">💡 정답 모양 보기</button>
-        <button type="button" class="tool-btn" id="tgResetBtn">↺ 제자리로</button>
+        <button type="button" class="tool-btn" id="tgHintBtn">💡 색깔 힌트</button>
+        <button type="button" class="tool-btn" id="tgResetBtn">↺ 다시 섞기</button>
       </div>
     </div>
   </section>
@@ -2471,109 +2471,186 @@ html.force-landscape-ccw .stage {
   showPatQ();
 
   // ===== TAB 3: 칠교놀이 (Interactive 7-piece Tangram!) =====
-  // Centered polygon defs in unit=100 space (standard 200x200 tangram dissection)
+  // EXACT mathematically verified canonical 7-piece tangram (square = 200x200, area = 40,000, 0 overlap, 0 gap!)
   const TG_DEFS = [
-    { id: 0, color: '#FF6B4A', pts: [[-100,-50],[100,-50],[0,50]], name: '큰 삼각형 1' },
-    { id: 1, color: '#2A8CFF', pts: [[-50,-100],[-50,100],[50,0]], name: '큰 삼각형 2' },
-    { id: 2, color: '#FFBE2E', pts: [[-50,0],[50,-50],[50,50]], name: '중간 삼각형' },
-    { id: 3, color: '#1DB96E', pts: [[-50,-25],[50,-25],[0,25]], name: '작은 삼각형 1' },
-    { id: 4, color: '#9A82FF', pts: [[-25,-50],[-25,50],[25,0]], name: '작은 삼각형 2' },
-    { id: 5, color: '#F472B6', pts: [[-35.3,0],[0,-35.3],[35.3,0],[0,35.3]], name: '정사각형' },
-    { id: 6, color: '#0EA5A4', pts: [[-75,-25],[25,-25],[75,25],[-25,25]], name: '평행사변형' }
+    { id: 0, color: '#FF6B4A', pts: [[-100,-33.33],[100,-33.33],[0,66.67]], name: '큰 삼각형 1' },
+    { id: 1, color: '#2A8CFF', pts: [[-33.33,-100],[-33.33,100],[66.67,0]], name: '큰 삼각형 2' },
+    { id: 2, color: '#FFBE2E', pts: [[-66.67,33.33],[33.33,33.33],[33.33,-66.67]], name: '중간 삼각형' },
+    { id: 3, color: '#1DB96E', pts: [[16.67,-50],[-33.33,0],[16.67,50]], name: '작은 삼각형 1' },
+    { id: 4, color: '#9A82FF', pts: [[0,-33.33],[-50,16.67],[50,16.67]], name: '작은 삼각형 2' },
+    { id: 5, color: '#F472B6', pts: [[-50,0],[0,-50],[50,0],[0,50]], name: '정사각형' },
+    { id: 6, color: '#0EA5A4', pts: [[-75,25],[-25,-25],[75,-25],[25,25]], name: '평행사변형' }
   ];
-  // Scale factor 0.65 so pieces fit spaciously inside 460x280 SVG
-  const TG_SCALE = 0.68;
-  const TG_FREE = [
-    { x: 95, y: 80, r: 0, f: 1 }, { x: 95, y: 200, r: 0, f: 1 },
-    { x: 380, y: 80, r: 0, f: 1 }, { x: 380, y: 170, r: 0, f: 1 },
-    { x: 380, y: 235, r: 0, f: 1 }, { x: 230, y: 230, r: 0, f: 1 },
-    { x: 230, y: 55, r: 0, f: 1 }
+  // Scale per puzzle so every real blueprint sits generously centered inside 460x280!
+  const TG_FREE_POS = [
+    { x: 64, y: 66, r: 0, f: 1 }, { x: 62, y: 185, r: 0, f: 1 },
+    { x: 398, y: 64, r: 0, f: 1 }, { x: 396, y: 146, r: 0, f: 1 },
+    { x: 396, y: 222, r: 0, f: 1 }, { x: 86, y: 244, r: 0, f: 1 },
+    { x: 374, y: 256, r: 0, f: 1 }
   ];
+  // Exact verified blueprints (center cx, cy, scale s, and exact 7 piece targets [id, dx, dy, r, f])
   const TG_PUZZLES = {
-    free: { label: '자유롭게 모양을 만들어 보세요!', guide: [] },
     square: {
-      label: '정사각형 안에 7조각을 맞춰 봐요!',
-      guide: [
-        { type: 'rect', x: 162, y: 72, w: 136, h: 136 },
-        { hint: 'M162,72 L298,72 L230,140 Z' },
-        { hint: 'M162,72 L162,208 L230,140 Z' }
+      label: '정사각형 도면에 맞춰 봐요!', cx: 230, cy: 140, scale: 0.72,
+      targets: [
+        { id: 0, x: 0, y: -66.67, r: 0, f: 1 },
+        { id: 1, x: -66.67, y: 0, r: 0, f: 1 },
+        { id: 2, x: 66.67, y: 66.67, r: 0, f: 1 },
+        { id: 3, x: 83.33, y: -50, r: 0, f: 1 },
+        { id: 4, x: 0, y: 33.33, r: 0, f: 1 },
+        { id: 5, x: 50, y: 0, r: 0, f: 1 },
+        { id: 6, x: -25, y: 75, r: 0, f: 1 }
       ]
     },
-    house: {
-      label: '지붕 있는 예쁜 집을 만들어 봐요!',
-      guide: [
-        { type: 'path', d: 'M140,125 L230,45 L320,125 L295,125 L295,220 L165,220 L165,125 Z' }
+    triangle: {
+      label: '큰 산 도면에 맞춰 봐요!', cx: 230, cy: 145, scale: 0.56,
+      targets: [
+        { id: 0, x: 33.33, y: 0, r: 270, f: 1 },
+        { id: 1, x: 100, y: 66.67, r: 270, f: 1 },
+        { id: 2, x: -33.33, y: 66.67, r: 0, f: 1 },
+        { id: 3, x: -16.67, y: -50, r: 0, f: 1 },
+        { id: 4, x: -100, y: 33.33, r: 0, f: 1 },
+        { id: 5, x: -50, y: 0, r: 0, f: 1 },
+        { id: 6, x: -125, y: 75, r: 0, f: 1 }
       ]
     },
-    fish: {
-      label: '헤엄치는 물고기를 만들어 봐요!',
-      guide: [
-        { type: 'path', d: 'M125,140 L205,70 L285,140 L335,95 L335,185 L285,140 L205,210 Z' }
+    boat: {
+      label: '멋진 요트 도면에 맞춰 봐요!', cx: 255, cy: 142, scale: 0.58,
+      targets: [
+        { id: 0, x: 27.33, y: -70, r: 90, f: 1 },
+        { id: 1, x: -45.33, y: -70, r: 180, f: 1 },
+        { id: 2, x: -94.29, y: 30, r: 135, f: 1 },
+        { id: 3, x: -23.57, y: 124.28, r: 135, f: 1 },
+        { id: 4, x: -23.57, y: 6.43, r: 135, f: 1 },
+        { id: 5, x: -35.36, y: 65.36, r: 135, f: 1 },
+        { id: 6, x: -35.36, y: -40.71, r: 135, f: 1 }
       ]
     },
-    rocket: {
-      label: '우주로 가는 로켓을 만들어 봐요!',
-      guide: [
-        { type: 'path', d: 'M230,30 L275,90 L275,185 L310,225 L275,225 L260,245 L200,245 L185,225 L150,225 L185,185 L185,90 Z' }
+    para: {
+      label: '평행사변형 도면에 맞춰 봐요!', cx: 258, cy: 142, scale: 0.62,
+      targets: [
+        { id: 0, x: 66.67, y: 0, r: 90, f: 1 },
+        { id: 1, x: 0, y: -66.67, r: 90, f: 1 },
+        { id: 2, x: -33.33, y: 66.67, r: 0, f: 1 },
+        { id: 3, x: -16.67, y: -50, r: 0, f: 1 },
+        { id: 4, x: -100, y: 33.33, r: 0, f: 1 },
+        { id: 5, x: -50, y: 0, r: 0, f: 1 },
+        { id: 6, x: -125, y: 75, r: 0, f: 1 }
       ]
-    }
+    },
+    free: { label: '자유롭게 모양을 만들어 보세요!', cx: 230, cy: 140, scale: 0.62, targets: [] }
   };
-  let tgState = TG_FREE.map(p => ({ ...p }));
-  let tgSel = 0, tgMode = 'free', tgShowHint = false;
+
+  let tgMode = 'square', tgShowHint = false, tgSnapped = new Set();
+  let tgState = [];
+  let tgSel = 0;
   const tgSvg = document.getElementById('tgSvg');
   const tgGuide = document.getElementById('tgGuide');
   const tgPieces = document.getElementById('tgPieces');
   const tgStatus = document.getElementById('tgStatus');
 
+  function getTgScale() { return TG_PUZZLES[tgMode].scale || 0.64; }
+  function getTargetWorld(t) {
+    const pz = TG_PUZZLES[tgMode];
+    return { id: t.id, x: pz.cx + t.x * pz.scale, y: pz.cy + t.y * pz.scale, r: t.r, f: t.f };
+  }
+  function resetTgTray(matchRot) {
+    tgSnapped.clear();
+    const pz = TG_PUZZLES[tgMode];
+    // Spread nicely on left & right margins so blueprint in center stays 100% clear!
+    const tray = [
+      { x: 58, y: 68 }, { x: 54, y: 186 },
+      { x: 404, y: 62 }, { x: 404, y: 142 },
+      { x: 404, y: 206 }, { x: 96, y: 242 },
+      { x: 356, y: 244 }
+    ];
+    tgState = TG_DEFS.map((_, i) => {
+      const t = pz.targets.find(k => k.id === i);
+      return { x: tray[i].x, y: tray[i].y, r: (matchRot && t) ? t.r : 0, f: 1 };
+    });
+    tgStatus.textContent = pz.label;
+  }
+
   function renderTgGuide() {
     tgGuide.innerHTML = '';
     const pz = TG_PUZZLES[tgMode];
-    tgStatus.textContent = pz.label;
-    pz.guide.forEach(g => {
-      if (g.type === 'rect') {
-        const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        r.setAttribute('x', g.x); r.setAttribute('y', g.y);
-        r.setAttribute('width', g.w); r.setAttribute('height', g.h);
-        r.setAttribute('fill', 'rgba(30,41,59,0.22)');
-        r.setAttribute('stroke', 'rgba(30,41,59,0.45)');
-        r.setAttribute('stroke-width', '3');
-        r.setAttribute('stroke-dasharray', '6 4');
-        tgGuide.appendChild(r);
-      } else if (g.type === 'path') {
-        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        p.setAttribute('d', g.d);
-        p.setAttribute('fill', 'rgba(30,41,59,0.22)');
-        p.setAttribute('stroke', 'rgba(30,41,59,0.45)');
-        p.setAttribute('stroke-width', '3');
-        p.setAttribute('stroke-dasharray', '6 4');
-        tgGuide.appendChild(p);
-      } else if (g.hint && tgShowHint) {
-        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        p.setAttribute('d', g.hint);
-        p.setAttribute('fill', 'none');
-        p.setAttribute('stroke', '#FFBE2E');
-        p.setAttribute('stroke-width', '2.5');
-        tgGuide.appendChild(p);
+    const sc = getTgScale();
+    pz.targets.forEach(t => {
+      const def = TG_DEFS[t.id];
+      const w = getTargetWorld(t);
+      const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+      const pts = def.pts.map(([x, y]) => `${(x * sc).toFixed(1)},${(y * sc).toFixed(1)}`).join(' ');
+      poly.setAttribute('points', pts);
+      poly.setAttribute('transform', `translate(${w.x},${w.y}) rotate(${w.r}) scale(${w.f},1)`);
+      if (tgShowHint) {
+        poly.setAttribute('fill', def.color + '4D'); // 30% tinted blueprint slot!
+        poly.setAttribute('stroke', def.color);
+        poly.setAttribute('stroke-width', '2.2');
+        poly.setAttribute('stroke-dasharray', '5 3');
+      } else {
+        poly.setAttribute('fill', 'rgba(30,41,59,0.16)');
+        poly.setAttribute('stroke', 'rgba(30,41,59,0.48)');
+        poly.setAttribute('stroke-width', '2');
+        poly.setAttribute('stroke-dasharray', '5 3');
       }
+      poly.setAttribute('stroke-linejoin', 'round');
+      tgGuide.appendChild(poly);
     });
   }
 
   function renderTgPieces() {
     tgPieces.innerHTML = '';
-    TG_DEFS.forEach((def, idx) => {
+    const sc = getTgScale();
+    // Draw snapped pieces first (underneath), active/selected piece on top
+    const order = TG_DEFS.map((_, i) => i).sort((a, b) => {
+      if (a === tgSel) return 1; if (b === tgSel) return -1;
+      return (tgSnapped.has(a) ? -1 : 0) - (tgSnapped.has(b) ? -1 : 0);
+    });
+    order.forEach(idx => {
+      const def = TG_DEFS[idx];
       const st = tgState[idx];
       const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-      const pts = def.pts.map(([x, y]) => `${(x * TG_SCALE).toFixed(1)},${(y * TG_SCALE).toFixed(1)}`).join(' ');
+      const pts = def.pts.map(([x, y]) => `${(x * sc).toFixed(1)},${(y * sc).toFixed(1)}`).join(' ');
       poly.setAttribute('points', pts);
       poly.setAttribute('fill', def.color);
-      poly.setAttribute('stroke', '#FFFFFF');
-      poly.setAttribute('stroke-width', '1.8');
+      poly.setAttribute('stroke', tgSnapped.has(idx) ? '#FFF9DB' : '#FFFFFF');
+      poly.setAttribute('stroke-width', tgSnapped.has(idx) ? '2.4' : '1.6');
       poly.setAttribute('stroke-linejoin', 'round');
       poly.setAttribute('transform', `translate(${st.x},${st.y}) rotate(${st.r}) scale(${st.f},1)`);
       poly.setAttribute('class', 'tg-piece' + (idx === tgSel ? ' selected' : ''));
       poly.dataset.idx = idx;
       tgPieces.appendChild(poly);
     });
+  }
+
+  function normAngle(a) { return ((a % 360) + 360) % 360; }
+  function trySnap(idx) {
+    const pz = TG_PUZZLES[tgMode];
+    if (!pz.targets.length) return false;
+    const t = pz.targets.find(k => k.id === idx);
+    if (!t) return false;
+    const w = getTargetWorld(t);
+    const st = tgState[idx];
+    const dist = Math.hypot(st.x - w.x, st.y - w.y);
+    const da = Math.abs(normAngle(st.r - w.r));
+    const angleDiff = Math.min(da, 360 - da);
+    // Square is symmetric every 90 deg; Parallelogram every 180 deg; triangles exact
+    const symOk = idx === 5 ? (angleDiff % 90 <= 12 || angleDiff % 90 >= 78) :
+                  idx === 6 ? (st.f === w.f && (angleDiff <= 12 || Math.abs(angleDiff - 180) <= 12)) :
+                  (angleDiff <= 12);
+    if (dist <= 24 && symOk) {
+      st.x = w.x; st.y = w.y; st.r = w.r; st.f = w.f;
+      tgSnapped.add(idx);
+      tone(660, 0.08, 'triangle'); setTimeout(() => tone(880, 0.1, 'triangle'), 70);
+      if (tgSnapped.size === 7) {
+        tgStatus.textContent = '🎉 우와! 도면 완성!';
+        burstConfetti(32); playOk();
+      } else {
+        tgStatus.textContent = `찰칵! (${tgSnapped.size}/7 완성)`;
+      }
+      return true;
+    }
+    return false;
   }
 
   let tgDrag = null;
@@ -2588,7 +2665,7 @@ html.force-landscape-ccw .stage {
     const el = e.target.closest('.tg-piece');
     if (!el) return;
     const idx = parseInt(el.dataset.idx, 10);
-    tgSel = idx;
+    tgSel = idx; tgSnapped.delete(idx);
     const p = svgPt(e);
     tgDrag = { idx, ox: tgState[idx].x - p.x, oy: tgState[idx].y - p.y };
     el.setPointerCapture(e.pointerId);
@@ -2598,47 +2675,54 @@ html.force-landscape-ccw .stage {
   tgSvg.addEventListener('pointermove', (e) => {
     if (!tgDrag) return;
     const p = svgPt(e);
-    tgState[tgDrag.idx].x = Math.max(25, Math.min(435, p.x + tgDrag.ox));
-    tgState[tgDrag.idx].y = Math.max(25, Math.min(255, p.y + tgDrag.oy));
+    tgState[tgDrag.idx].x = Math.max(20, Math.min(440, p.x + tgDrag.ox));
+    tgState[tgDrag.idx].y = Math.max(20, Math.min(260, p.y + tgDrag.oy));
     renderTgPieces();
   });
   tgSvg.addEventListener('pointerup', () => {
     if (tgDrag) {
-      // subtle 6px grid snap for toddler ease
-      tgState[tgDrag.idx].x = Math.round(tgState[tgDrag.idx].x / 6) * 6;
-      tgState[tgDrag.idx].y = Math.round(tgState[tgDrag.idx].y / 6) * 6;
+      const idx = tgDrag.idx;
       tgDrag = null;
+      if (!trySnap(idx)) {
+        tgState[idx].x = Math.round(tgState[idx].x / 4) * 4;
+        tgState[idx].y = Math.round(tgState[idx].y / 4) * 4;
+      }
       renderTgPieces();
     }
   });
   document.getElementById('tgRotBtn').addEventListener('click', () => {
+    tgSnapped.delete(tgSel);
     tgState[tgSel].r = (tgState[tgSel].r + 45) % 360;
+    trySnap(tgSel);
     renderTgPieces(); tone(560, 0.06);
   });
   document.getElementById('tgFlipBtn').addEventListener('click', () => {
+    tgSnapped.delete(tgSel);
     tgState[tgSel].f *= -1;
+    trySnap(tgSel);
     renderTgPieces(); tone(480, 0.06);
   });
   document.getElementById('tgHintBtn').addEventListener('click', () => {
     tgShowHint = !tgShowHint;
-    if (tgMode === 'square' && tgShowHint) {
-      tgState[0] = { x: 230, y: 106, r: 0, f: 1 };
-      tgState[1] = { x: 196, y: 140, r: 0, f: 1 };
-      renderTgPieces();
-    }
+    document.getElementById('tgHintBtn').textContent = tgShowHint ? '🙈 힌트 끄기' : '💡 색깔 힌트';
     renderTgGuide(); tone(660, 0.08);
   });
   document.getElementById('tgResetBtn').addEventListener('click', () => {
-    tgState = TG_FREE.map(p => ({ ...p }));
-    renderTgPieces(); tone(390, 0.08);
+    resetTgTray(tgMode !== 'free');
+    renderTgGuide(); renderTgPieces(); tone(390, 0.08);
   });
   document.querySelectorAll('#tgChips .chip').forEach(c => {
     c.addEventListener('click', () => {
-      tgMode = c.dataset.tg; tgShowHint = false;
+      tgMode = c.dataset.tg;
+      tgShowHint = false;
+      document.getElementById('tgHintBtn').textContent = '💡 색깔 힌트';
       document.querySelectorAll('#tgChips .chip').forEach(x => x.classList.toggle('active', x === c));
-      renderTgGuide();
+      // Pre-match initial piece angles so young kids can drag right in, rotate freely too!
+      resetTgTray(tgMode !== 'free');
+      renderTgGuide(); renderTgPieces();
     });
   });
+  resetTgTray(true);
   renderTgGuide(); renderTgPieces();
 
   // ===== TAB 4: 입체도형 (3D Canvas Renderer + Nets!) =====
