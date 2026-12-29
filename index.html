@@ -2191,13 +2191,7 @@ html.force-landscape-ccw .stage {
     ['tk_stat_add','tk_stat_mul','tk_stat_pt','tk_stat_streak'].forEach(k => store.del(k));
     stAdd = stMul = stPt = stBestStreak = curStreak = 0;
     document.getElementById('confirmResetStats').classList.remove('show');
-    if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    });
-  }
-
-  renderStats();
+    renderStats();
   });
 
   // Safari/iPad accidental zoom & bounce lock (scroll allowed inside .tabs-scroll, .subchips, .pt-grid, .stats-layout)
@@ -2213,6 +2207,12 @@ html.force-landscape-ccw .stage {
   }, { passive: false });
   document.addEventListener('dblclick', blk, { passive: false });
   document.addEventListener('contextmenu', blk);
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
 
   renderStats();
 })();
