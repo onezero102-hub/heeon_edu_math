@@ -208,6 +208,7 @@ html.force-landscape-ccw .stage {
 .prog-dot {
   width: clamp(12px, 2.2vmin, 20px);
   height: clamp(12px, 2.2vmin, 20px);
+  aspect-ratio: 1 / 1;
   border-radius: 50%;
   background: rgba(255,255,255,0.26);
   border: 2px solid rgba(255,255,255,0.45);
@@ -396,25 +397,24 @@ html.force-landscape-ccw .stage {
 
 .ten-frame {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  grid-template-rows: repeat(2, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(2, auto);
   gap: clamp(4px, 0.9vmin, 8px);
   padding: clamp(6px, 1.2vmin, 11px);
   background: var(--surface);
   border: 3px solid var(--frame-line);
   border-radius: clamp(12px, 2vmin, 18px);
   width: min(100%, 420px);
-  aspect-ratio: 5 / 2.08;
   max-height: 100%;
   box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
 }
 
 .ten-frames-wrap.double .ten-frame {
   width: min(47%, 280px);
-  aspect-ratio: 5 / 2.15;
 }
 
 .tf-cell {
+  aspect-ratio: 1 / 1;
   border-radius: clamp(8px, 1.4vmin, 12px);
   border: 2px dashed var(--frame-line);
   background: var(--frame-empty);
@@ -431,8 +431,10 @@ html.force-landscape-ccw .stage {
 .tf-cell:active { transform: scale(0.9); }
 
 .tf-token {
-  width: 84%;
-  height: 84%;
+  width: 82%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -493,19 +495,25 @@ html.force-landscape-ccw .stage {
 
 .hundred-board {
   display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  grid-template-rows: repeat(10, 1fr);
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-rows: repeat(10, minmax(0, 1fr));
   gap: clamp(1.5px, 0.35vmin, 3px);
   padding: clamp(5px, 1vmin, 8px);
   background: var(--surface);
   border: 3px solid var(--frame-line);
   border-radius: 14px;
   height: 100%;
+  width: auto;
+  max-width: 100%;
   max-height: min(100%, 300px);
   aspect-ratio: 1 / 1;
+  flex-shrink: 0;
 }
 
 .hb-cell {
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  min-height: 0;
   border-radius: 28%;
   background: var(--frame-empty);
   border: 1px solid rgba(130, 150, 180, 0.28);
@@ -545,6 +553,7 @@ html.force-landscape-ccw .stage {
 .legend-swatch {
   width: 18px;
   height: 18px;
+  aspect-ratio: 1 / 1;
   border-radius: 5px;
   flex-shrink: 0;
 }
@@ -603,6 +612,8 @@ html.force-landscape-ccw .stage {
 .group-dot {
   width: clamp(10px, 2.0vmin, 17px);
   height: clamp(10px, 2.0vmin, 17px);
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
   border-radius: 50%;
   background: var(--group);
   box-shadow: inset 0 -2px 0 rgba(0,0,0,0.2);
@@ -610,6 +621,7 @@ html.force-landscape-ccw .stage {
 .groups-wrap.compact .group-dot {
   width: clamp(8px, 1.45vmin, 12px);
   height: clamp(8px, 1.45vmin, 12px);
+  aspect-ratio: 1 / 1;
 }
 
 /* 100-tile Thousand Grid (10 x 100 = 1,000) */
@@ -624,13 +636,16 @@ html.force-landscape-ccw .stage {
 }
 .th-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: clamp(5px, 1.1vmin, 9px);
-  width: min(100%, 440px);
+  width: min(100%, 380px);
 }
 .th-tile {
+  width: 100%;
+  height: auto;
   aspect-ratio: 1 / 1;
-  min-height: 44px;
+  min-width: 0;
+  min-height: 0;
   border-radius: clamp(10px, 1.8vmin, 14px);
   border: 3px solid var(--frame-line);
   background: var(--frame-empty);
@@ -773,6 +788,8 @@ html.force-landscape-ccw .stage {
   transform: translate(-50%, -50%);
   width: clamp(24px, 4.6vmin, 32px);
   height: clamp(24px, 4.6vmin, 32px);
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
   border-radius: 50%;
   background: var(--surface);
   border: 3px solid var(--frame-line);
