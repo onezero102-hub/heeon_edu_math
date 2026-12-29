@@ -375,6 +375,10 @@ html.force-landscape-ccw .stage {
           <button type="button" class="act-btn speak" id="speakBtn">🔊 단어 듣기</button>
           <button type="button" class="act-btn blend" id="blendBtn">🧩 끊어 읽기</button>
         </div>
+        <div class="btn-row">
+          <button type="button" class="act-btn" id="bookQuizBtn" style="background:var(--yellow);color:#3A2400;box-shadow:0 4px 0 var(--yellow-ledge);min-height:40px;font-size:14px;">🎧 이 권 퀴즈</button>
+          <button type="button" class="act-btn" id="bookSpellBtn" style="background:var(--green);color:#FFFFFF;box-shadow:0 4px 0 var(--green-ledge);min-height:40px;font-size:14px;">🧩 이 권 철자 맞추기</button>
+        </div>
       </div>
     </div>
   </section>
@@ -405,8 +409,15 @@ html.force-landscape-ccw .stage {
   <!-- SPELL VIEW (Letter-by-Letter Fill-in Puzzle!) -->
   <section class="view" id="view-spell">
     <div class="subchips" id="spellChips">
-      <button type="button" class="chip active" data-sm="one">빈칸 1개 채우기</button>
-      <button type="button" class="chip" data-sm="all">전부 끼워넣기</button>
+      <button type="button" class="chip active" data-sm="one">빈칸 1개</button>
+      <button type="button" class="chip" data-sm="all">전부 채우기</button>
+      <span style="color:rgba(255,255,255,0.45);font-size:12px;">|</span>
+      <button type="button" class="chip active" data-sb="0">전체</button>
+      <button type="button" class="chip" data-sb="1">1권</button>
+      <button type="button" class="chip" data-sb="2">2권</button>
+      <button type="button" class="chip" data-sb="3">3권</button>
+      <button type="button" class="chip" data-sb="4">4권</button>
+      <button type="button" class="chip" data-sb="5">5권</button>
     </div>
     <div class="panel spell-layout">
       <div class="spell-top">
@@ -797,6 +808,22 @@ html.force-landscape-ccw .stage {
   }
   document.getElementById('speakBtn').addEventListener('click', () => speakText(curItem.w));
   document.getElementById('blendBtn').addEventListener('click', () => speakBlend(curItem.b, curItem.w));
+  function switchTab(tabName) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tabName));
+  }
+  document.getElementById('bookQuizBtn').addEventListener('click', () => {
+    qBook = curBook;
+    document.querySelectorAll('#quizChips .chip').forEach(x => x.classList.toggle('active', parseInt(x.dataset.qb, 10) === qBook));
+    switchTab('quiz');
+    nextQuiz();
+  });
+  document.getElementById('bookSpellBtn').addEventListener('click', () => {
+    spBook = curBook;
+    document.querySelectorAll('#spellChips .chip[data-sb]').forEach(x => x.classList.toggle('active', parseInt(x.dataset.sb, 10) === spBook));
+    switchTab('spell');
+    nextSpell();
+  });
   renderLearn();
 
   // Quiz View
@@ -851,7 +878,7 @@ html.force-landscape-ccw .stage {
   }));
 
   // Spell View (Letter-by-Letter Fill-in!)
-  let spMode = 'one', spScore = 0, spTarget = null, spLetters = [], spBlanks = [], spCursor = 0;
+  let spMode = 'one', spBook = 0, spScore = 0, spTarget = null, spLetters = [], spBlanks = [], spCursor = 0;
   try { spScore = parseInt(localStorage.getItem('ph_sp_score') || '0', 10) || 0; } catch {}
   const spSlots = document.getElementById('spSlots');
   const spBank = document.getElementById('spBank');
@@ -859,7 +886,8 @@ html.force-landscape-ccw .stage {
   const spNextBtn = document.getElementById('spNextBtn');
 
   function getSpellPool() {
-    return getPool(0).filter(x => /^[a-z]+$/i.test(x.w) && x.w.length <= 6);
+    const base = getPool(spBook).filter(x => /^[a-z]+$/i.test(x.w) && x.w.length <= 7);
+    return base.length ? base : getPool(0).filter(x => /^[a-z]+$/i.test(x.w) && x.w.length <= 7);
   }
   function renderSpSlots() {
     spSlots.innerHTML = '';
@@ -933,9 +961,14 @@ html.force-landscape-ccw .stage {
   }
   document.getElementById('spListenBtn').addEventListener('click', () => { if (spTarget) speakText(spTarget.w); });
   spNextBtn.addEventListener('click', nextSpell);
-  document.querySelectorAll('#spellChips .chip').forEach(c => c.addEventListener('click', () => {
+  document.querySelectorAll('#spellChips .chip[data-sm]').forEach(c => c.addEventListener('click', () => {
     spMode = c.dataset.sm;
-    document.querySelectorAll('#spellChips .chip').forEach(x => x.classList.toggle('active', x === c));
+    document.querySelectorAll('#spellChips .chip[data-sm]').forEach(x => x.classList.toggle('active', x === c));
+    nextSpell();
+  }));
+  document.querySelectorAll('#spellChips .chip[data-sb]').forEach(c => c.addEventListener('click', () => {
+    spBook = parseInt(c.dataset.sb, 10);
+    document.querySelectorAll('#spellChips .chip[data-sb]').forEach(x => x.classList.toggle('active', x === c));
     nextSpell();
   }));
 
