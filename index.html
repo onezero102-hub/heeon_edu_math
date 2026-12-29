@@ -1301,13 +1301,12 @@ html.force-landscape-ccw .stage {
     <span class="home-title-pill" id="homeBrand">🧸 톡톡 수 놀이</span>
     <nav class="tabs-scroll" id="groupTabs" aria-label="세부 놀이" style="display:none;"></nav>
     <div class="top-tools">
-      <button type="button" class="icon-btn" id="statsBtn" aria-label="내 기록">⭐ 기록</button>
       <button type="button" class="icon-btn" id="rotateBtn" aria-label="화면 회전">🔄</button>
       <button type="button" class="icon-btn" id="soundBtn" aria-label="소리 켜기/끄기">🔊</button>
     </div>
   </header>
 
-  <!-- HOME: 4 GIANT SIMPLE BUTTONS -->
+  <!-- HOME: 4 GIANT SIMPLE BUTTONS (2x2 Symmetric Grid, Periodic Table Removed) -->
   <section class="view active" id="view-home">
     <div class="home-grid">
       <button type="button" class="home-card c-num" data-group="num">
@@ -1322,9 +1321,9 @@ html.force-landscape-ccw .stage {
         <span class="hc-emoji">🕐</span>
         <span class="hc-text"><span class="hc-title">생활 수학</span><span class="hc-sub">시계 · 돈 · 길이 · 분수</span></span>
       </button>
-      <button type="button" class="home-card c-sci" data-group="sci">
-        <span class="hc-emoji">⚛️</span>
-        <span class="hc-text"><span class="hc-title">주기율표</span><span class="hc-sub">원소 카드 · 퀴즈</span></span>
+      <button type="button" class="home-card c-sci" data-group="stats">
+        <span class="hc-emoji">⭐</span>
+        <span class="hc-text"><span class="hc-title">내 기록</span><span class="hc-sub">모은 별 · 최고 연속 정답</span></span>
       </button>
     </div>
   </section>
@@ -1595,7 +1594,6 @@ html.force-landscape-ccw .stage {
       <div class="rec-card"><b id="stUnit">0</b><span>💰 돈·길이</span></div>
       <div class="rec-card"><b id="stFrac">0</b><span>🍕 분수</span></div>
       <div class="rec-card"><b id="stPat">0</b><span>🔷 규칙 찾기</span></div>
-      <div class="rec-card"><b id="stPt">0</b><span>⚛️ 주기율표 퀴즈</span></div>
       <div class="rec-card"><b id="stStreak">0</b><span>🔥 최고 연속 정답</span></div>
       <div class="rec-card"><b id="stTotal">0</b><span>⭐ 모은 별 합계</span></div>
       <div class="rec-card">
@@ -1678,9 +1676,8 @@ html.force-landscape-ccw .stage {
     document.getElementById('stUnit').textContent = stUnit;
     document.getElementById('stFrac').textContent = stFrac;
     document.getElementById('stPat').textContent = stPat;
-    document.getElementById('stPt').textContent = stPt;
     document.getElementById('stStreak').textContent = stBestStreak;
-    document.getElementById('stTotal').textContent = stAdd + stMul + stClock + stUnit + stFrac + stPat + stPt;
+    document.getElementById('stTotal').textContent = stAdd + stMul + stClock + stUnit + stFrac + stPat;
   }
 
   // Audio
@@ -1767,9 +1764,6 @@ html.force-landscape-ccw .stage {
       { id: 'clock', label: '🕐 시계 보기' },
       { id: 'unit', label: '💰 돈·길이' },
       { id: 'frac', label: '🍕 분수' }
-    ],
-    sci: [
-      { id: 'pt', label: '⚛️ 주기율표' }
     ]
   };
   let activeTab = 'home';
@@ -1809,12 +1803,15 @@ html.force-landscape-ccw .stage {
     groupTabs.style.display = 'none';
     openView('home');
   });
-  document.getElementById('statsBtn').addEventListener('click', () => {
-    groupTabs.style.display = 'none';
-    openView('stats');
-  });
   document.querySelectorAll('.home-card').forEach(card => {
-    card.addEventListener('click', () => openGroup(card.dataset.group));
+    card.addEventListener('click', () => {
+      if (card.dataset.group === 'stats') {
+        groupTabs.style.display = 'none';
+        openView('stats');
+      } else {
+        openGroup(card.dataset.group);
+      }
+    });
   });
 
   // Fixed choice generator (clean step-aligned distractors!)

@@ -277,6 +277,66 @@ html.force-landscape-ccw .stage {
 }
 .tts-warn.show { display: block; }
 
+/* Spelling Letter Slot Quiz */
+.spell-layout {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.spell-top {
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  flex-shrink: 0;
+}
+.spell-slots {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px;
+}
+.sp-slot {
+  width: clamp(46px, 9.5vmin, 66px);
+  height: clamp(54px, 11vmin, 76px);
+  border-radius: 14px;
+  background: var(--surface-soft);
+  border: 3px solid var(--surface-ledge);
+  display: flex; align-items: center; justify-content: center;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: clamp(28px, 6.2vmin, 44px);
+  color: var(--ink);
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,0.08);
+}
+.sp-slot.blank {
+  background: var(--yellow-soft);
+  border: 3px dashed var(--yellow-ledge);
+  color: transparent;
+}
+.sp-slot.blank.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: scale(1.06);
+}
+.sp-slot.filled {
+  background: var(--green);
+  border: 3px solid var(--green-ledge);
+  color: #FFFFFF;
+}
+.spell-bank {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
+  padding: 6px;
+  flex: 1; align-content: center;
+}
+.sp-key {
+  min-width: clamp(48px, 10vmin, 68px);
+  height: clamp(48px, 10vmin, 64px);
+  border-radius: 14px;
+  border: 2.5px solid var(--blue-ledge);
+  background: var(--blue);
+  color: #FFFFFF;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: clamp(24px, 5.2vmin, 36px);
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--blue-ledge);
+}
+.sp-key:active { transform: translateY(2px); }
+.sp-key.used { opacity: 0.25; pointer-events: none; }
+.sp-key.wrong { background: var(--accent); border-color: var(--accent-ledge); animation: shake 0.3s ease; }
+
 @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
 </style>
 </head>
@@ -290,6 +350,7 @@ html.force-landscape-ccw .stage {
       <button type="button" class="tab-btn" data-tab="learn" data-book="4">4권 이중자음</button>
       <button type="button" class="tab-btn" data-tab="learn" data-book="5">5권 특별소리</button>
       <button type="button" class="tab-btn" data-tab="quiz">🎧 단어 퀴즈</button>
+      <button type="button" class="tab-btn" data-tab="spell">🧩 글자 끼워넣기</button>
       <button type="button" class="tab-btn" data-tab="video">📺 영상 플레이어</button>
     </nav>
     <button type="button" class="icon-btn" id="speedBtn">🐢 느리게</button>
@@ -337,6 +398,28 @@ html.force-landscape-ccw .stage {
       <div class="panel">
         <div class="choices" id="qChoices"></div>
       </div>
+    </div>
+  </section>
+
+  <!-- SPELL VIEW (Letter-by-Letter Fill-in Puzzle!) -->
+  <section class="view" id="view-spell">
+    <div class="subchips" id="spellChips">
+      <button type="button" class="chip active" data-sm="one">빈칸 1개 채우기</button>
+      <button type="button" class="chip" data-sm="all">전부 끼워넣기</button>
+    </div>
+    <div class="panel spell-layout">
+      <div class="spell-top">
+        <span style="font-size:clamp(34px,7.5vmin,56px);" id="spEmoji">🐱</span>
+        <div style="text-align:left;">
+          <div style="font-family:'Jua',sans-serif;font-size:clamp(16px,3vmin,22px);" id="spMean">고양이</div>
+          <div style="font-size:12px;color:var(--ink-muted);font-weight:700;" id="spScore">⭐ 완성한 단어: 0</div>
+        </div>
+        <button type="button" class="act-btn speak" id="spListenBtn" style="flex:0 0 auto;padding:0 16px;min-height:42px;font-size:15px;">🔊 듣기</button>
+        <button type="button" class="act-btn blend" id="spNextBtn" style="flex:0 0 auto;padding:0 16px;min-height:42px;font-size:15px;display:none;">다음 ▶</button>
+      </div>
+      <div class="spell-slots" id="spSlots"></div>
+      <div class="spell-bank" id="spBank"></div>
+      <div style="text-align:center;font-family:'Jua',sans-serif;font-size:14px;color:var(--ink-muted);" id="spMsg">빈칸에 들어갈 알파벳을 톡톡 눌러 보세요!</div>
     </div>
   </section>
 
@@ -666,6 +749,8 @@ html.force-landscape-ccw .stage {
         renderLearn();
       } else if (tab === 'quiz') {
         nextQuiz();
+      } else if (tab === 'spell') {
+        nextSpell();
       } else if (tab === 'video') {
         renderVideos();
       }
@@ -764,6 +849,95 @@ html.force-landscape-ccw .stage {
     nextQuiz();
   }));
 
+  // Spell View (Letter-by-Letter Fill-in!)
+  let spMode = 'one', spScore = 0, spTarget = null, spLetters = [], spBlanks = [], spCursor = 0;
+  try { spScore = parseInt(localStorage.getItem('ph_sp_score') || '0', 10) || 0; } catch {}
+  const spSlots = document.getElementById('spSlots');
+  const spBank = document.getElementById('spBank');
+  const spMsg = document.getElementById('spMsg');
+  const spNextBtn = document.getElementById('spNextBtn');
+
+  function getSpellPool() {
+    return getPool(0).filter(x => /^[a-z]+$/i.test(x.w) && x.w.length <= 6);
+  }
+  function renderSpSlots() {
+    spSlots.innerHTML = '';
+    const nextIdx = spBlanks[spCursor];
+    spLetters.forEach((ch, idx) => {
+      const box = document.createElement('div');
+      const isBlank = spBlanks.includes(idx);
+      const isFilled = isBlank && spBlanks.indexOf(idx) < spCursor;
+      box.className = 'sp-slot' + (isFilled ? ' filled' : (isBlank ? ' blank' + (idx === nextIdx ? ' active' : '') : ''));
+      box.textContent = ch;
+      spSlots.appendChild(box);
+    });
+  }
+  function nextSpell() {
+    const pool = getSpellPool();
+    spTarget = pool[Math.floor(Math.random() * pool.length)];
+    spLetters = spTarget.w.toLowerCase().split('');
+    spBlanks = spMode === 'one'
+      ? [Math.floor(Math.random() * spLetters.length)]
+      : spLetters.map((_, i) => i);
+    spCursor = 0;
+    document.getElementById('spEmoji').textContent = spTarget.e;
+    document.getElementById('spMean').textContent = spTarget.m;
+    document.getElementById('spScore').textContent = `⭐ 완성한 단어: ${spScore}`;
+    spNextBtn.style.display = 'none';
+    spMsg.textContent = spMode === 'one' ? '빈칸에 들어갈 알파벳을 눌러 보세요!' : '첫 번째 칸부터 차례대로 알파벳을 끼워 보세요!';
+    renderSpSlots();
+
+    const needed = spBlanks.map(i => spLetters[i]);
+    const alpha = 'abcdefghijklmnopqrstuvwxyz'.split('');
+    const distractors = [];
+    while (distractors.length < (spMode === 'one' ? 5 : 3)) {
+      const c = alpha[Math.floor(Math.random() * alpha.length)];
+      if (!needed.includes(c) || spMode === 'one') {
+        if (spMode === 'one' && needed.includes(c)) continue;
+        if (!distractors.includes(c)) distractors.push(c);
+      }
+    }
+    const keys = [...needed, ...distractors].sort(() => Math.random() - 0.5);
+    spBank.innerHTML = '';
+    keys.forEach(ch => {
+      const k = document.createElement('button');
+      k.type = 'button'; k.className = 'sp-key'; k.textContent = ch;
+      k.addEventListener('click', () => {
+        if (spCursor >= spBlanks.length) return;
+        const expected = spLetters[spBlanks[spCursor]];
+        speakText(ch, 0.78);
+        if (ch === expected) {
+          k.classList.add('used');
+          spCursor++;
+          renderSpSlots();
+          if (spCursor >= spBlanks.length) {
+            spScore++;
+            try { localStorage.setItem('ph_sp_score', String(spScore)); } catch {}
+            document.getElementById('spScore').textContent = `⭐ 완성한 단어: ${spScore}`;
+            spMsg.textContent = `완성! ${spTarget.w} (${spTarget.m}) 🎉`;
+            spNextBtn.style.display = 'inline-flex';
+            setTimeout(() => speakText(spTarget.w), 350);
+          } else {
+            spMsg.textContent = '좋아요! 다음 칸 알파벳은?';
+          }
+        } else {
+          k.classList.add('wrong');
+          setTimeout(() => k.classList.remove('wrong'), 350);
+          spMsg.textContent = '다시 들어 보고 눌러 볼까요?';
+        }
+      });
+      spBank.appendChild(k);
+    });
+    speakText(spTarget.w);
+  }
+  document.getElementById('spListenBtn').addEventListener('click', () => { if (spTarget) speakText(spTarget.w); });
+  spNextBtn.addEventListener('click', nextSpell);
+  document.querySelectorAll('#spellChips .chip').forEach(c => c.addEventListener('click', () => {
+    spMode = c.dataset.sm;
+    document.querySelectorAll('#spellChips .chip').forEach(x => x.classList.toggle('active', x === c));
+    nextSpell();
+  }));
+
   // Video Player View (youtube-nocookie embed)
   const ytFrame = document.getElementById('ytFrame');
   const vidList = document.getElementById('vidList');
@@ -776,7 +950,7 @@ html.force-landscape-ccw .stage {
     if (!list.length) return;
     vIdx = (i + list.length) % list.length;
     const v = list[vIdx];
-    ytFrame.src = `https://www.youtube-nocookie.com/embed/${v.id}?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3`;
+    if (ytFrame) ytFrame.src = `https://www.youtube-nocookie.com/embed/${v.id}?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3`;
     vidNow.textContent = `[${v.b}권] ${v.t}`;
     vidList.querySelectorAll('.vid-item').forEach((el, idx) => el.classList.toggle('active', idx === vIdx));
   }
