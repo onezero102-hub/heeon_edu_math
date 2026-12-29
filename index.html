@@ -17,21 +17,20 @@
 <style>
 :root {
   --bg: #2B96FF;
-  --bg-deep: #1E7CE0;
-  --bg-dot: rgba(255, 255, 255, 0.14);
+  --bg-deep: #1B74D8;
   --surface: #FFFDF8;
-  --surface-soft: #F3EFE6;
-  --surface-ledge: #D7CEBE;
-  --ink: #232A3A;
-  --ink-muted: #5A6478;
+  --surface-soft: #F2EEE4;
+  --surface-ledge: #D5CCB9;
+  --ink: #1F2636;
+  --ink-muted: #566178;
   --part-a: #FF6B4A;
-  --part-a-ledge: #CF4526;
-  --part-a-soft: #FFE8E2;
+  --part-a-ledge: #CC4425;
+  --part-a-soft: #FFE8E1;
   --part-b: #2A8CFF;
   --part-b-ledge: #1362C4;
-  --part-b-soft: #E0EEFF;
+  --part-b-soft: #DFEEFF;
   --whole: #FFBE2E;
-  --whole-ledge: #CE8E00;
+  --whole-ledge: #CC8D00;
   --whole-soft: #FFF4CC;
   --ok: #1DB96E;
   --ok-ledge: #0E8A4E;
@@ -39,41 +38,40 @@
   --group: #7C5CFF;
   --group-ledge: #5637D1;
   --group-soft: #ECE7FF;
-  --frame-line: #B5C4D8;
+  --frame-line: #AEBED4;
   --frame-empty: #F5F8FC;
-  --pill-bg: rgba(15, 58, 122, 0.28);
-  --shadow: rgba(16, 56, 112, 0.22);
+  --pill-bg: rgba(12, 46, 102, 0.3);
+  --shadow: rgba(16, 56, 112, 0.2);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #172442;
-    --bg-deep: #101A32;
-    --bg-dot: rgba(255, 255, 255, 0.06);
-    --surface: #223052;
-    --surface-soft: #1B2744;
-    --surface-ledge: #0F172B;
-    --ink: #F5F7FC;
-    --ink-muted: #B2BED6;
-    --part-a: #FF7A5C;
-    --part-a-ledge: #B84227;
-    --part-a-soft: #3D2524;
+    --bg: #162340;
+    --bg-deep: #0E172E;
+    --surface: #202E4F;
+    --surface-soft: #18233E;
+    --surface-ledge: #0D1426;
+    --ink: #F4F7FC;
+    --ink-muted: #AEBAD2;
+    --part-a: #FF7B5E;
+    --part-a-ledge: #B84126;
+    --part-a-soft: #3D2423;
     --part-b: #4DA0FF;
-    --part-b-ledge: #1D5EA8;
-    --part-b-soft: #1D3456;
-    --whole: #FFCA4A;
-    --whole-ledge: #B88000;
+    --part-b-ledge: #1B5DA8;
+    --part-b-soft: #1B3254;
+    --whole: #FFC947;
+    --whole-ledge: #B87F00;
     --whole-soft: #3D331B;
     --ok: #29CE7E;
     --ok-ledge: #12854D;
-    --ok-soft: #183C2E;
+    --ok-soft: #173B2D;
     --group: #9A82FF;
     --group-ledge: #5D43D1;
     --group-soft: #2A2550;
     --frame-line: #495C84;
-    --frame-empty: #18233E;
+    --frame-empty: #152039;
     --pill-bg: rgba(255, 255, 255, 0.14);
-    --shadow: rgba(0, 0, 0, 0.4);
+    --shadow: rgba(0, 0, 0, 0.42);
   }
 }
 
@@ -93,343 +91,447 @@ html, body {
   padding: 0;
   width: 100%;
   height: 100%;
-  background: radial-gradient(circle at 20% 10%, var(--bg) 0%, var(--bg-deep) 100%);
+  background: radial-gradient(circle at 18% 12%, var(--bg) 0%, var(--bg-deep) 100%);
   color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
   overflow: hidden;
   overscroll-behavior: none;
   touch-action: none;
 }
 
-body {
-  position: relative;
-  background-image:
-    radial-gradient(var(--bg-dot) 2px, transparent 2px),
-    radial-gradient(circle at 20% 10%, var(--bg) 0%, var(--bg-deep) 100%);
-  background-size: 28px 28px, 100% 100%;
-}
-
-/* Stage wrapper supports both native landscape and optional 90deg forced landscape */
 .stage {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100dvh;
   padding:
-    max(8px, env(safe-area-inset-top))
-    max(12px, env(safe-area-inset-right))
-    max(8px, env(safe-area-inset-bottom))
-    max(12px, env(safe-area-inset-left));
+    max(6px, env(safe-area-inset-top))
+    max(10px, env(safe-area-inset-right))
+    max(6px, env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   overflow: hidden;
-  transition: transform 0.25s ease;
 }
 
 html.force-landscape .stage {
   inset: auto;
-  top: 0;
-  left: 0;
-  width: 100dvh;
-  height: 100vw;
+  top: 0; left: 0;
+  width: 100dvh; height: 100vw;
   transform: translate(100vw, 0) rotate(90deg);
   transform-origin: top left;
   padding:
-    max(8px, env(safe-area-inset-left))
-    max(12px, env(safe-area-inset-bottom))
-    max(8px, env(safe-area-inset-right))
-    max(12px, env(safe-area-inset-top));
+    max(6px, env(safe-area-inset-left))
+    max(10px, env(safe-area-inset-bottom))
+    max(6px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-top));
 }
-
 html.force-landscape-ccw .stage {
   inset: auto;
-  top: 0;
-  left: 0;
-  width: 100dvh;
-  height: 100vw;
+  top: 0; left: 0;
+  width: 100dvh; height: 100vw;
   transform: translate(0, 100dvh) rotate(-90deg);
   transform-origin: top left;
   padding:
-    max(8px, env(safe-area-inset-right))
-    max(12px, env(safe-area-inset-top))
-    max(8px, env(safe-area-inset-left))
-    max(12px, env(safe-area-inset-bottom));
+    max(6px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-top))
+    max(6px, env(safe-area-inset-left))
+    max(10px, env(safe-area-inset-bottom));
 }
 
-/* ===== Top Header Bar (slim single row) ===== */
+/* Top Category Bar */
 .topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 44px;
-  flex-shrink: 0;
-}
-
-.day-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 44px;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 2px solid rgba(255,255,255,0.32);
-  background: var(--whole);
-  color: #3B2400;
-  font-family: "Jua", "Pretendard", sans-serif;
-  font-size: clamp(16px, 2.2vmin, 21px);
-  box-shadow: 0 4px 0 var(--whole-ledge);
-  cursor: pointer;
-  white-space: nowrap;
-  max-width: 44%;
-  overflow: hidden;
-}
-.day-pill:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--whole-ledge); }
-.day-pill .day-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.dots-bar {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(3px, 0.7vw, 7px);
-  background: var(--pill-bg);
-  border: 2px solid rgba(255,255,255,0.2);
-  border-radius: 999px;
-  height: 40px;
-  padding: 0 10px;
-}
-
-.prog-dot {
-  width: clamp(12px, 2.2vmin, 20px);
-  height: clamp(12px, 2.2vmin, 20px);
-  aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.26);
-  border: 2px solid rgba(255,255,255,0.45);
-  transition: transform 0.2s cubic-bezier(0.3,1.5,0.5,1), background 0.2s;
-  flex-shrink: 0;
-}
-.prog-dot.done {
-  background: #FFD84D;
-  border-color: #FFF4CC;
-  transform: scale(1.08);
-  box-shadow: 0 0 0 2px rgba(255,216,77,0.35);
-}
-.prog-dot.now {
-  background: #FFFFFF;
-  border-color: #FFE380;
-  transform: scale(1.16);
-}
-.prog-dot.bonus {
-  border-style: dashed;
-}
-.prog-dot.bonus.done {
-  background: #6DF2AC;
-  border-style: solid;
-  border-color: #FFFFFF;
-}
-
-.prog-count {
-  font-family: "Jua", "Pretendard", sans-serif;
-  color: #FFFFFF;
-  font-size: clamp(14px, 1.9vmin, 18px);
-  margin-left: 4px;
-  white-space: nowrap;
-}
-
-.top-actions {
   display: flex;
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
+  height: 40px;
+  min-width: 0;
 }
 
-.icon-btn {
-  min-width: 44px;
-  height: 44px;
-  padding: 0 10px;
+.tabs-scroll {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  touch-action: pan-x;
+  padding: 2px 0;
+}
+.tabs-scroll::-webkit-scrollbar { display: none; }
+
+.tab-btn {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 11px;
   border-radius: 999px;
-  border: 2px solid rgba(255,255,255,0.3);
+  border: 2px solid rgba(255,255,255,0.28);
   background: var(--pill-bg);
   color: #FFFFFF;
   font-family: "Jua", "Pretendard", sans-serif;
   font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: transform 0.1s, background 0.15s;
+}
+.tab-btn:active { transform: scale(0.94); }
+.tab-btn.active {
+  background: var(--whole);
+  color: #3A2400;
+  border-color: #FFE499;
+  box-shadow: 0 3px 0 var(--whole-ledge);
+}
+
+.top-tools {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  height: 36px;
+  min-width: 36px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 2px solid rgba(255,255,255,0.28);
+  background: var(--pill-bg);
+  color: #FFFFFF;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 13px;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  cursor: pointer;
+  gap: 3px;
   white-space: nowrap;
 }
-.icon-btn:active { transform: scale(0.93); }
-.icon-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+.icon-btn:active { transform: scale(0.92); }
 
-/* Rotation button always available so iPad / locked screens can pick either landscape side */
-.rotate-btn { display: inline-flex; }
-
-/* ===== Main Two-Column Board ===== */
-.board {
+/* Main Tab Views */
+.view {
   flex: 1;
   min-height: 0;
-  display: grid;
-  grid-template-columns: 1.32fr 0.88fr;
-  gap: clamp(10px, 1.8vw, 18px);
-  align-items: stretch;
+  min-width: 0;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
 }
+.view.active { display: flex; }
 
-/* Portrait non-forced fallback: vertical stack */
-@media (orientation: portrait) {
-  html:not(.force-landscape) .board {
-    grid-template-columns: 1fr;
-    grid-template-rows: 1.2fr 0.9fr;
-    gap: 10px;
-  }
-  html:not(.force-landscape) .dots-bar {
-    gap: 3px;
-    padding: 0 6px;
-  }
-  html:not(.force-landscape) .prog-dot {
-    width: 10px;
-    height: 10px;
-  }
-  html:not(.force-landscape) .day-pill {
-    max-width: 48%;
-    padding: 0 10px;
-    font-size: 15px;
-  }
+/* Sub-chips bar */
+.subchips {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  touch-action: pan-x;
+  padding: 1px 0;
 }
+.subchips::-webkit-scrollbar { display: none; }
 
-.card {
+.chip {
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 2px solid rgba(255,255,255,0.26);
+  background: rgba(255,255,255,0.16);
+  color: #FFFFFF;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.chip:active { transform: scale(0.94); }
+.chip.active {
   background: var(--surface);
-  border-radius: clamp(20px, 3vmin, 28px);
-  box-shadow: 0 7px 0 var(--surface-ledge), 0 12px 24px var(--shadow);
-  padding: clamp(10px, 2vmin, 18px);
+  color: var(--ink);
+  border-color: var(--surface-ledge);
+  box-shadow: 0 2px 0 var(--surface-ledge);
+}
+
+/* Panels */
+.panel {
+  background: var(--surface);
+  border-radius: clamp(14px, 2.2vmin, 22px);
+  box-shadow: 0 4px 0 var(--surface-ledge), 0 8px 18px var(--shadow);
+  padding: clamp(6px, 1.4vmin, 12px);
+  min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  min-height: 0;
-  min-width: 0;
-  position: relative;
   overflow: hidden;
 }
 
-/* Left Panel: Visual Quantity + Number Bond */
-.visual-panel {
-  justify-content: space-between;
-  gap: clamp(6px, 1.4vmin, 12px);
+/* Math Quiz Grid: Left (66% - Funnel | Visual side by side!) + Right (34% - 2x2 choices) */
+.quiz-layout {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.72fr) minmax(190px, 1fr);
+  gap: 8px;
 }
 
-.prompt-head {
+.question-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   flex-shrink: 0;
+  margin-bottom: 4px;
 }
 
 .mode-badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 12px;
+  gap: 4px;
+  padding: 3px 9px;
   border-radius: 999px;
   font-family: "Jua", "Pretendard", sans-serif;
-  font-size: clamp(14px, 2.2vmin, 19px);
+  font-size: clamp(12px, 2.1vmin, 16px);
   white-space: nowrap;
+  flex-shrink: 0;
 }
 .mode-badge.compose { background: var(--part-a-soft); color: var(--part-a-ledge); }
 .mode-badge.decompose { background: var(--part-b-soft); color: var(--part-b-ledge); }
-.mode-badge.make100 { background: var(--whole-soft); color: #8A5B00; }
+.mode-badge.make100 { background: var(--whole-soft); color: #7C5100; }
 .mode-badge.groups { background: var(--group-soft); color: var(--group-ledge); }
-
 @media (prefers-color-scheme: dark) {
-  .mode-badge.compose { color: #FFB3A0; }
-  .mode-badge.decompose { color: #9CCBFF; }
-  .mode-badge.make100 { color: #FFE184; }
-  .mode-badge.groups { color: #CBBFFF; }
+  .mode-badge.compose { color: #FFC6B8; }
+  .mode-badge.decompose { color: #B8DAFF; }
+  .mode-badge.make100 { color: #FFE494; }
+  .mode-badge.groups { color: #D7CBFF; }
 }
 
 .prompt-text {
+  margin: 0;
   font-family: "Jua", "Pretendard", sans-serif;
-  font-size: clamp(18px, 3.2vmin, 28px);
+  font-size: clamp(14px, 2.7vmin, 22px);
   color: var(--ink);
   text-align: right;
   line-height: 1.15;
   flex: 1;
+  min-width: 0;
 }
 
-.tap-hint {
-  font-size: clamp(11px, 1.5vmin, 14px);
-  color: var(--ink-muted);
-  text-align: center;
-  flex-shrink: 0;
-}
-
-/* Visual stage */
-.visual-stage {
+/* CRITICAL FIX: Funnel and visual stage sit SIDE-BY-SIDE inside a strict bounded grid! */
+.math-body {
   flex: 1;
   min-height: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(136px, 38%) minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.funnel-box {
+  background: var(--surface-soft);
+  border-radius: 14px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.funnel {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(8px, 1.4vmin, 14px);
-  background: var(--surface-soft);
-  border-radius: clamp(16px, 2.4vmin, 22px);
-  padding: clamp(8px, 1.6vmin, 14px);
-  position: relative;
+  width: 100%;
+  max-width: 240px;
+  gap: 0;
 }
-
-/* Ten Frame(s) */
-.ten-frames-wrap {
+.funnel-row {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(8px, 1.8vw, 18px);
+  width: 100%;
+  gap: 10px;
+}
+.funnel-row.single { gap: 0; }
+.funnel-pipe {
+  width: 100%;
+  height: clamp(26px, 6.5vmin, 42px);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.funnel-pipe svg {
   width: 100%;
   height: 100%;
+  display: block;
+}
+.funnel-op-badge {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(22px, 4.4vmin, 30px);
+  height: clamp(22px, 4.4vmin, 30px);
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2.5px solid var(--frame-line);
+  color: var(--ink);
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: clamp(14px, 2.8vmin, 20px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
 }
 
+.nb-node {
+  flex: 1;
+  min-width: 0;
+  max-width: 108px;
+  height: clamp(46px, 11vmin, 68px);
+  padding: 2px 6px;
+  border-radius: 16px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: clamp(22px, 5.2vmin, 40px);
+  line-height: 0.95;
+  white-space: nowrap;
+}
+.nb-node.wide {
+  flex: 0 0 auto;
+  min-width: clamp(88px, 18vmin, 146px);
+  max-width: 100%;
+  padding: 2px 12px;
+  font-size: clamp(26px, 6.2vmin, 46px);
+}
+.nb-node small {
+  font-family: "Pretendard", sans-serif;
+  font-size: clamp(9px, 1.4vmin, 11px);
+  font-weight: 700;
+  opacity: 0.85;
+  line-height: 1.05;
+}
+.nb-node.a { background: var(--part-a-soft); color: var(--part-a-ledge); border: 2.5px solid var(--part-a); }
+.nb-node.b { background: var(--part-b-soft); color: var(--part-b-ledge); border: 2.5px solid var(--part-b); }
+.nb-node.w { background: var(--whole-soft); color: #7C5100; border: 2.5px solid var(--whole); }
+.nb-node.g { background: var(--group-soft); color: var(--group-ledge); border: 2.5px solid var(--group); }
+.nb-node.q { background: var(--surface); color: var(--ink-muted); border: 2.5px dashed var(--ink-muted); }
+.nb-node.q.solved {
+  background: var(--ok-soft);
+  color: var(--ok-ledge);
+  border: 2.5px solid var(--ok);
+  animation: popIn 0.28s ease;
+}
+@media (prefers-color-scheme: dark) {
+  .nb-node.a { color: #FFD0C4; }
+  .nb-node.b { color: #B8DAFF; }
+  .nb-node.w { color: #FFE8A3; }
+  .nb-node.g { color: #DACFFF; }
+  .nb-node.q.solved { color: #A6F7CC; }
+}
+
+.visual-stage {
+  background: var(--surface-soft);
+  border-radius: 14px;
+  padding: clamp(6px, 1.2vmin, 10px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.visual-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.tap-hint {
+  font-size: clamp(10px, 1.5vmin, 13px);
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mini-link-btn {
+  border: none;
+  background: transparent;
+  color: var(--part-b);
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 6px;
+  flex-shrink: 0;
+}
+
+/* Ten Frame(s) - STRICT 1:1 cells & tokens */
+.ten-frames-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
 .ten-frame {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   grid-template-rows: repeat(2, auto);
-  gap: clamp(4px, 0.9vmin, 8px);
-  padding: clamp(6px, 1.2vmin, 11px);
+  gap: clamp(3px, 0.7vmin, 6px);
+  padding: clamp(4px, 0.8vmin, 7px);
   background: var(--surface);
-  border: 3px solid var(--frame-line);
-  border-radius: clamp(12px, 2vmin, 18px);
-  width: min(100%, 420px);
+  border: 2.5px solid var(--frame-line);
+  border-radius: 12px;
+  width: min(100%, 300px);
   max-height: 100%;
-  box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
 }
-
 .ten-frames-wrap.double .ten-frame {
-  width: min(47%, 280px);
+  width: min(100%, 220px);
 }
-
 .tf-cell {
   aspect-ratio: 1 / 1;
-  border-radius: clamp(8px, 1.4vmin, 12px);
-  border: 2px dashed var(--frame-line);
+  min-width: 0;
+  min-height: 0;
+  border-radius: 8px;
+  border: 1.5px dashed var(--frame-line);
   background: var(--frame-empty);
   display: flex;
   align-items: center;
   justify-content: center;
-  position: relative;
   cursor: pointer;
   padding: 0;
-  min-width: 0;
-  min-height: 0;
-  transition: transform 0.12s ease;
 }
 .tf-cell:active { transform: scale(0.9); }
-
 .tf-token {
   width: 82%;
   height: auto;
@@ -441,204 +543,87 @@ html.force-landscape-ccw .stage {
   justify-content: center;
   font-family: "Jua", "Pretendard", sans-serif;
   color: #FFFFFF;
-  font-size: clamp(17px, 3.6vmin, 30px);
+  font-size: clamp(13px, 2.8vmin, 22px);
   line-height: 1;
-  box-shadow: inset 0 -4px 0 rgba(0,0,0,0.18), 0 3px 6px rgba(0,0,0,0.12);
-  transition: transform 0.25s cubic-bezier(0.3,1.5,0.5,1), opacity 0.2s;
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,0.18);
 }
 .tf-token.a { background: var(--part-a); }
 .tf-token.b { background: var(--part-b); }
-.tf-token.shape-sq { border-radius: 26%; }
+.tf-token.shape-sq { border-radius: 24%; }
 .tf-token.mystery {
   background: transparent;
-  border: 3px dashed var(--part-b);
+  border: 2.5px dashed var(--part-b);
   color: var(--part-b);
   box-shadow: none;
-  font-size: clamp(20px, 4.2vmin, 34px);
 }
 .tf-token.mystery.revealed {
-  background: var(--part-b);
+  background: var(--ok);
   border: none;
   color: #FFFFFF;
-  box-shadow: inset 0 -4px 0 rgba(0,0,0,0.18);
-  animation: popIn 0.35s cubic-bezier(0.3,1.6,0.5,1);
+  animation: popIn 0.25s ease;
 }
-.tf-token.counted {
-  transform: scale(1.12);
-  outline: 3px solid #FFBE2E;
-}
-.tf-token.merge-pulse {
-  animation: mergePulse 0.45s ease;
-}
+.tf-token.counted { outline: 3px solid var(--whole); }
 
-@keyframes popIn {
-  0% { transform: scale(0.3); opacity: 0.2; }
-  70% { transform: scale(1.15); opacity: 1; }
-  100% { transform: scale(1); }
-}
-@keyframes mergePulse {
-  0% { transform: scale(1); }
-  45% { transform: scale(1.18); }
-  100% { transform: scale(1); }
-}
-
-/* Hundred Board (10x10) */
+/* Hundred Board - STRICT 1:1 */
 .hundred-wrap {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(10px, 2vw, 20px);
+  gap: 8px;
   width: 100%;
   height: 100%;
   min-height: 0;
+  min-width: 0;
 }
-
 .hundred-board {
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
   grid-template-rows: repeat(10, minmax(0, 1fr));
-  gap: clamp(1.5px, 0.35vmin, 3px);
-  padding: clamp(5px, 1vmin, 8px);
+  gap: 1.5px;
+  padding: 4px;
   background: var(--surface);
-  border: 3px solid var(--frame-line);
-  border-radius: 14px;
+  border: 2.5px solid var(--frame-line);
+  border-radius: 10px;
   height: 100%;
   width: auto;
   max-width: 100%;
-  max-height: min(100%, 300px);
+  max-height: 240px;
   aspect-ratio: 1 / 1;
-  flex-shrink: 0;
+  flex-shrink: 1;
 }
-
 .hb-cell {
   aspect-ratio: 1 / 1;
   min-width: 0;
   min-height: 0;
-  border-radius: 28%;
+  border-radius: 24%;
   background: var(--frame-empty);
-  border: 1px solid rgba(130, 150, 180, 0.28);
+  border: 1px solid rgba(130, 150, 180, 0.25);
   cursor: pointer;
   padding: 0;
-  transition: transform 0.12s, background 0.2s;
 }
-.hb-cell.a { background: var(--part-a); border-color: var(--part-a-ledge); }
-.hb-cell.b { background: var(--part-b); border-color: var(--part-b-ledge); }
-.hb-cell.mystery {
-  background: var(--part-b-soft);
-  border: 1px dashed var(--part-b);
-}
-.hb-cell.mystery.revealed {
-  background: var(--part-b);
-  border: 1px solid var(--part-b-ledge);
-  animation: popIn 0.3s ease;
-}
+.hb-cell.a { background: var(--part-a); }
+.hb-cell.b { background: var(--part-b); }
+.hb-cell.mystery { background: var(--part-b-soft); border: 1px dashed var(--part-b); }
+.hb-cell.mystery.revealed { background: var(--ok); border: 1px solid var(--ok-ledge); }
 
-.hundred-legend {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-family: "Jua", "Pretendard", sans-serif;
-  font-size: clamp(20px, 3.8vmin, 32px);
-}
-.legend-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--surface);
-  padding: 6px 12px;
-  border-radius: 12px;
-  border: 2px solid var(--surface-ledge);
-  white-space: nowrap;
-}
-.legend-swatch {
-  width: 18px;
-  height: 18px;
-  aspect-ratio: 1 / 1;
-  border-radius: 5px;
-  flex-shrink: 0;
-}
-.legend-swatch.a { background: var(--part-a); }
-.legend-swatch.b { background: var(--part-b); }
-.legend-swatch.m { background: var(--part-b-soft); border: 2px dashed var(--part-b); }
-
-/* Multiplication Equal Groups */
-.groups-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(6px, 1.3vmin, 12px);
-  width: 100%;
-  height: 100%;
-  align-content: center;
-}
-.groups-wrap.compact {
-  gap: clamp(4px, 0.8vmin, 7px);
-}
-
-.group-box {
-  background: var(--surface);
-  border: 3px solid var(--group);
-  border-radius: clamp(12px, 1.8vmin, 16px);
-  padding: clamp(5px, 1.0vmin, 10px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  min-width: clamp(56px, 11vmin, 92px);
-  min-height: 44px;
-  cursor: pointer;
-  box-shadow: 0 4px 0 var(--group-soft);
-  transition: transform 0.12s;
-  position: relative;
-}
-.groups-wrap.compact .group-box {
-  min-width: clamp(48px, 8.6vmin, 72px);
-  padding: clamp(4px, 0.7vmin, 7px);
-  border-width: 2.5px;
-}
-.group-box:active { transform: scale(0.94); }
-.group-box.counted {
-  border-color: var(--whole);
-  background: var(--whole-soft);
-  transform: scale(1.06);
-}
-.group-dots {
-  display: grid;
-  grid-template-columns: repeat(3, auto);
-  gap: clamp(2px, 0.5vmin, 4px);
-  justify-content: center;
-}
-.group-dot {
-  width: clamp(10px, 2.0vmin, 17px);
-  height: clamp(10px, 2.0vmin, 17px);
-  aspect-ratio: 1 / 1;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--group);
-  box-shadow: inset 0 -2px 0 rgba(0,0,0,0.2);
-}
-.groups-wrap.compact .group-dot {
-  width: clamp(8px, 1.45vmin, 12px);
-  height: clamp(8px, 1.45vmin, 12px);
-  aspect-ratio: 1 / 1;
-}
-
-/* 100-tile Thousand Grid (10 x 100 = 1,000) */
+/* Thousand Grid (5x2 tiles = 10 x 100 = 1,000) - STRICT 1:1, NEVER overflows! */
 .thousand-wrap {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(8px, 1.4vmin, 12px);
+  gap: 5px;
   width: 100%;
   height: 100%;
+  min-height: 0;
+  min-width: 0;
 }
 .th-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(5px, 1.1vmin, 9px);
-  width: min(100%, 380px);
+  gap: clamp(3px, 0.7vmin, 6px);
+  width: min(100%, 260px);
+  max-height: calc(100% - 28px);
 }
 .th-tile {
   width: 100%;
@@ -646,231 +631,123 @@ html.force-landscape-ccw .stage {
   aspect-ratio: 1 / 1;
   min-width: 0;
   min-height: 0;
-  border-radius: clamp(10px, 1.8vmin, 14px);
-  border: 3px solid var(--frame-line);
+  border-radius: 9px;
+  border: 2px solid var(--frame-line);
   background: var(--frame-empty);
   color: var(--ink-muted);
   font-family: "Jua", "Pretendard", sans-serif;
-  font-size: clamp(14px, 2.6vmin, 22px);
-  font-weight: 400;
+  font-size: clamp(11px, 2.2vmin, 16px);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   padding: 0;
-  position: relative;
+}
+.th-tile.a { background: var(--part-a); border-color: var(--part-a-ledge); color: #FFFFFF; }
+.th-tile.b { background: var(--part-b); border-color: var(--part-b-ledge); color: #FFFFFF; }
+.th-tile.half-ab { background: linear-gradient(90deg, var(--part-a) 50%, var(--part-b) 50%); border-color: var(--part-b-ledge); color: #FFFFFF; }
+.th-tile.half-am { background: linear-gradient(90deg, var(--part-a) 50%, var(--part-b-soft) 50%); border: 2px dashed var(--part-b); color: var(--ink); }
+.th-tile.half-a-only { background: linear-gradient(90deg, var(--part-a) 50%, var(--frame-empty) 50%); border-color: var(--part-a-ledge); color: var(--ink); }
+.th-tile.half-b-only { background: linear-gradient(90deg, var(--part-b) 50%, var(--frame-empty) 50%); border-color: var(--part-b-ledge); color: var(--ink); }
+.th-tile.mystery { background: var(--part-b-soft); border: 2px dashed var(--part-b); color: var(--part-b-ledge); }
+.th-tile.mystery.revealed, .th-tile.half-am.revealed { background: var(--ok); border: 2px solid var(--ok-ledge); color: #FFFFFF; }
+.th-tile.half-am.revealed { background: linear-gradient(90deg, var(--part-a) 50%, var(--ok) 50%); }
+.th-tile.counted { outline: 2.5px solid var(--whole); }
+
+.legend-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: clamp(12px, 2vmin, 16px);
+}
+.legend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--surface);
+  border: 1.5px solid var(--surface-ledge);
+  border-radius: 999px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+.legend-swatch {
+  width: 11px;
+  height: 11px;
+  aspect-ratio: 1 / 1;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.legend-swatch.a { background: var(--part-a); }
+.legend-swatch.b { background: var(--part-b); }
+.legend-swatch.m { background: var(--part-b-soft); border: 1.5px dashed var(--part-b); }
+
+/* Equal Groups */
+.groups-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  align-content: center;
+  gap: 5px;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
-  transition: transform 0.1s ease, background 0.18s ease, border-color 0.18s ease;
 }
-.th-tile:active { transform: scale(0.92); }
-.th-tile.a {
-  background: var(--part-a);
-  border-color: var(--part-a-ledge);
-  color: #FFFFFF;
-  box-shadow: 0 3px 0 var(--part-a-ledge);
+.group-box {
+  background: var(--surface);
+  border: 2px solid var(--group);
+  border-radius: 10px;
+  padding: 4px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: clamp(38px, 7.5vmin, 62px);
+  cursor: pointer;
+  position: relative;
 }
-.th-tile.b {
-  background: var(--part-b);
-  border-color: var(--part-b-ledge);
-  color: #FFFFFF;
-  box-shadow: 0 3px 0 var(--part-b-ledge);
+.group-box.counted { border-color: var(--whole); background: var(--whole-soft); }
+.group-dots {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 2px;
 }
-.th-tile.half-ab {
-  background: linear-gradient(90deg, var(--part-a) 50%, var(--part-b) 50%);
-  border-color: var(--part-b-ledge);
-  color: #FFFFFF;
-  box-shadow: 0 3px 0 var(--part-b-ledge);
-  text-shadow: 0 1px 3px rgba(0,0,0,0.45);
-}
-.th-tile.half-am {
-  background: linear-gradient(90deg, var(--part-a) 50%, var(--part-b-soft) 50%);
-  border: 3px dashed var(--part-b);
-  color: var(--ink);
-}
-.th-tile.half-a-only {
-  background: linear-gradient(90deg, var(--part-a) 50%, var(--frame-empty) 50%);
-  border-color: var(--part-a-ledge);
-  color: var(--ink);
-}
-.th-tile.half-b-only {
-  background: linear-gradient(90deg, var(--part-b) 50%, var(--frame-empty) 50%);
-  border-color: var(--part-b-ledge);
-  color: var(--ink);
-}
-.th-tile.mystery {
-  background: var(--part-b-soft);
-  border: 3px dashed var(--part-b);
-  color: var(--part-b-ledge);
-}
-.th-tile.mystery.revealed,
-.th-tile.half-am.revealed {
-  background: var(--ok);
-  border: 3px solid var(--ok-ledge);
-  color: #FFFFFF;
-  box-shadow: 0 3px 0 var(--ok-ledge);
-  animation: popIn 0.25s ease;
-}
-.th-tile.half-am.revealed {
-  background: linear-gradient(90deg, var(--part-a) 50%, var(--ok) 50%);
-  text-shadow: 0 1px 3px rgba(0,0,0,0.45);
-}
-.th-tile.counted {
-  outline: 3px solid var(--whole);
-  outline-offset: 1px;
-}
-@media (prefers-color-scheme: dark) {
-  .th-tile.mystery { color: #B8DAFF; }
-  .th-tile.half-am, .th-tile.half-a-only, .th-tile.half-b-only { color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,0.65); }
+.group-dot {
+  width: clamp(6px, 1.35vmin, 11px);
+  height: clamp(6px, 1.35vmin, 11px);
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--group);
 }
 .group-label {
   font-family: "Jua", "Pretendard", sans-serif;
-  font-size: clamp(18px, 3.2vmin, 26px);
-  color: var(--ink);
+  font-size: clamp(11px, 2vmin, 15px);
   line-height: 1;
 }
 .group-sum-tag {
   position: absolute;
-  top: -13px;
-  right: -10px;
+  top: -8px; right: -6px;
   background: var(--whole);
-  color: #3B2400;
+  color: #3A2400;
   font-family: "Jua", "Pretendard", sans-serif;
-  font-size: clamp(16px, 2.8vmin, 24px);
-  padding: 2px 9px;
+  font-size: 11px;
+  padding: 1px 5px;
   border-radius: 999px;
-  box-shadow: 0 2px 0 var(--whole-ledge);
 }
 
-/* Number Bond Funnel (깔때기형 가르기·모으기) */
-.bond-strip {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  padding: 2px 0;
-}
-.funnel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: min(100%, 360px);
-  gap: 0;
-}
-.funnel-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  gap: clamp(20px, 6vw, 56px);
-}
-.funnel-row.single {
-  gap: 0;
-}
-.funnel-pipe {
-  width: 100%;
-  height: clamp(28px, 6.2vmin, 44px);
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: -2px 0;
-}
-.funnel-pipe svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-  overflow: visible;
-}
-.funnel-op-badge {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: clamp(24px, 4.6vmin, 32px);
-  height: clamp(24px, 4.6vmin, 32px);
-  aspect-ratio: 1 / 1;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--surface);
-  border: 3px solid var(--frame-line);
-  color: var(--ink);
-  font-family: "Jua", "Pretendard", sans-serif;
-  font-size: clamp(16px, 3vmin, 22px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-  box-shadow: 0 2px 0 var(--surface-ledge);
-}
-
-.nb-node {
-  min-width: clamp(78px, 17vmin, 134px);
-  height: clamp(50px, 10.6vmin, 74px);
-  padding: 2px 14px;
-  border-radius: 999px;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-family: "Jua", "Pretendard", sans-serif;
-  font-size: clamp(30px, 6.8vmin, 52px);
-  line-height: 0.94;
-  white-space: nowrap;
-  position: relative;
-}
-.nb-node.wide {
-  min-width: clamp(110px, 24vmin, 176px);
-  height: clamp(54px, 11.4vmin, 78px);
-  font-size: clamp(34px, 7.6vmin, 58px);
-}
-.nb-node small {
-  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
-  font-size: clamp(9px, 1.25vmin, 11px);
-  font-weight: 700;
-  opacity: 0.85;
-  margin-bottom: 1px;
-  line-height: 1;
-}
-.nb-node.a { background: var(--part-a-soft); color: var(--part-a-ledge); border: 3px solid var(--part-a); }
-.nb-node.b { background: var(--part-b-soft); color: var(--part-b-ledge); border: 3px solid var(--part-b); }
-.nb-node.w { background: var(--whole-soft); color: #7C5100; border: 3px solid var(--whole); }
-.nb-node.q {
-  background: var(--surface);
-  color: var(--ink-muted);
-  border: 3px dashed var(--ink-muted);
-}
-.nb-node.q.solved {
-  background: var(--ok-soft);
-  color: var(--ok-ledge);
-  border: 3px solid var(--ok);
-  animation: popIn 0.3s ease;
-}
-.nb-node.g { background: var(--group-soft); color: var(--group-ledge); border: 3px solid var(--group); }
-
-@media (prefers-color-scheme: dark) {
-  .nb-node.a { color: #FFD0C4; }
-  .nb-node.b { color: #B8DAFF; }
-  .nb-node.w { color: #FFE8A3; }
-  .nb-node.g { color: #DACFFF; }
-  .nb-node.q.solved { color: #A6F7CC; }
-}
-
-.nb-op {
-  font-family: "Jua", "Pretendard", sans-serif;
-  font-size: clamp(30px, 6.4vmin, 54px);
-  color: var(--ink-muted);
-}
-
-/* Right Panel: 2x2 Big Choices + Feedback + Next */
+/* Right Answer Panel */
 .answer-panel {
   justify-content: space-between;
-  gap: clamp(8px, 1.5vmin, 14px);
+  gap: 6px;
 }
-
 .feedback-box {
-  min-height: clamp(36px, 6.2vmin, 50px);
-  border-radius: 14px;
-  padding: 6px 12px;
+  min-height: clamp(32px, 6vmin, 46px);
+  border-radius: 12px;
+  padding: 4px 8px;
   background: var(--surface-soft);
   color: var(--ink);
   display: flex;
@@ -878,13 +755,12 @@ html.force-landscape-ccw .stage {
   justify-content: center;
   text-align: center;
   font-family: "Jua", "Pretendard", sans-serif;
-  font-size: clamp(14px, 2.3vmin, 20px);
-  line-height: 1.25;
+  font-size: clamp(12px, 2.2vmin, 18px);
+  line-height: 1.2;
   flex-shrink: 0;
 }
 .feedback-box.ok { background: var(--ok-soft); color: var(--ok-ledge); }
 .feedback-box.try { background: var(--part-a-soft); color: var(--part-a-ledge); }
-
 @media (prefers-color-scheme: dark) {
   .feedback-box.ok { color: #A6F7CC; }
   .feedback-box.try { color: #FFC6B8; }
@@ -894,494 +770,511 @@ html.force-landscape-ccw .stage {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: repeat(2, 1fr);
-  gap: clamp(8px, 1.6vmin, 14px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 7px;
 }
-
 .choice-btn {
-  border: 3px solid var(--surface-ledge);
-  border-radius: clamp(18px, 2.6vmin, 24px);
+  border: 2.5px solid var(--surface-ledge);
+  border-radius: 16px;
   background: var(--surface);
   color: var(--ink);
   font-family: "Jua", "Pretendard", sans-serif;
-  font-size: clamp(46px, 12.4vmin, 96px);
+  font-size: clamp(28px, 7.6vmin, 62px);
   line-height: 1;
   white-space: nowrap;
-  box-shadow: 0 6px 0 var(--surface-ledge);
+  box-shadow: 0 4px 0 var(--surface-ledge);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.14s, border-color 0.14s;
+  min-height: 44px;
+  min-width: 0;
 }
-.choice-btn:active {
-  transform: translateY(4px);
-  box-shadow: 0 2px 0 var(--surface-ledge);
-}
-.choice-btn.correct {
-  background: var(--ok);
-  border-color: var(--ok-ledge);
-  color: #FFFFFF;
-  box-shadow: 0 6px 0 var(--ok-ledge);
-  animation: popIn 0.3s ease;
-}
-.choice-btn.wrong {
-  background: var(--part-a-soft);
-  border-color: var(--part-a);
-  color: var(--part-a-ledge);
-  animation: shake 0.35s ease;
-}
-.choice-btn.dimmed {
-  opacity: 0.45;
-  pointer-events: none;
-}
-
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-6px); }
-  55% { transform: translateX(6px); }
-  80% { transform: translateX(-3px); }
-}
+.choice-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--surface-ledge); }
+.choice-btn.correct { background: var(--ok); border-color: var(--ok-ledge); color: #FFFFFF; box-shadow: 0 4px 0 var(--ok-ledge); }
+.choice-btn.wrong { background: var(--part-a-soft); border-color: var(--part-a); color: var(--part-a-ledge); animation: shake 0.3s ease; }
+.choice-btn.dimmed { opacity: 0.42; pointer-events: none; }
 
 .next-btn {
-  min-height: clamp(46px, 8.2vmin, 62px);
+  min-height: clamp(38px, 7.5vmin, 50px);
   border: none;
-  border-radius: clamp(16px, 2.4vmin, 20px);
+  border-radius: 14px;
   background: var(--whole);
-  color: #3B2400;
+  color: #3A2400;
   font-family: "Jua", "Pretendard", sans-serif;
-  font-size: clamp(18px, 3vmin, 25px);
-  box-shadow: 0 5px 0 var(--whole-ledge);
+  font-size: clamp(15px, 2.8vmin, 21px);
+  box-shadow: 0 4px 0 var(--whole-ledge);
   cursor: pointer;
   flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+}
+.next-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--whole-ledge); }
+.next-btn.hidden { display: none; }
+
+/* TANGRAM TAB */
+.tangram-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
   gap: 8px;
 }
-.next-btn:active {
-  transform: translateY(3px);
-  box-shadow: 0 2px 0 var(--whole-ledge);
-}
-.next-btn.hidden {
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.bottom-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: clamp(11px, 1.5vmin, 13px);
-  color: var(--ink-muted);
-  flex-shrink: 0;
-  min-height: 22px;
-}
-.count-reset {
-  background: none;
-  border: none;
-  color: var(--part-b);
-  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
-  font-weight: 700;
-  font-size: inherit;
-  cursor: pointer;
-  padding: 2px 6px;
-}
-
-/* ===== Overlays (Mission Map / Complete Screen) ===== */
-.overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(12, 24, 52, 0.62);
+.tangram-board {
+  position: relative;
+  background: var(--surface-soft);
+  border-radius: 14px;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
-  z-index: 50;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
+  min-height: 0;
+  min-width: 0;
 }
-.overlay.open {
-  opacity: 1;
-  pointer-events: auto;
+.tangram-board svg {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
 }
-html.force-landscape .overlay {
-  inset: auto;
-  top: 0;
-  left: 0;
-  width: 100dvh;
-  height: 100vw;
-  transform: translate(100vw, 0) rotate(90deg);
-  transform-origin: top left;
+.tg-piece {
+  cursor: grab;
+  transition: filter 0.12s;
 }
-html.force-landscape-ccw .overlay {
-  inset: auto;
-  top: 0;
-  left: 0;
-  width: 100dvh;
-  height: 100vw;
-  transform: translate(0, 100dvh) rotate(-90deg);
-  transform-origin: top left;
+.tg-piece.selected {
+  stroke: #111827;
+  stroke-width: 3.5;
+  filter: drop-shadow(0 0 6px rgba(255, 190, 46, 0.9));
 }
-
-.modal {
-  background: var(--surface);
-  color: var(--ink);
-  border-radius: 26px;
-  box-shadow: 0 8px 0 var(--surface-ledge), 0 18px 40px rgba(0,0,0,0.35);
-  width: min(920px, 100%);
-  max-height: 92%;
-  padding: clamp(14px, 2.6vmin, 24px);
+.tg-controls {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  overflow: hidden;
-}
-
-.modal-head {
-  display: flex;
-  align-items: center;
+  gap: 6px;
   justify-content: space-between;
-  gap: 10px;
 }
-.modal-head h2 {
-  margin: 0;
-  font-family: "Jua", "Pretendard", sans-serif;
-  font-size: clamp(20px, 3.2vmin, 28px);
-}
-.close-btn {
-  min-width: 44px;
-  height: 44px;
-  border-radius: 999px;
+.tool-btn {
+  min-height: 40px;
+  border-radius: 12px;
   border: 2px solid var(--surface-ledge);
-  background: var(--surface-soft);
+  background: var(--surface);
   color: var(--ink);
   font-family: "Jua", "Pretendard", sans-serif;
-  font-size: 18px;
+  font-size: 14px;
+  box-shadow: 0 3px 0 var(--surface-ledge);
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.tool-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--surface-ledge); }
+.tool-btn.primary { background: var(--part-b); color: #FFFFFF; border-color: var(--part-b-ledge); box-shadow: 0 3px 0 var(--part-b-ledge); }
+
+/* 3D SOLIDS TAB */
+.solid-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(200px, 1fr);
+  gap: 8px;
+}
+.solid-canvas-wrap {
+  background: var(--surface-soft);
+  border-radius: 14px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  overflow: hidden;
+}
+.solid-canvas-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+.solid-net {
+  width: 100%;
+  height: 100%;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+.solid-net.show { display: flex; }
+.solid-net svg { width: 100%; height: 100%; max-height: 220px; }
+.solid-info {
+  justify-content: space-between;
+  gap: 6px;
+}
+.solid-title {
+  margin: 0;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: clamp(20px, 4.2vmin, 30px);
+}
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.stat-card {
+  background: var(--surface-soft);
+  border-radius: 12px;
+  padding: 6px 4px;
+  text-align: center;
+}
+.stat-card small { display: block; font-size: 11px; color: var(--ink-muted); font-weight: 700; }
+.stat-card b { font-family: "Jua", "Pretendard", sans-serif; font-size: clamp(20px, 4vmin, 28px); color: var(--part-b); }
+.example-box {
+  background: var(--whole-soft);
+  border: 2px solid var(--whole);
+  border-radius: 12px;
+  padding: 7px 10px;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: clamp(13px, 2.2vmin, 17px);
+  color: #5C3B00;
+}
+@media (prefers-color-scheme: dark) {
+  .example-box { color: #FFE8A3; }
 }
 
-.map-grid {
+/* PERIODIC TABLE TAB */
+.pt-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(190px, 0.95fr);
+  gap: 8px;
+}
+.pt-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: clamp(6px, 1.1vmin, 10px);
+  gap: 5px;
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
-  -webkit-overflow-scrolling: touch;
-  padding: 4px 2px;
+  align-content: start;
+  padding: 2px;
+  height: 100%;
 }
-@media (orientation: portrait) {
-  html:not(.force-landscape) .map-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.day-card {
-  border: 2px solid var(--surface-ledge);
-  border-radius: 16px;
-  background: var(--surface-soft);
-  padding: clamp(7px, 1.3vmin, 12px) 6px;
+.el-card {
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 2px solid rgba(0,0,0,0.1);
+  color: #FFFFFF;
+  padding: 3px;
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  cursor: pointer;
-  text-align: center;
-  color: var(--ink);
-  min-height: 76px;
+  line-height: 1.05;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.18);
   position: relative;
 }
-.day-card.active {
-  border-color: var(--part-b);
-  background: var(--part-b-soft);
-  box-shadow: 0 3px 0 var(--part-b-ledge);
-}
-.day-card.done {
-  border-color: var(--ok);
-  background: var(--ok-soft);
-}
-.day-card .dc-num {
-  font-family: "Jua", "Pretendard", sans-serif;
-  font-size: clamp(13px, 1.9vmin, 16px);
-  color: var(--ink-muted);
-}
-.day-card.done .dc-num { color: var(--ok-ledge); }
-.day-card .dc-title {
-  font-family: "Jua", "Pretendard", sans-serif;
-  font-size: clamp(12px, 1.7vmin, 15px);
-  line-height: 1.2;
-}
-.day-card .dc-stamp {
-  position: absolute;
-  top: 4px;
-  right: 5px;
-  font-size: 13px;
-}
+.el-card:active { transform: translateY(2px); }
+.el-card.selected { outline: 3px solid var(--whole); outline-offset: 1px; }
+.el-card .el-num { font-size: clamp(9px, 1.6vmin, 12px); opacity: 0.92; font-weight: 700; position: absolute; top: 3px; left: 5px; }
+.el-card .el-sym { font-family: "Jua", "Pretendard", sans-serif; font-size: clamp(16px, 3.2vmin, 26px); margin-top: 6px; }
+.el-card .el-name { font-size: clamp(8px, 1.4vmin, 11px); font-weight: 700; white-space: nowrap; }
 
-.modal-foot {
+.cat-nonmetal { background: #1DB96E; }
+.cat-noble { background: #8B5CF6; }
+.cat-alkali { background: #FF6B4A; }
+.cat-earth { background: #F59E0B; color: #362200; }
+.cat-metalloid { background: #0EA5A4; }
+.cat-metal { background: #2A8CFF; }
+.cat-halogen { background: #EC4899; }
+
+.pt-detail {
+  justify-content: space-between;
+  gap: 6px;
+}
+.pt-hero {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
-  font-size: 13px;
-  color: var(--ink-muted);
-}
-.reset-btn {
-  background: none;
-  border: none;
-  color: var(--part-a);
-  font-weight: 700;
-  cursor: pointer;
-  padding: 6px 8px;
-}
-.confirm-inline {
-  display: none;
-  align-items: center;
-  gap: 8px;
-  background: var(--part-a-soft);
-  padding: 6px 12px;
-  border-radius: 12px;
-  font-size: 13px;
-  color: var(--part-a-ledge);
-  font-weight: 700;
-}
-.confirm-inline.show { display: inline-flex; }
-.confirm-inline button {
-  border: none;
-  border-radius: 8px;
-  padding: 5px 10px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.confirm-yes { background: var(--part-a); color: #fff; }
-.confirm-no { background: var(--surface); color: var(--ink); }
-
-/* Complete Card */
-.complete-modal {
-  text-align: center;
-  align-items: center;
-  width: min(560px, 100%);
-  gap: 10px;
-}
-.trophy-svg {
-  width: clamp(76px, 14vmin, 112px);
-  height: clamp(76px, 14vmin, 112px);
-}
-.complete-title {
-  margin: 0;
-  font-family: "Jua", "Pretendard", sans-serif;
-  font-size: clamp(24px, 4.4vmin, 34px);
-  color: var(--ink);
-}
-.complete-sub {
-  margin: 0;
-  font-size: clamp(14px, 2.2vmin, 18px);
-  color: var(--ink-muted);
-  line-height: 1.45;
-}
-.parent-note {
   background: var(--surface-soft);
   border-radius: 14px;
-  padding: 8px 14px;
-  font-size: clamp(12px, 1.8vmin, 14px);
-  color: var(--ink-muted);
-  line-height: 1.4;
+  padding: 8px 10px;
 }
-.complete-actions {
+.pt-badge {
+  width: 64px; height: 64px;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  border-radius: 14px;
+  color: #FFFFFF;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 4px;
-}
-.btn-primary {
-  min-height: 48px;
-  padding: 0 22px;
-  border: none;
-  border-radius: 16px;
-  background: var(--ok);
-  color: #FFFFFF;
   font-family: "Jua", "Pretendard", sans-serif;
-  font-size: clamp(17px, 2.4vmin, 21px);
-  box-shadow: 0 4px 0 var(--ok-ledge);
-  cursor: pointer;
 }
-.btn-secondary {
-  min-height: 44px;
-  padding: 0 16px;
-  border: 2px solid var(--surface-ledge);
-  border-radius: 14px;
-  background: var(--surface);
-  color: var(--ink-muted);
-  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
-  font-weight: 700;
-  font-size: 14px;
-  cursor: pointer;
+.pt-badge small { font-family: "Pretendard", sans-serif; font-size: 11px; font-weight: 800; line-height: 1; }
+.pt-badge span { font-size: 28px; line-height: 1; }
+.pt-desc {
+  margin: 0;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: clamp(14px, 2.3vmin, 18px);
+  line-height: 1.35;
 }
 
-/* Confetti */
-.confetti-layer {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 60;
+/* STATS TAB */
+.stats-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  overflow-y: auto;
+  touch-action: pan-y;
 }
-.confetti-piece {
-  position: absolute;
-  width: 11px;
-  height: 11px;
-  border-radius: 3px;
-  animation: confettiFall 1.3s ease-out forwards;
+.rec-card {
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: 0 4px 0 var(--surface-ledge);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
 }
-@keyframes confettiFall {
+.rec-card b { font-family: "Jua", "Pretendard", sans-serif; font-size: clamp(28px, 6vmin, 42px); color: var(--part-b); }
+.rec-card span { font-family: "Jua", "Pretendard", sans-serif; font-size: 15px; color: var(--ink); }
+
+.confirm-bar {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 6px;
+}
+.confirm-bar.show { display: flex; }
+
+@keyframes popIn {
+  0% { transform: scale(0.4); opacity: 0.2; }
+  70% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+.confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
+.confetti-piece { position: absolute; width: 10px; height: 10px; border-radius: 3px; animation: fall 1.3s ease-out forwards; }
+@keyframes fall {
   0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
-  100% { transform: translateY(110vh) rotate(540deg); opacity: 0; }
+  100% { transform: translateY(105vh) rotate(600deg); opacity: 0; }
 }
 </style>
 </head>
 <body>
-
 <div class="stage" id="stage">
   <header class="topbar">
-    <button type="button" class="day-pill" id="openMapBtn" aria-label="18일 미션 맵 열기">
-      <span>🗺️</span>
-      <span class="day-text" id="dayLabel">Day 1 · 5 모으기</span>
-    </button>
-
-    <div class="dots-bar" id="dotsBar" aria-label="오늘의 진행도"></div>
-
-    <div class="top-actions">
-      <button type="button" class="icon-btn rotate-btn" id="rotateBtn" aria-label="가로로 회전">
-        <span>🔄</span><span>가로</span>
-      </button>
-      <button type="button" class="icon-btn" id="soundBtn" aria-label="소리 켜기 또는 끄기">
-        <span id="soundIcon">🔊</span>
-      </button>
+    <nav class="tabs-scroll" aria-label="카테고리">
+      <button type="button" class="tab-btn active" data-tab="add">➕ 더하기·가르기</button>
+      <button type="button" class="tab-btn" data-tab="mul">✖️ 구구단</button>
+      <button type="button" class="tab-btn" data-tab="tangram">🧩 칠교놀이</button>
+      <button type="button" class="tab-btn" data-tab="solid">🧊 입체도형</button>
+      <button type="button" class="tab-btn" data-tab="pt">⚛️ 주기율표</button>
+      <button type="button" class="tab-btn" data-tab="stats">⭐ 내 기록</button>
+    </nav>
+    <div class="top-tools">
+      <button type="button" class="icon-btn" id="rotateBtn" aria-label="화면 회전">🔄 회전</button>
+      <button type="button" class="icon-btn" id="soundBtn" aria-label="소리 켜기/끄기">🔊</button>
     </div>
   </header>
 
-  <main class="board">
-    <!-- Left: Visual Quantity & Number Bond -->
-    <section class="card visual-panel" aria-label="수량 보기 판">
-      <div class="prompt-head">
-        <span class="mode-badge compose" id="modeBadge">모으기</span>
-        <div class="prompt-text" id="promptText">블록을 모아 볼까요?</div>
-      </div>
-
-      <div class="bond-strip" id="bondStrip"></div>
-
-      <div class="visual-stage" id="visualStage"></div>
-
-      <div class="bottom-meta">
-        <span id="tapHint">💡 동그라미·상자를 톡톡 누르면 숫자를 세어 줘요!</span>
-        <button type="button" class="count-reset" id="resetCountBtn">다시 세기</button>
-      </div>
-    </section>
-
-    <!-- Right: Big 2x2 Choices -->
-    <section class="card answer-panel" aria-label="정답 고르기">
-      <div class="feedback-box" id="feedbackBox">알맞은 숫자를 눌러 보세요!</div>
-
-      <div class="choices" id="choicesGrid"></div>
-
-      <button type="button" class="next-btn hidden" id="nextBtn">다음 문제 ▶</button>
-    </section>
-  </main>
-</div>
-
-<!-- 18-Day Mission Map Overlay -->
-<div class="overlay" id="mapOverlay" role="dialog" aria-modal="true" aria-label="18일 미션 맵">
-  <div class="modal">
-    <div class="modal-head">
-      <h2>🗺️ 18일 수 놀이 미션</h2>
-      <button type="button" class="close-btn" id="closeMapBtn" aria-label="닫기">✕</button>
+  <!-- TAB 1: 더하기·가르기 -->
+  <section class="view active" id="view-add">
+    <div class="subchips" id="addChips">
+      <button type="button" class="chip active" data-add="5">5까지</button>
+      <button type="button" class="chip" data-add="10">10 짝꿍</button>
+      <button type="button" class="chip" data-add="20">20 받아올림</button>
+      <button type="button" class="chip" data-add="100">100 만들기</button>
+      <button type="button" class="chip" data-add="1000">1,000 짝꿍</button>
     </div>
-    <div class="map-grid" id="mapGrid"></div>
-    <div class="modal-foot">
-      <span id="mapSummary">하루 딱 10문제! (약 5~7분 · 어느 날이든 눌러서 이동할 수 있어요)</span>
-      <div>
-        <button type="button" class="reset-btn" id="askResetBtn">기록 초기화</button>
-        <span class="confirm-inline" id="confirmReset">
-          <span>정말 지울까요?</span>
-          <button type="button" class="confirm-yes" id="confirmYesBtn">지우기</button>
-          <button type="button" class="confirm-no" id="confirmNoBtn">취소</button>
-        </span>
+    <div class="quiz-layout">
+      <div class="panel">
+        <div class="question-head">
+          <span class="mode-badge compose" id="addBadge">모으기</span>
+          <h1 class="prompt-text" id="addPrompt">문제를 만들고 있어요</h1>
+        </div>
+        <div class="math-body">
+          <div class="funnel-box" id="addFunnel"></div>
+          <div class="visual-stage" id="addVisual"></div>
+        </div>
+        <div class="visual-foot">
+          <span class="tap-hint" id="addHint">도형을 톡톡 눌러 세어 봐요!</span>
+          <button type="button" class="mini-link-btn" id="addResetBtn">다시 세기</button>
+        </div>
+      </div>
+      <div class="panel answer-panel">
+        <div class="feedback-box" id="addFeedback">알맞은 숫자를 눌러 보세요!</div>
+        <div class="choices" id="addChoices"></div>
+        <button type="button" class="next-btn hidden" id="addNextBtn">다음 문제 ▶</button>
       </div>
     </div>
-  </div>
-</div>
+  </section>
 
-<!-- Daily Complete Overlay -->
-<div class="overlay" id="completeOverlay" role="dialog" aria-modal="true" aria-label="오늘 미션 완료">
-  <div class="modal complete-modal">
-    <svg class="trophy-svg" viewBox="0 0 120 120" aria-hidden="true">
-      <defs>
-        <linearGradient id="tg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#FFE46B"/>
-          <stop offset="100%" stop-color="#F59F00"/>
-        </linearGradient>
-      </defs>
-      <path d="M28 24h64v28c0 20-14 34-32 34S28 72 28 52V24z" fill="url(#tg)" stroke="#B87400" stroke-width="4" stroke-linejoin="round"/>
-      <path d="M28 32H14c0 18 6 28 18 28" fill="none" stroke="#F59F00" stroke-width="6" stroke-linecap="round"/>
-      <path d="M92 32h14c0 18-6 28-18 28" fill="none" stroke="#F59F00" stroke-width="6" stroke-linecap="round"/>
-      <rect x="52" y="84" width="16" height="16" rx="3" fill="#D98A00"/>
-      <rect x="34" y="98" width="52" height="14" rx="6" fill="#5D3A00"/>
-      <polygon points="60,36 65,48 78,49 68,57 71,70 60,63 49,70 52,57 42,49 55,48" fill="#FFF8D6"/>
-    </svg>
-    <h2 class="complete-title" id="completeTitle">오늘 미션 클리어! 🎉</h2>
-    <p class="complete-sub" id="completeSub">오늘 약속한 10문제를 멋지게 마쳤어요!</p>
-    <div class="parent-note">
-      💡 오늘 목표 10문제를 채웠어요! 쉬어가도 되고, 계속 더 풀 수도 있어요.
+  <!-- TAB 2: 구구단 -->
+  <section class="view" id="view-mul">
+    <div class="subchips" id="mulChips">
+      <button type="button" class="chip active" data-dan="0">전체 (2~9단)</button>
+      <button type="button" class="chip" data-dan="2">2단</button>
+      <button type="button" class="chip" data-dan="3">3단</button>
+      <button type="button" class="chip" data-dan="4">4단</button>
+      <button type="button" class="chip" data-dan="5">5단</button>
+      <button type="button" class="chip" data-dan="6">6단</button>
+      <button type="button" class="chip" data-dan="7">7단</button>
+      <button type="button" class="chip" data-dan="8">8단</button>
+      <button type="button" class="chip" data-dan="9">9단</button>
     </div>
-    <div class="complete-actions">
-      <button type="button" class="btn-primary" id="bonusBtn">계속 풀기 ▶</button>
-      <button type="button" class="btn-secondary" id="nextDayBtn">다음 Day</button>
-      <button type="button" class="btn-secondary" id="openMapFromDoneBtn">미션 맵</button>
+    <div class="quiz-layout">
+      <div class="panel">
+        <div class="question-head">
+          <span class="mode-badge groups" id="mulBadge">구구단</span>
+          <h1 class="prompt-text" id="mulPrompt">상자를 모아 볼까요?</h1>
+        </div>
+        <div class="math-body">
+          <div class="funnel-box" id="mulFunnel"></div>
+          <div class="visual-stage" id="mulVisual"></div>
+        </div>
+        <div class="visual-foot">
+          <span class="tap-hint" id="mulHint">상자를 누르면 뛰어서 세어 줘요!</span>
+          <button type="button" class="mini-link-btn" id="mulResetBtn">다시 세기</button>
+        </div>
+      </div>
+      <div class="panel answer-panel">
+        <div class="feedback-box" id="mulFeedback">답을 골라 보세요!</div>
+        <div class="choices" id="mulChoices"></div>
+        <button type="button" class="next-btn hidden" id="mulNextBtn">다음 문제 ▶</button>
+      </div>
     </div>
-  </div>
-</div>
+  </section>
 
+  <!-- TAB 3: 칠교놀이 -->
+  <section class="view" id="view-tangram">
+    <div class="subchips" id="tgChips">
+      <button type="button" class="chip active" data-tg="free">자유 놀이</button>
+      <button type="button" class="chip" data-tg="square">⬛ 정사각형</button>
+      <button type="button" class="chip" data-tg="house">🏠 집</button>
+      <button type="button" class="chip" data-tg="fish">🐟 물고기</button>
+      <button type="button" class="chip" data-tg="rocket">🚀 로켓</button>
+    </div>
+    <div class="tangram-layout">
+      <div class="panel tangram-board">
+        <svg id="tgSvg" viewBox="0 0 460 280" preserveAspectRatio="xMidYMid meet">
+          <g id="tgGuide"></g>
+          <g id="tgPieces"></g>
+        </svg>
+      </div>
+      <div class="panel tg-controls">
+        <div style="font-family:'Jua',sans-serif;font-size:13px;color:var(--ink-muted);text-align:center;" id="tgStatus">조각을 톡 눌러<br>끌고 돌려 보세요!</div>
+        <button type="button" class="tool-btn primary" id="tgRotBtn">↻ 45° 돌리기</button>
+        <button type="button" class="tool-btn" id="tgFlipBtn">⇄ 뒤집기</button>
+        <button type="button" class="tool-btn" id="tgHintBtn">💡 정답 모양 보기</button>
+        <button type="button" class="tool-btn" id="tgResetBtn">↺ 제자리로</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: 입체도형 -->
+  <section class="view" id="view-solid">
+    <div class="subchips" id="solidChips">
+      <button type="button" class="chip active" data-solid="cube">정육면체</button>
+      <button type="button" class="chip" data-solid="cuboid">직육면체</button>
+      <button type="button" class="chip" data-solid="prism">삼각기둥</button>
+      <button type="button" class="chip" data-solid="pyramid">사각뿔</button>
+      <button type="button" class="chip" data-solid="cylinder">원기둥</button>
+      <button type="button" class="chip" data-solid="cone">원뿔</button>
+      <button type="button" class="chip" data-solid="sphere">구</button>
+    </div>
+    <div class="solid-layout">
+      <div class="panel solid-canvas-wrap">
+        <canvas id="solidCanvas"></canvas>
+        <div class="solid-net" id="solidNet"></div>
+      </div>
+      <div class="panel solid-info">
+        <div>
+          <h2 class="solid-title" id="solidTitle">정육면체</h2>
+          <div style="font-size:12px;color:var(--ink-muted);" id="solidSub">손가락으로 슥슥 돌려 보세요!</div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card"><small>면</small><b id="sFaces">6</b></div>
+          <div class="stat-card"><small>모서리</small><b id="sEdges">12</b></div>
+          <div class="stat-card"><small>꼭짓점</small><b id="sVerts">8</b></div>
+        </div>
+        <div class="example-box" id="solidExample">🎲 주사위 · 루빅스 큐브</div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="tool-btn primary" style="flex:1;" id="solidSpinBtn">⏸ 멈추기</button>
+          <button type="button" class="tool-btn" style="flex:1;" id="solidNetBtn">📦 전개도 보기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: 주기율표 -->
+  <section class="view" id="view-pt">
+    <div class="subchips" id="ptChips">
+      <button type="button" class="chip active" data-pt="explore">🔎 원소 구경하기</button>
+      <button type="button" class="chip" data-pt="quiz">🎯 원소 퀴즈!</button>
+    </div>
+    <div class="pt-layout">
+      <div class="panel" style="padding:6px;">
+        <div class="pt-grid" id="ptGrid"></div>
+      </div>
+      <div class="panel pt-detail" id="ptDetailPanel">
+        <div id="ptExploreBox" style="display:flex;flex-direction:column;gap:8px;height:100%;justify-content:space-between;">
+          <div class="pt-hero">
+            <div class="pt-badge cat-nonmetal" id="ptBadge"><small>1</small><span>H</span></div>
+            <div>
+              <h2 class="solid-title" id="ptName" style="font-size:24px;">수소</h2>
+              <div style="font-size:12px;color:var(--ink-muted);" id="ptCat">비금속 · 원자번호 1번</div>
+            </div>
+          </div>
+          <p class="pt-desc" id="ptDesc">우주에서 제일 많고 가벼운 기체예요! 물(H₂O) 속에 들어 있어요.</p>
+          <div class="example-box" id="ptEx">💧 물 · 태양 · 우주선 연료</div>
+        </div>
+        <div id="ptQuizBox" style="display:none;flex-direction:column;gap:8px;height:100%;justify-content:space-between;">
+          <div class="feedback-box" id="ptQuizQ" style="flex:1;font-size:clamp(14px,2.6vmin,20px);">퀴즈 로딩 중</div>
+          <div class="choices" id="ptQuizChoices" style="flex:1.2;"></div>
+          <button type="button" class="next-btn hidden" id="ptNextBtn">다음 원소 ▶</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: 내 기록 -->
+  <section class="view" id="view-stats">
+    <div class="stats-layout">
+      <div class="rec-card"><b id="stAdd">0</b><span>➕ 더하기·가르기</span></div>
+      <div class="rec-card"><b id="stMul">0</b><span>✖️ 구구단</span></div>
+      <div class="rec-card"><b id="stPt">0</b><span>⚛️ 주기율표 퀴즈</span></div>
+      <div class="rec-card"><b id="stStreak">0</b><span>🔥 최고 연속 정답</span></div>
+      <div class="rec-card"><b id="stTotal">0</b><span>⭐ 모은 별 합계</span></div>
+      <div class="rec-card">
+        <span>⚙️ 기록 관리</span>
+        <button type="button" class="tool-btn" id="askResetStats">기록 초기화</button>
+        <div class="confirm-bar" id="confirmResetStats">
+          <button type="button" class="tool-btn" id="cancelResetStats">취소</button>
+          <button type="button" class="tool-btn primary" id="yesResetStats">지우기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
 <div class="confetti-layer" id="confettiLayer"></div>
 
 <script>
 (() => {
   'use strict';
 
-  const DAILY_TARGET = 10;
-  const BONUS_STEP = 3;
-
-  // 18-day number sense curriculum (funnel bond, 2-9x groups, 100-grid, 1,000 tiles)
-  const CURRICULUM = [
-    { day: 1,  short: '5 모으기',      title: '수량일치 · 5 안팎 모으기',     badge: 'compose',   icon: '🧩' },
-    { day: 2,  short: '5 가르기',      title: '5를 두 상자로 가르기',         badge: 'decompose', icon: '✂️' },
-    { day: 3,  short: '6~8 감각',      title: '5+1, 5+2, 5+3 모으기·가르기',  badge: 'compose',   icon: '🖐️' },
-    { day: 4,  short: '9·10 모으기',   title: '텐프레임 채워 9·10 모으기',    badge: 'compose',   icon: '🧱' },
-    { day: 5,  short: '10 짝꿍수',     title: '10 만들기 가르기(보수)',       badge: 'decompose', icon: '⭐' },
-    { day: 6,  short: '10 넘기기',     title: '10+몇 모으기와 가르기',        badge: 'compose',   icon: '🚀' },
-    { day: 7,  short: '1주차 도전',    title: '주간 복습 · 10 마스터',        badge: 'decompose', icon: '👑' },
-    { day: 8,  short: '십몇 가르기',   title: '11~19 모으기와 가르기',        badge: 'decompose', icon: '📦' },
-    { day: 9,  short: '10 채워 더하기', title: '받아올림(텐프레임 2판)',      badge: 'compose',   icon: '🎯' },
-    { day: 10, short: '몇십 모으기',   title: '10씩 묶음(10~60) 연산',       badge: 'make100',   icon: '📏' },
-    { day: 11, short: '100 짝꿍수',    title: '백판으로 100 만들기!',         badge: 'make100',   icon: '💯' },
-    { day: 12, short: '묶음 2·3단',    title: '구구단 수량 연결(2단·3단)',    badge: 'groups',    icon: '🍓' },
-    { day: 13, short: '묶음 4·5단',    title: '구구단 수량 연결(4단·5단)',    badge: 'groups',    icon: '🎈' },
-    { day: 14, short: '묶음 6·7단',    title: '구구단 수량 연결(6단·7단)',    badge: 'groups',    icon: '🍇' },
-    { day: 15, short: '묶음 8·9단',    title: '구구단 수량 연결(8단·9단)',    badge: 'groups',    icon: '🌟' },
-    { day: 16, short: '몇백 모으기',   title: '100씩 묶음(100~900) 연산',     badge: 'make100',   icon: '🧱' },
-    { day: 17, short: '1,000 짝꿍',    title: '100 타일 10개로 1,000 만들기', badge: 'make100',   icon: '💎' },
-    { day: 18, short: '구구단·1,000왕', title: '2~9단·100·1,000 총정리!',    badge: 'make100',   icon: '🏆' }
-  ];
-  const TOTAL_DAYS = CURRICULUM.length;
-
-  // Utility helpers
-  const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const randInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const shuffle = (arr) => {
     const a = arr.slice();
@@ -1391,154 +1284,6 @@ html.force-landscape-ccw .overlay {
     }
     return a;
   };
-  const todayKey = () => {
-    const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
-  };
-
-  // Safe localStorage helpers (separate key per item, never overwrite on load)
-  const store = {
-    get(k) {
-      try { return localStorage.getItem(k); } catch { return null; }
-    },
-    set(k, v) {
-      try { localStorage.setItem(k, String(v)); } catch {}
-    },
-    del(k) {
-      try { localStorage.removeItem(k); } catch {}
-    }
-  };
-
-  // State
-  let currentDay = Math.min(TOTAL_DAYS, Math.max(1, parseInt(store.get('hm_current_day') || '1', 10) || 1));
-  let soundOn = store.get('hm_sound') !== '0';
-  // 0 = auto/portrait, 1 = landscape CW (90deg), 2 = landscape CCW (-90deg)
-  let rotateMode = parseInt(store.get('hm_force_land') || '0', 10) || 0;
-  if (rotateMode < 0 || rotateMode > 2) rotateMode = 0;
-
-  const loadTodayProgress = () => {
-    const raw = store.get('hm_prog_' + todayKey());
-    if (!raw) return { done: 0, firstTry: 0, day: currentDay };
-    const [d, f, dy] = raw.split('|').map(x => parseInt(x, 10) || 0);
-    return { done: d, firstTry: f, day: dy || currentDay };
-  };
-
-  let progress = loadTodayProgress();
-  let sessionTarget = Math.max(DAILY_TARGET, progress.done >= DAILY_TARGET ? progress.done : DAILY_TARGET);
-  let sessionDone = progress.day === currentDay ? progress.done : 0;
-  let sessionFirstTry = progress.day === currentDay ? progress.firstTry : 0;
-
-  let currentQ = null;
-  let attemptsOnQ = 0;
-  let solved = false;
-  let countStep = 0;
-  let recentSig = [];
-
-  // Audio (safe AudioContext check)
-  let audioCtx = null;
-  function getCtx() {
-    if (!soundOn) return null;
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    if (!audioCtx) {
-      try { audioCtx = new AC(); } catch { return null; }
-    }
-    if (audioCtx.state === 'suspended') {
-      try { audioCtx.resume(); } catch {}
-    }
-    return audioCtx;
-  }
-
-  function tone(freq, dur = 0.14, type = 'sine', delay = 0, vol = 0.12) {
-    const ctx = getCtx();
-    if (!ctx) return;
-    const t0 = ctx.currentTime + delay;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, t0);
-    gain.gain.setValueAtTime(0.001, t0);
-    gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(t0);
-    osc.stop(t0 + dur + 0.02);
-  }
-
-  function playCountPitch(step) {
-    const scale = [330, 370, 392, 440, 494, 523, 587, 659, 740, 784, 880, 988];
-    const f = scale[(step - 1) % scale.length];
-    tone(f, 0.13, 'triangle', 0, 0.14);
-  }
-  function playCorrect() {
-    tone(523, 0.13, 'triangle', 0, 0.14);
-    tone(659, 0.13, 'triangle', 0.09, 0.14);
-    tone(784, 0.24, 'triangle', 0.18, 0.16);
-  }
-  function playFanfare() {
-    [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', i * 0.1, 0.15));
-  }
-  function playTryAgain() {
-    tone(270, 0.14, 'sine', 0, 0.1);
-    tone(240, 0.18, 'sine', 0.09, 0.1);
-  }
-
-  // Question generators
-  function makeChoices(answer, step = 1, minVal = 1, maxVal = 100) {
-    const set = new Set([answer]);
-    const offsets = step >= 10 ? [-20, -10, 10, 20, 30] : [-3, -2, -1, 1, 2, 3, 4];
-    let guard = 0;
-    while (set.size < 4 && guard < 40) {
-      guard++;
-      const off = pick(offsets);
-      const cand = answer + off;
-      if (cand >= minVal && cand <= maxVal && cand !== answer) set.add(cand);
-    }
-    let k = minVal;
-    while (set.size < 4) {
-      if (k !== answer) set.add(k);
-      k += step;
-    }
-    return shuffle(Array.from(set));
-  }
-
-  function qCompose(a, b, maxFrame = 10, labelOverride = null) {
-    const total = a + b;
-    return {
-      sig: `C:${a}+${b}`,
-      kind: 'compose',
-      visual: total <= 10 ? 'ten' : 'double-ten',
-      a, b, whole: total,
-      answer: total,
-      badge: labelOverride || '모으기',
-      badgeClass: 'compose',
-      prompt: `${a}개와 ${b}개를 모으면 모두 몇 개일까요?`,
-      solvedMsg: `맞았어! ${a} + ${b} = ${total}!`,
-      choices: makeChoices(total, 1, 1, Math.max(10, total + 3))
-    };
-  }
-
-  function qDecompose(whole, partA, labelOverride = null) {
-    const partB = whole - partA;
-    return {
-      sig: `D:${whole}-${partA}`,
-      kind: 'decompose',
-      visual: whole <= 10 ? 'ten' : 'double-ten',
-      a: partA, b: partB, whole,
-      answer: partB,
-      badge: labelOverride || '가르기',
-      badgeClass: 'decompose',
-      prompt: `${whole}개를 ${partA}개와 몇 개로 가를 수 있을까요?`,
-      solvedMsg: `딩동댕! ${whole}${eun(whole)} ${partA}${gwa(partA)} ${partB}${euro(partB)} 갈라져요!`,
-      choices: makeChoices(partB, 1, 1, Math.max(9, whole - 1))
-    };
-  }
-
-  // Korean particle helper based on pronunciation of ending digit (0=십/백 has final consonant)
   const hasBat = (n) => {
     const d = Math.abs(n) % 10;
     return !(d === 2 || d === 4 || d === 5 || d === 9);
@@ -1551,809 +1296,925 @@ html.force-landscape-ccw .overlay {
     if (d === 1 || d === 7 || d === 8) return '로';
     return hasBat(n) ? '으로' : '로';
   };
-  const irang = (n) => hasBat(n) ? '이랑' : '랑';
 
-  function qHundredCompose(a, b) {
-    const total = a + b;
-    return {
-      sig: `HC:${a}+${b}`,
-      kind: 'compose',
-      visual: 'hundred',
-      a, b, whole: total,
-      answer: total,
-      badge: total === 100 ? '💯 100 만들기' : '몇십 모으기',
-      badgeClass: 'make100',
-      prompt: `${a}${gwa(a)} ${b}${eul(b)} 모으면 얼마일까요?`,
-      solvedMsg: `우와! ${a} + ${b} = ${total}!`,
-      choices: makeChoices(total, total % 10 === 0 ? 10 : 5, 10, 100)
-    };
-  }
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, String(v)); } catch {} },
+    del(k) { try { localStorage.removeItem(k); } catch {} }
+  };
 
-  function qHundredDecompose(whole, partA) {
-    const partB = whole - partA;
-    const isTens = (partA % 10 === 0 && whole % 10 === 0);
-    return {
-      sig: `HD:${whole}-${partA}`,
-      kind: 'decompose',
-      visual: 'hundred',
-      a: partA, b: partB, whole,
-      answer: partB,
-      badge: whole === 100 ? '💯 100 짝꿍' : '몇십 가르기',
-      badgeClass: 'make100',
-      prompt: `${whole}에서 ${partA}${eul(partA)} 가르면 얼마가 남을까요?`,
-      solvedMsg: `최고! ${whole} = ${partA} + ${partB}!`,
-      choices: makeChoices(partB, isTens ? 10 : 5, isTens ? 10 : 5, whole - (isTens ? 10 : 5))
-    };
-  }
+  // Persistent stats (one key per stat)
+  let soundOn = store.get('hm_sound') !== '0';
+  let rotateMode = parseInt(store.get('hm_force_land') || '0', 10) || 0;
+  let stAdd = parseInt(store.get('tk_stat_add') || '0', 10) || 0;
+  let stMul = parseInt(store.get('tk_stat_mul') || '0', 10) || 0;
+  let stPt = parseInt(store.get('tk_stat_pt') || '0', 10) || 0;
+  let stBestStreak = parseInt(store.get('tk_stat_streak') || '0', 10) || 0;
+  let curStreak = 0;
 
-  function qThousandCompose(a, b) {
-    const total = a + b;
-    const step = (a % 100 === 0 && b % 100 === 0) ? 100 : 50;
-    return {
-      sig: `TC:${a}+${b}`,
-      kind: 'compose',
-      visual: 'thousand',
-      a, b, whole: total,
-      answer: total,
-      badge: total === 1000 ? '💎 1,000 만들기' : '몇백 모으기',
-      badgeClass: 'make100',
-      prompt: `${a.toLocaleString()}${gwa(a)} ${b.toLocaleString()}${eul(b)} 모으면 얼마일까요?`,
-      solvedMsg: `대단해! ${a.toLocaleString()} + ${b.toLocaleString()} = ${total.toLocaleString()}!`,
-      choices: makeChoices(total, step, 100, 1000)
-    };
-  }
-
-  function qThousandDecompose(whole, partA) {
-    const partB = whole - partA;
-    const step = (partA % 100 === 0 && whole % 100 === 0) ? 100 : 50;
-    return {
-      sig: `TD:${whole}-${partA}`,
-      kind: 'decompose',
-      visual: 'thousand',
-      a: partA, b: partB, whole,
-      answer: partB,
-      badge: whole === 1000 ? '💎 1,000 짝꿍' : '몇백 가르기',
-      badgeClass: 'make100',
-      prompt: `${whole.toLocaleString()}에서 ${partA.toLocaleString()}${eul(partA)} 가르면 얼마가 남을까요?`,
-      solvedMsg: `천재! ${whole.toLocaleString()} = ${partA.toLocaleString()} + ${partB.toLocaleString()}!`,
-      choices: makeChoices(partB, step, step, whole - step)
-    };
-  }
-
-  function qGroups(perGroup, groupCount) {
-    const total = perGroup * groupCount;
-    return {
-      sig: `G:${perGroup}x${groupCount}`,
-      kind: 'groups',
-      visual: 'groups',
-      perGroup, groupCount, whole: total,
-      answer: total,
-      badge: `구구단 ${perGroup}단`,
-      badgeClass: 'groups',
-      prompt: `${perGroup}개씩 ${groupCount}상자를 모으면 모두 몇 개?`,
-      solvedMsg: `멋져! ${perGroup} × ${groupCount} = ${total}!`,
-      choices: makeChoices(total, perGroup >= 4 ? perGroup : 2, perGroup, total + perGroup * 3)
-    };
-  }
-
-  function generateQuestion(day, idx) {
-    for (let tries = 0; tries < 25; tries++) {
-      let q = null;
-      if (day === 1) {
-        const a = randInt(1, 4);
-        const b = randInt(1, Math.min(3, 5 - a + (idx >= 7 ? 1 : 0)));
-        q = qCompose(a, b);
-      } else if (day === 2) {
-        if (idx < 7) {
-          const w = pick([5, 5, 5, 4]);
-          q = qDecompose(w, randInt(1, w - 1));
-        } else {
-          const a = randInt(1, 3);
-          q = qCompose(a, 5 - a);
-        }
-      } else if (day === 3) {
-        const base = pick([6, 7, 8]);
-        if (idx % 2 === 0) {
-          const a = idx < 4 ? 5 : randInt(2, base - 1);
-          q = qCompose(a, base - a);
-        } else {
-          q = qDecompose(base, pick([5, randInt(1, base - 1)]));
-        }
-      } else if (day === 4) {
-        const w = pick([9, 10]);
-        if (idx % 3 === 2) {
-          q = qDecompose(w, randInt(2, w - 2));
-        } else {
-          const a = randInt(2, w - 2);
-          q = qCompose(a, w - a);
-        }
-      } else if (day === 5) {
-        // Make 10!
-        const a = randInt(1, 9);
-        q = idx % 4 === 3 ? qCompose(a, 10 - a, 10, '10 모으기') : qDecompose(10, a, '⭐ 10 짝꿍');
-      } else if (day === 6) {
-        const ones = randInt(1, 7);
-        q = idx % 2 === 0 ? qCompose(10, ones, 20) : qDecompose(10 + ones, 10);
-      } else if (day === 7) {
-        const r = idx % 3;
-        if (r === 0) q = qDecompose(10, randInt(1, 9), '⭐ 10 짝꿍');
-        else if (r === 1) { const a = randInt(3, 8); q = qCompose(a, randInt(2, Math.min(6, 12 - a))); }
-        else { const w = randInt(11, 16); q = qDecompose(w, 10); }
-      } else if (day === 8) {
-        const w = randInt(12, 19);
-        const a = pick([10, randInt(3, 9)]);
-        q = idx % 2 === 0 ? qDecompose(w, a) : qCompose(a, w - a);
-      } else if (day === 9) {
-        // Bridging through 10 (make-10 addition)
-        const a = pick([7, 8, 9]);
-        const b = randInt(11 - a, 8);
-        q = idx % 4 === 3 ? qDecompose(a + b, a, '10 건너 가르기') : qCompose(a, b, 20, '🎯 10 채워 더하기');
-      } else if (day === 10) {
-        const a = randInt(1, 5) * 10;
-        const b = randInt(1, Math.min(5, 9 - a / 10)) * 10;
-        q = idx % 3 === 2 ? qHundredDecompose(a + b, a) : qHundredCompose(a, b);
-      } else if (day === 11) {
-        if (idx < 7) {
-          const a = randInt(1, 9) * 10;
-          q = qHundredDecompose(100, a);
-        } else {
-          const a = pick([15, 25, 35, 45, 55, 65, 75, 85]);
-          q = qHundredDecompose(100, a);
-        }
-      } else if (day === 12) {
-        q = qGroups(pick([2, 3]), randInt(2, 9));
-      } else if (day === 13) {
-        q = qGroups(pick([4, 5]), randInt(2, 9));
-      } else if (day === 14) {
-        q = qGroups(pick([6, 7]), randInt(2, 9));
-      } else if (day === 15) {
-        q = qGroups(pick([8, 9]), randInt(2, 9));
-      } else if (day === 16) {
-        const a = randInt(1, 5) * 100;
-        const b = randInt(1, Math.min(5, 9 - a / 100)) * 100;
-        q = idx % 3 === 2 ? qThousandDecompose(a + b, a) : qThousandCompose(a, b);
-      } else if (day === 17) {
-        if (idx < 7) {
-          q = qThousandDecompose(1000, randInt(1, 9) * 100);
-        } else {
-          const a = pick([150, 250, 350, 450, 550, 650, 750, 850]);
-          q = idx % 2 === 0 ? qThousandDecompose(1000, a) : qThousandCompose(a, 1000 - a);
-        }
-      } else {
-        // Day 18 Grand Finale: 2-9x tables + 100 + 1,000 + bridge-10!
-        const bucket = idx % 4;
-        if (bucket === 0) q = qGroups(randInt(2, 9), randInt(2, 9));
-        else if (bucket === 1) q = qThousandDecompose(1000, pick([200, 300, 400, 500, 600, 700, 800, 250, 450, 750]));
-        else if (bucket === 2) q = qHundredDecompose(100, pick([20, 30, 40, 60, 70, 80, 25, 35, 65, 75]));
-        else q = qCompose(pick([7, 8, 9]), randInt(4, 8), 20, '🎯 10 채워 더하기');
-      }
-
-      if (!recentSig.includes(q.sig)) {
-        recentSig.push(q.sig);
-        if (recentSig.length > 5) recentSig.shift();
-        return q;
-      }
+  function addStar(kind) {
+    curStreak++;
+    if (curStreak > stBestStreak) {
+      stBestStreak = curStreak;
+      store.set('tk_stat_streak', stBestStreak);
     }
-    return qCompose(3, 2);
+    if (kind === 'add') { stAdd++; store.set('tk_stat_add', stAdd); }
+    if (kind === 'mul') { stMul++; store.set('tk_stat_mul', stMul); }
+    if (kind === 'pt') { stPt++; store.set('tk_stat_pt', stPt); }
+  }
+  function renderStats() {
+    document.getElementById('stAdd').textContent = stAdd;
+    document.getElementById('stMul').textContent = stMul;
+    document.getElementById('stPt').textContent = stPt;
+    document.getElementById('stStreak').textContent = stBestStreak;
+    document.getElementById('stTotal').textContent = stAdd + stMul + stPt;
   }
 
-  // DOM refs
-  const dayLabel = document.getElementById('dayLabel');
-  const dotsBar = document.getElementById('dotsBar');
-  const modeBadge = document.getElementById('modeBadge');
-  const promptText = document.getElementById('promptText');
-  const visualStage = document.getElementById('visualStage');
-  const bondStrip = document.getElementById('bondStrip');
-  const choicesGrid = document.getElementById('choicesGrid');
-  const feedbackBox = document.getElementById('feedbackBox');
-  const nextBtn = document.getElementById('nextBtn');
-  const tapHint = document.getElementById('tapHint');
-  const resetCountBtn = document.getElementById('resetCountBtn');
-  const soundBtn = document.getElementById('soundBtn');
-  const soundIcon = document.getElementById('soundIcon');
-  const rotateBtn = document.getElementById('rotateBtn');
-  const mapOverlay = document.getElementById('mapOverlay');
-  const mapGrid = document.getElementById('mapGrid');
-  const completeOverlay = document.getElementById('completeOverlay');
-  const completeTitle = document.getElementById('completeTitle');
-  const completeSub = document.getElementById('completeSub');
+  // Audio
+  let audioCtx = null;
+  function getCtx() {
+    if (!soundOn) return null;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) { try { audioCtx = new AC(); } catch { return null; } }
+    if (audioCtx.state === 'suspended') { try { audioCtx.resume(); } catch {} }
+    return audioCtx;
+  }
+  function tone(freq, dur = 0.13, type = 'triangle', delay = 0, vol = 0.13) {
+    const ctx = getCtx();
+    if (!ctx) return;
+    const t0 = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
+  }
+  function playPitch(step) {
+    const scale = [330, 370, 392, 440, 494, 523, 587, 659, 740, 784, 880, 988];
+    tone(scale[(step - 1) % scale.length], 0.12, 'triangle', 0, 0.14);
+  }
+  function playOk() { tone(523, 0.12, 'triangle', 0); tone(659, 0.12, 'triangle', 0.08); tone(784, 0.22, 'triangle', 0.16); }
+  function playTry() { tone(260, 0.12, 'sine', 0, 0.1); tone(220, 0.16, 'sine', 0.09, 0.1); }
+
   const confettiLayer = document.getElementById('confettiLayer');
-
-  function applyRotateState() {
-    document.documentElement.classList.toggle('force-landscape', rotateMode === 1);
-    document.documentElement.classList.toggle('force-landscape-ccw', rotateMode === 2);
-    const lbl = rotateMode === 0 ? '회전' : (rotateMode === 1 ? '90°→' : '←90°');
-    rotateBtn.innerHTML = `<span>🔄</span><span>${lbl}</span>`;
-  }
-
-  function renderSoundIcon() {
-    soundIcon.textContent = soundOn ? '🔊' : '🔇';
-  }
-
-  function renderHeader() {
-    const info = CURRICULUM[currentDay - 1];
-    dayLabel.textContent = `Day ${info.day} · ${info.short}`;
-    dotsBar.innerHTML = '';
-    for (let i = 0; i < DAILY_TARGET; i++) {
-      const dot = document.createElement('span');
-      dot.className = 'prog-dot';
-      if (i < sessionDone) dot.classList.add('done');
-      else if (i === sessionDone && !solved) dot.classList.add('now');
-      dotsBar.appendChild(dot);
-    }
-    const cnt = document.createElement('span');
-    cnt.className = 'prog-count';
-    cnt.textContent = sessionDone > DAILY_TARGET ? `${sessionDone}문제!` : `${sessionDone}/${DAILY_TARGET}`;
-    dotsBar.appendChild(cnt);
-  }
-
-  function renderTenFrame(items) {
-    // items: array length 10 of { cls, mystery, label } or null
-    const frame = document.createElement('div');
-    frame.className = 'ten-frame';
-    for (let i = 0; i < 10; i++) {
-      const cell = document.createElement('button');
-      cell.type = 'button';
-      cell.className = 'tf-cell';
-      const item = items[i];
-      if (item) {
-        const tok = document.createElement('span');
-        tok.className = `tf-token ${item.cls}`;
-        if (item.mystery) tok.textContent = '?';
-        cell.appendChild(tok);
-        cell.addEventListener('click', () => {
-          if (item.mystery && !solved) {
-            playTryAgain();
-            return;
-          }
-          if (!tok.dataset.counted) {
-            countStep++;
-            tok.dataset.counted = '1';
-            tok.textContent = String(countStep);
-            tok.classList.add('counted');
-            playCountPitch(countStep);
-          } else {
-            playCountPitch(parseInt(tok.textContent, 10) || 1);
-          }
-        });
-      }
-      frame.appendChild(cell);
-    }
-    return frame;
-  }
-
-  function renderVisual(q) {
-    visualStage.innerHTML = '';
-    countStep = 0;
-
-    if (q.visual === 'ten' || q.visual === 'double-ten') {
-      const wrap = document.createElement('div');
-      wrap.className = 'ten-frames-wrap' + (q.visual === 'double-ten' ? ' double' : '');
-      const totalSlots = q.visual === 'double-ten' ? 20 : 10;
-      const slots = new Array(totalSlots).fill(null);
-
-      // Fill top row first left-to-right (NAEYC / Nest Box Ten-Frame rule!)
-      for (let i = 0; i < q.a; i++) {
-        slots[i] = { cls: 'a', mystery: false };
-      }
-      for (let i = 0; i < q.b; i++) {
-        const idx = q.a + i;
-        if (idx < totalSlots) {
-          slots[idx] = {
-            cls: q.kind === 'decompose' ? 'mystery shape-sq' : 'b shape-sq',
-            mystery: q.kind === 'decompose'
-          };
-        }
-      }
-
-      wrap.appendChild(renderTenFrame(slots.slice(0, 10)));
-      if (q.visual === 'double-ten') {
-        wrap.appendChild(renderTenFrame(slots.slice(10, 20)));
-      }
-      visualStage.appendChild(wrap);
-      tapHint.textContent = q.kind === 'decompose'
-        ? '💡 주황 동그라미 옆 점선 네모(?)가 몇 개인지 세어 봐요!'
-        : '💡 동그라미·네모를 톡톡 누르면 1, 2, 3… 같이 세어 줘요!';
-    } else if (q.visual === 'hundred') {
-      const wrap = document.createElement('div');
-      wrap.className = 'hundred-wrap';
-      const board = document.createElement('div');
-      board.className = 'hundred-board';
-      const cells = [];
-      for (let i = 0; i < 100; i++) {
-        const c = document.createElement('button');
-        c.type = 'button';
-        c.className = 'hb-cell';
-        if (i < q.a) c.classList.add('a');
-        else if (i < q.a + q.b) c.classList.add(q.kind === 'decompose' ? 'mystery' : 'b');
-        c.addEventListener('click', () => {
-          const row = Math.floor(i / 10) + 1;
-          playCountPitch(row);
-        });
-        board.appendChild(c);
-        cells.push(c);
-      }
-      wrap.appendChild(board);
-
-      const legend = document.createElement('div');
-      legend.className = 'hundred-legend';
-      const l1 = document.createElement('div');
-      l1.className = 'legend-item';
-      l1.innerHTML = `<span class="legend-swatch a"></span><span>${q.a}</span>`;
-      const l2 = document.createElement('div');
-      l2.className = 'legend-item';
-      l2.innerHTML = q.kind === 'decompose'
-        ? `<span class="legend-swatch m"></span><span id="hbLegendB">?</span>`
-        : `<span class="legend-swatch b"></span><span>${q.b}</span>`;
-      const l3 = document.createElement('div');
-      l3.className = 'legend-item';
-      l3.innerHTML = `<span>한 줄 = 10</span>`;
-      legend.append(l1, l2, l3);
-      wrap.appendChild(legend);
-
-      visualStage.appendChild(wrap);
-      tapHint.textContent = '💡 가로 한 줄이 10이에요! 10, 20, 30… 묶어 세어 봐요!';
-    } else if (q.visual === 'thousand') {
-      const wrap = document.createElement('div');
-      wrap.className = 'thousand-wrap';
-      const grid = document.createElement('div');
-      grid.className = 'th-grid';
-      let running = 0;
-      for (let i = 0; i < 10; i++) {
-        const start = i * 100;
-        const mid = start + 50;
-        const end = start + 100;
-        const tile = document.createElement('button');
-        tile.type = 'button';
-        tile.className = 'th-tile';
-        const aEnd = q.a;
-        const wEnd = q.a + q.b;
-        const isDecomp = q.kind === 'decompose';
-
-        if (end <= aEnd) {
-          tile.classList.add('a');
-          tile.textContent = '100';
-        } else if (start < aEnd && mid === aEnd) {
-          if (wEnd >= end) {
-            tile.classList.add(isDecomp ? 'half-am' : 'half-ab');
-            tile.textContent = isDecomp ? '50|?' : '100';
-          } else {
-            tile.classList.add('half-a-only');
-            tile.textContent = '50';
-          }
-        } else if (start >= aEnd && end <= wEnd) {
-          tile.classList.add(isDecomp ? 'mystery' : 'b');
-          tile.textContent = isDecomp ? '?' : '100';
-        } else if (start < wEnd && mid === wEnd) {
-          tile.classList.add(isDecomp ? 'mystery' : 'half-b-only');
-          tile.textContent = isDecomp ? '?' : '50';
-        } else {
-          tile.textContent = '100';
-        }
-
-        tile.addEventListener('click', () => {
-          if (!tile.dataset.counted) {
-            running = Math.min(1000, running + 100);
-            tile.dataset.counted = '1';
-            tile.classList.add('counted');
-          }
-          playCountPitch(i + 1);
-        });
-        grid.appendChild(tile);
-      }
-      wrap.appendChild(grid);
-
-      const legend = document.createElement('div');
-      legend.className = 'hundred-legend';
-      const l1 = document.createElement('div');
-      l1.className = 'legend-item';
-      l1.innerHTML = `<span class="legend-swatch a"></span><span>${q.a.toLocaleString()}</span>`;
-      const l2 = document.createElement('div');
-      l2.className = 'legend-item';
-      l2.innerHTML = q.kind === 'decompose'
-        ? `<span class="legend-swatch m"></span><span id="thLegendB">?</span>`
-        : `<span class="legend-swatch b"></span><span>${q.b.toLocaleString()}</span>`;
-      const l3 = document.createElement('div');
-      l3.className = 'legend-item';
-      l3.innerHTML = `<span>한 칸 = 100</span>`;
-      legend.append(l1, l2, l3);
-      wrap.appendChild(legend);
-
-      visualStage.appendChild(wrap);
-      tapHint.textContent = '💡 100칸 10개가 모이면 1,000! 톡톡 누르며 100씩 세어 봐요!';
-    } else if (q.visual === 'groups') {
-      const wrap = document.createElement('div');
-      wrap.className = 'groups-wrap';
-      if (q.groupCount >= 6 || q.perGroup >= 6) wrap.classList.add('compact');
-      let running = 0;
-      for (let g = 0; g < q.groupCount; g++) {
-        const box = document.createElement('button');
-        box.type = 'button';
-        box.className = 'group-box';
-        const dots = document.createElement('div');
-        dots.className = 'group-dots';
-        for (let d = 0; d < q.perGroup; d++) {
-          const dot = document.createElement('span');
-          dot.className = 'group-dot';
-          dots.appendChild(dot);
-        }
-        const lbl = document.createElement('span');
-        lbl.className = 'group-label';
-        lbl.textContent = `${q.perGroup}`;
-        box.append(dots, lbl);
-
-        box.addEventListener('click', () => {
-          if (!box.dataset.counted) {
-            running += q.perGroup;
-            box.dataset.counted = '1';
-            box.classList.add('counted');
-            const tag = document.createElement('span');
-            tag.className = 'group-sum-tag';
-            tag.textContent = String(running);
-            box.appendChild(tag);
-            playCountPitch(g + 1);
-          } else {
-            playCountPitch(g + 1);
-          }
-        });
-        wrap.appendChild(box);
-      }
-      visualStage.appendChild(wrap);
-      tapHint.textContent = `💡 상자를 하나씩 톡톡 누르면 ${q.perGroup}씩 뛰어서 세어 줘요!`;
-    }
-  }
-
-  function renderBond(q) {
-    bondStrip.innerHTML = '';
-    const funnel = document.createElement('div');
-    funnel.className = 'funnel';
-
-    const mkNode = (cls, label, val, id) => {
-      const d = document.createElement('div');
-      d.className = `nb-node ${cls}`;
-      if (id) d.id = id;
-      const disp = typeof val === 'number' ? val.toLocaleString() : val;
-      d.innerHTML = `<small>${label}</small><span>${disp}</span>`;
-      return d;
-    };
-
-    const mkPipe = (dir, opText) => {
-      const wrap = document.createElement('div');
-      wrap.className = 'funnel-pipe';
-      if (dir === 'merge') {
-        wrap.innerHTML = `
-          <svg viewBox="0 0 320 44" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M 78 0 C 78 24, 152 16, 156 44" fill="none" stroke="var(--part-a)" stroke-width="6" stroke-linecap="round"/>
-            <path d="M 242 0 C 242 24, 168 16, 164 44" fill="none" stroke="var(--part-b)" stroke-width="6" stroke-linecap="round"/>
-          </svg>
-          <span class="funnel-op-badge">${opText}</span>
-        `;
-      } else {
-        wrap.innerHTML = `
-          <svg viewBox="0 0 320 44" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M 156 0 C 152 28, 78 20, 78 44" fill="none" stroke="var(--part-a)" stroke-width="6" stroke-linecap="round"/>
-            <path d="M 164 0 C 168 28, 242 20, 242 44" fill="none" stroke="var(--part-b)" stroke-width="6" stroke-linecap="round" stroke-dasharray="9 6"/>
-          </svg>
-          <span class="funnel-op-badge">${opText}</span>
-        `;
-      }
-      return wrap;
-    };
-
-    if (q.kind === 'compose') {
-      const topRow = document.createElement('div');
-      topRow.className = 'funnel-row';
-      topRow.append(mkNode('a', '부분', q.a), mkNode('b', '부분', q.b));
-      const botRow = document.createElement('div');
-      botRow.className = 'funnel-row single';
-      botRow.append(mkNode('q wide', '모으면 (전체)', '?', 'solvedSlot'));
-      funnel.append(topRow, mkPipe('merge', '+'), botRow);
-    } else if (q.kind === 'decompose') {
-      const topRow = document.createElement('div');
-      topRow.className = 'funnel-row single';
-      topRow.append(mkNode('w wide', '전체', q.whole));
-      const botRow = document.createElement('div');
-      botRow.className = 'funnel-row';
-      botRow.append(mkNode('a', '가른 수', q.a), mkNode('q', '나머지', '?', 'solvedSlot'));
-      funnel.append(topRow, mkPipe('split', '−'), botRow);
-    } else {
-      const topRow = document.createElement('div');
-      topRow.className = 'funnel-row';
-      topRow.append(mkNode('g', '한 상자', q.perGroup), mkNode('g', '상자 수', q.groupCount));
-      const botRow = document.createElement('div');
-      botRow.className = 'funnel-row single';
-      botRow.append(mkNode('q wide', '모두', '?', 'solvedSlot'));
-      funnel.append(topRow, mkPipe('merge', '×'), botRow);
-    }
-
-    bondStrip.appendChild(funnel);
-  }
-
-  function renderChoices(q) {
-    choicesGrid.innerHTML = '';
-    q.choices.forEach((val) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'choice-btn';
-      btn.textContent = val.toLocaleString();
-      if (val >= 1000) btn.style.fontSize = 'clamp(34px, 8.8vmin, 72px)';
-      else if (val >= 100) btn.style.fontSize = 'clamp(40px, 10.6vmin, 84px)';
-      btn.addEventListener('click', () => onChoice(val, btn));
-      choicesGrid.appendChild(btn);
-    });
-  }
-
-  function burstConfetti(count = 28) {
+  function burstConfetti(n = 26) {
     confettiLayer.innerHTML = '';
     const colors = ['#FFBE2E', '#FF6B4A', '#2A8CFF', '#1DB96E', '#9A82FF', '#FFFFFF'];
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < n; i++) {
       const p = document.createElement('span');
       p.className = 'confetti-piece';
       p.style.left = randInt(5, 95) + '%';
-      p.style.top = '-15px';
+      p.style.top = '-12px';
       p.style.background = pick(colors);
-      p.style.animationDelay = (Math.random() * 0.25) + 's';
-      p.style.animationDuration = (1.0 + Math.random() * 0.6) + 's';
+      p.style.animationDelay = (Math.random() * 0.22) + 's';
       confettiLayer.appendChild(p);
     }
-    setTimeout(() => { confettiLayer.innerHTML = ''; }, 1800);
+    setTimeout(() => { confettiLayer.innerHTML = ''; }, 1600);
   }
 
-  function revealVisualAnswer() {
-    visualStage.querySelectorAll('.tf-token.mystery').forEach(el => {
-      el.classList.add('revealed');
-      el.textContent = '✓';
-    });
-    visualStage.querySelectorAll('.tf-token:not(.mystery)').forEach(el => {
-      el.classList.add('merge-pulse');
-    });
-    visualStage.querySelectorAll('.hb-cell.mystery').forEach(el => {
-      el.classList.add('revealed');
-    });
-    const hbLeg = document.getElementById('hbLegendB');
-    if (hbLeg) hbLeg.textContent = currentQ.answer.toLocaleString();
-
-    visualStage.querySelectorAll('.th-tile.mystery, .th-tile.half-am').forEach(el => {
-      el.classList.add('revealed');
-      if (el.classList.contains('half-am')) el.textContent = '50|50';
-      else el.textContent = (currentQ.answer % 100 === 50 && el === visualStage.querySelector('.th-tile.mystery:last-of-type')) ? '50' : '100';
-    });
-    const thLeg = document.getElementById('thLegendB');
-    if (thLeg) thLeg.textContent = currentQ.answer.toLocaleString();
-
-    const slot = document.getElementById('solvedSlot');
-    if (slot) {
-      slot.classList.add('solved');
-      const sp = slot.querySelector('span');
-      if (sp) sp.textContent = currentQ.answer.toLocaleString();
-    }
+  // Rotate & sound buttons
+  const rotateBtn = document.getElementById('rotateBtn');
+  const soundBtn = document.getElementById('soundBtn');
+  function applyRotate() {
+    document.documentElement.classList.toggle('force-landscape', rotateMode === 1);
+    document.documentElement.classList.toggle('force-landscape-ccw', rotateMode === 2);
+    rotateBtn.textContent = rotateMode === 0 ? '🔄 회전' : (rotateMode === 1 ? '🔄 90°→' : '🔄 ←90°');
   }
-
-  function onChoice(val, btn) {
-    if (solved) return;
-    if (val === currentQ.answer) {
-      solved = true;
-      btn.classList.add('correct');
-      choicesGrid.querySelectorAll('.choice-btn').forEach(b => {
-        if (b !== btn) b.classList.add('dimmed');
-      });
-      if (attemptsOnQ === 0) sessionFirstTry++;
-      sessionDone++;
-      store.set('hm_prog_' + todayKey(), `${sessionDone}|${sessionFirstTry}|${currentDay}`);
-
-      feedbackBox.className = 'feedback-box ok';
-      feedbackBox.textContent = currentQ.solvedMsg;
-      revealVisualAnswer();
-
-      if (currentQ.whole === 100 || currentQ.whole === 1000 || sessionDone === DAILY_TARGET) {
-        playFanfare();
-        burstConfetti(42);
-      } else {
-        playCorrect();
-        burstConfetti(18);
-      }
-
-      if (sessionDone === DAILY_TARGET) {
-        store.set('hm_done_day_' + currentDay, todayKey());
-        nextBtn.textContent = '10문제 완료! 계속 ▶';
-      } else {
-        if (sessionDone > DAILY_TARGET) store.set('hm_done_day_' + currentDay, todayKey());
-        nextBtn.textContent = '다음 문제 ▶';
-      }
-      nextBtn.classList.remove('hidden');
-      renderHeader();
-    } else {
-      attemptsOnQ++;
-      btn.classList.add('wrong');
-      setTimeout(() => btn.classList.remove('wrong'), 400);
-      feedbackBox.className = 'feedback-box try';
-      feedbackBox.textContent = '아까워요! 블록을 톡톡 눌러 다시 세어 볼까요?';
-      playTryAgain();
-    }
-  }
-
-  function showQuestion() {
-    solved = false;
-    attemptsOnQ = 0;
-    nextBtn.classList.add('hidden');
-    feedbackBox.className = 'feedback-box';
-    feedbackBox.textContent = '알맞은 숫자를 눌러 보세요!';
-
-    currentQ = generateQuestion(currentDay, sessionDone);
-    modeBadge.className = `mode-badge ${currentQ.badgeClass}`;
-    modeBadge.textContent = currentQ.badge;
-    promptText.textContent = currentQ.prompt;
-
-    renderVisual(currentQ);
-    renderBond(currentQ);
-    renderChoices(currentQ);
-    renderHeader();
-  }
-
-  function showComplete() {
-    const info = CURRICULUM[currentDay - 1];
-    completeTitle.textContent = `Day ${info.day} 미션 클리어! 🎉`;
-    completeSub.textContent = `오늘 ${sessionDone}문제 중 ${sessionFirstTry}문제를 한 번에 맞혔어요!`;
-    const nextBtnDone = document.getElementById('nextDayBtn');
-    if (currentDay < TOTAL_DAYS) {
-      nextBtnDone.textContent = `Day ${currentDay + 1} 미리 보기`;
-      nextBtnDone.style.display = 'inline-flex';
-    } else {
-      nextBtnDone.textContent = `${TOTAL_DAYS}일 완주! Day 1부터 복습`;
-    }
-    completeOverlay.classList.add('open');
-    playFanfare();
-    burstConfetti(48);
-  }
-
-  function selectDay(dayNum) {
-    currentDay = dayNum;
-    store.set('hm_current_day', dayNum);
-    sessionTarget = DAILY_TARGET;
-    sessionDone = 0;
-    sessionFirstTry = 0;
-    store.set('hm_prog_' + todayKey(), `0|0|${currentDay}`);
-    recentSig = [];
-    mapOverlay.classList.remove('open');
-    completeOverlay.classList.remove('open');
-    showQuestion();
-  }
-
-  function renderMap() {
-    mapGrid.innerHTML = '';
-    let doneCount = 0;
-    CURRICULUM.forEach((info) => {
-      const doneDate = store.get('hm_done_day_' + info.day);
-      if (doneDate) doneCount++;
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'day-card';
-      if (info.day === currentDay) card.classList.add('active');
-      if (doneDate) card.classList.add('done');
-      card.innerHTML = `
-        ${doneDate ? '<span class="dc-stamp">⭐</span>' : ''}
-        <span class="dc-num">Day ${info.day}</span>
-        <span style="font-size:20px">${info.icon}</span>
-        <span class="dc-title">${info.short}</span>
-      `;
-      card.addEventListener('click', () => selectDay(info.day));
-      mapGrid.appendChild(card);
-    });
-    document.getElementById('mapSummary').textContent =
-      `완료 ${doneCount}/${TOTAL_DAYS}일 · 목표 ${DAILY_TARGET}문제 후 무제한 계속 풀기 가능!`;
-  }
-
-  // Events
-  nextBtn.addEventListener('click', () => {
-    if (sessionDone === DAILY_TARGET && !store.get('hm_celebrated_' + todayKey() + '_' + currentDay)) {
-      store.set('hm_celebrated_' + todayKey() + '_' + currentDay, '1');
-      showComplete();
-    } else {
-      showQuestion();
-    }
-  });
-
-  resetCountBtn.addEventListener('click', () => {
-    if (!currentQ) return;
-    countStep = 0;
-    renderVisual(currentQ);
-    if (solved) revealVisualAnswer();
-  });
-
-  soundBtn.addEventListener('click', () => {
-    soundOn = !soundOn;
-    store.set('hm_sound', soundOn ? '1' : '0');
-    renderSoundIcon();
-    if (soundOn) tone(523, 0.1, 'triangle', 0, 0.12);
-  });
-
   rotateBtn.addEventListener('click', () => {
     rotateMode = (rotateMode + 1) % 3;
     store.set('hm_force_land', String(rotateMode));
-    applyRotateState();
+    applyRotate();
+  });
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    store.set('hm_sound', soundOn ? '1' : '0');
+    soundBtn.textContent = soundOn ? '🔊' : '🔇';
+    if (soundOn) tone(523, 0.09);
+  });
+  soundBtn.textContent = soundOn ? '🔊' : '🔇';
+  applyRotate();
+
+  // Tab navigation
+  let activeTab = 'add';
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeTab = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + activeTab));
+      if (activeTab === 'solid') resizeSolidCanvas();
+      if (activeTab === 'stats') renderStats();
+      tone(520, 0.06, 'sine', 0, 0.07);
+    });
   });
 
-  document.getElementById('openMapBtn').addEventListener('click', () => {
-    renderMap();
-    mapOverlay.classList.add('open');
+  // Fixed choice generator (clean step-aligned distractors!)
+  function makeChoices(answer, step = 1, minVal = 1, maxVal = 1000) {
+    const set = new Set([answer]);
+    const mults = step >= 50 ? [-3, -2, -1, 1, 2, 3] : (step >= 10 ? [-3, -2, -1, 1, 2, 3] : [-3, -2, -1, 1, 2, 3, 4]);
+    let guard = 0;
+    while (set.size < 4 && guard < 40) {
+      guard++;
+      const cand = answer + pick(mults) * step;
+      if (cand >= minVal && cand <= maxVal && cand !== answer) set.add(cand);
+    }
+    let k = minVal;
+    while (set.size < 4) {
+      if (k !== answer) set.add(k);
+      k += step;
+    }
+    return shuffle(Array.from(set));
+  }
+
+  // Shared Funnel Diagram builder
+  function drawFunnel(container, q, slotId) {
+    container.innerHTML = '';
+    const f = document.createElement('div');
+    f.className = 'funnel';
+    const mk = (cls, lbl, val, id) => {
+      const d = document.createElement('div');
+      d.className = 'nb-node ' + cls;
+      if (id) d.id = id;
+      d.innerHTML = `<small>${lbl}</small><span>${typeof val === 'number' ? val.toLocaleString() : val}</span>`;
+      return d;
+    };
+    const pipe = (dir, op) => {
+      const w = document.createElement('div');
+      w.className = 'funnel-pipe';
+      w.innerHTML = dir === 'merge'
+        ? `<svg viewBox="0 0 240 42" preserveAspectRatio="none"><path d="M56 0 C56 22,114 16,117 42" fill="none" stroke="var(--part-a)" stroke-width="5" stroke-linecap="round"/><path d="M184 0 C184 22,126 16,123 42" fill="none" stroke="var(--part-b)" stroke-width="5" stroke-linecap="round"/></svg><span class="funnel-op-badge">${op}</span>`
+        : `<svg viewBox="0 0 240 42" preserveAspectRatio="none"><path d="M117 0 C114 26,56 20,56 42" fill="none" stroke="var(--part-a)" stroke-width="5" stroke-linecap="round"/><path d="M123 0 C126 26,184 20,184 42" fill="none" stroke="var(--part-b)" stroke-width="5" stroke-linecap="round" stroke-dasharray="7 5"/></svg><span class="funnel-op-badge">${op}</span>`;
+      return w;
+    };
+    if (q.kind === 'compose') {
+      const top = document.createElement('div'); top.className = 'funnel-row';
+      top.append(mk('a', '부분', q.a), mk('b', '부분', q.b));
+      const bot = document.createElement('div'); bot.className = 'funnel-row single';
+      bot.append(mk('q wide', '모으면', '?', slotId));
+      f.append(top, pipe('merge', '+'), bot);
+    } else if (q.kind === 'decompose') {
+      const top = document.createElement('div'); top.className = 'funnel-row single';
+      top.append(mk('w wide', '전체', q.whole));
+      const bot = document.createElement('div'); bot.className = 'funnel-row';
+      bot.append(mk('a', '가른 수', q.a), mk('q', '나머지', '?', slotId));
+      f.append(top, pipe('split', '−'), bot);
+    } else {
+      const top = document.createElement('div'); top.className = 'funnel-row';
+      top.append(mk('g', '한 상자', q.perGroup), mk('g', '상자 수', q.groupCount));
+      const bot = document.createElement('div'); bot.className = 'funnel-row single';
+      bot.append(mk('q wide', '모두', '?', slotId));
+      f.append(top, pipe('merge', '×'), bot);
+    }
+    container.appendChild(f);
+  }
+
+  // Visual builders
+  function buildTenFrame(items, onTap) {
+    const fr = document.createElement('div');
+    fr.className = 'ten-frame';
+    for (let i = 0; i < 10; i++) {
+      const c = document.createElement('button');
+      c.type = 'button'; c.className = 'tf-cell';
+      if (items[i]) {
+        const t = document.createElement('span');
+        t.className = 'tf-token ' + items[i].cls;
+        if (items[i].mystery) t.textContent = '?';
+        c.appendChild(t);
+        c.addEventListener('click', () => onTap(t));
+      }
+      fr.appendChild(c);
+    }
+    return fr;
+  }
+
+  function renderAddVisual(stage, q, hintEl) {
+    stage.innerHTML = '';
+    let count = 0;
+    if (q.visual === 'ten' || q.visual === 'double-ten') {
+      const slots = new Array(q.visual === 'ten' ? 10 : 20).fill(null);
+      for (let i = 0; i < q.a; i++) slots[i] = { cls: 'a', mystery: false };
+      for (let i = 0; i < q.b; i++) {
+        if (q.a + i < slots.length) {
+          slots[q.a + i] = { cls: q.kind === 'decompose' ? 'mystery shape-sq' : 'b shape-sq', mystery: q.kind === 'decompose' };
+        }
+      }
+      const wrap = document.createElement('div');
+      wrap.className = 'ten-frames-wrap' + (q.visual === 'double-ten' ? ' double' : '');
+      const tapFn = (tok) => {
+        if (tok.classList.contains('mystery') && !tok.classList.contains('revealed')) { playPitch(5); return; }
+        count++; tok.classList.add('counted'); tok.textContent = count; playPitch(count);
+      };
+      wrap.appendChild(buildTenFrame(slots.slice(0, 10), tapFn));
+      if (q.visual === 'double-ten') wrap.appendChild(buildTenFrame(slots.slice(10, 20), tapFn));
+      stage.appendChild(wrap);
+      hintEl.textContent = q.kind === 'decompose' ? '점선 네모(?)가 몇 개인지 세어 봐요!' : '도형을 톡톡 누르면 1, 2, 3… 같이 세어 줘요!';
+    } else if (q.visual === 'hundred') {
+      const wrap = document.createElement('div'); wrap.className = 'hundred-wrap';
+      const board = document.createElement('div'); board.className = 'hundred-board';
+      for (let i = 0; i < 100; i++) {
+        const c = document.createElement('button'); c.type = 'button'; c.className = 'hb-cell';
+        if (i < q.a) c.classList.add('a');
+        else if (i < q.a + q.b) c.classList.add(q.kind === 'decompose' ? 'mystery' : 'b');
+        c.addEventListener('click', () => playPitch(Math.floor(i / 10) + 1));
+        board.appendChild(c);
+      }
+      wrap.appendChild(board);
+      const leg = document.createElement('div'); leg.className = 'legend-row';
+      leg.style.flexDirection = 'column';
+      leg.innerHTML = `<span class="legend-pill"><span class="legend-swatch a"></span>${q.a}</span><span class="legend-pill"><span class="legend-swatch ${q.kind === 'decompose' ? 'm' : 'b'}"></span><span id="addLegB">${q.kind === 'decompose' ? '?' : q.b}</span></span>`;
+      wrap.appendChild(leg);
+      stage.appendChild(wrap);
+      hintEl.textContent = '가로 한 줄이 10이에요! 10, 20, 30… 묶어 세어 봐요!';
+    } else {
+      const wrap = document.createElement('div'); wrap.className = 'thousand-wrap';
+      const grid = document.createElement('div'); grid.className = 'th-grid';
+      for (let i = 0; i < 10; i++) {
+        const start = i * 100, mid = start + 50, end = start + 100;
+        const t = document.createElement('button'); t.type = 'button'; t.className = 'th-tile';
+        const isD = q.kind === 'decompose';
+        if (end <= q.a) { t.classList.add('a'); t.textContent = '100'; }
+        else if (start < q.a && mid === q.a) {
+          if (q.a + q.b >= end) { t.classList.add(isD ? 'half-am' : 'half-ab'); t.textContent = isD ? '50|?' : '100'; }
+          else { t.classList.add('half-a-only'); t.textContent = '50'; }
+        } else if (start >= q.a && end <= q.a + q.b) {
+          t.classList.add(isD ? 'mystery' : 'b'); t.textContent = isD ? '?' : '100';
+        } else if (start < q.a + q.b && mid === q.a + q.b) {
+          t.classList.add(isD ? 'mystery' : 'half-b-only'); t.textContent = isD ? '?' : '50';
+        } else t.textContent = '100';
+        t.addEventListener('click', () => { t.classList.add('counted'); playPitch(i + 1); });
+        grid.appendChild(t);
+      }
+      const leg = document.createElement('div'); leg.className = 'legend-row';
+      leg.innerHTML = `<span class="legend-pill"><span class="legend-swatch a"></span>${q.a.toLocaleString()}</span><span class="legend-pill"><span class="legend-swatch ${q.kind === 'decompose' ? 'm' : 'b'}"></span><span id="addLegB">${q.kind === 'decompose' ? '?' : q.b.toLocaleString()}</span></span><span class="legend-pill">1칸=100</span>`;
+      wrap.append(grid, leg);
+      stage.appendChild(wrap);
+      hintEl.textContent = '100칸 10개가 모이면 1,000! 100씩 세어 봐요!';
+    }
+  }
+
+  // ===== TAB 1: 더하기·가르기 =====
+  let addMode = '5', addQ = null, addSolved = false;
+  const addBadge = document.getElementById('addBadge');
+  const addPrompt = document.getElementById('addPrompt');
+  const addFunnel = document.getElementById('addFunnel');
+  const addVisual = document.getElementById('addVisual');
+  const addHint = document.getElementById('addHint');
+  const addFeedback = document.getElementById('addFeedback');
+  const addChoices = document.getElementById('addChoices');
+  const addNextBtn = document.getElementById('addNextBtn');
+
+  function genAddQ(mode) {
+    if (mode === '5') {
+      if (Math.random() < 0.5) {
+        const a = randInt(1, 4), b = randInt(1, 5 - a);
+        return { kind: 'compose', visual: 'ten', a, b, whole: a + b, answer: a + b, badge: '모으기', bCls: 'compose', prompt: `${a}${gwa(a)} ${b}${eul(b)} 모으면?`, msg: `정답! ${a} + ${b} = ${a + b}!`, choices: makeChoices(a + b, 1, 1, 8) };
+      } else {
+        const w = pick([4, 5]), a = randInt(1, w - 1);
+        return { kind: 'decompose', visual: 'ten', a, b: w - a, whole: w, answer: w - a, badge: '가르기', bCls: 'decompose', prompt: `${w}${eul(w)} ${a}${gwa(a)} 몇으로 가를까?`, msg: `정답! ${w}${eun(w)} ${a}${gwa(a)} ${w - a}!`, choices: makeChoices(w - a, 1, 1, 6) };
+      }
+    }
+    if (mode === '10') {
+      const a = randInt(1, 9);
+      return Math.random() < 0.65
+        ? { kind: 'decompose', visual: 'ten', a, b: 10 - a, whole: 10, answer: 10 - a, badge: '10 짝꿍', bCls: 'decompose', prompt: `10을 ${a}${gwa(a)} 몇으로 가를까?`, msg: `정답! 10 = ${a} + ${10 - a}!`, choices: makeChoices(10 - a, 1, 1, 9) }
+        : { kind: 'compose', visual: 'ten', a, b: 10 - a, whole: 10, answer: 10, badge: '10 모으기', bCls: 'compose', prompt: `${a}${gwa(a)} ${10 - a}${eul(10 - a)} 모으면?`, msg: `최고! ${a} + ${10 - a} = 10!`, choices: makeChoices(10, 1, 6, 13) };
+    }
+    if (mode === '20') {
+      const a = randInt(6, 9), b = randInt(11 - a, 9);
+      return Math.random() < 0.6
+        ? { kind: 'compose', visual: 'double-ten', a, b, whole: a + b, answer: a + b, badge: '받아올림', bCls: 'compose', prompt: `${a} + ${b} = ?`, msg: `멋져! ${a} + ${b} = ${a + b}!`, choices: makeChoices(a + b, 1, 10, 20) }
+        : { kind: 'decompose', visual: 'double-ten', a, b, whole: a + b, answer: b, badge: '십몇 가르기', bCls: 'decompose', prompt: `${a + b}에서 ${a}${eul(a)} 가르면?`, msg: `딩동댕! ${a + b} = ${a} + ${b}!`, choices: makeChoices(b, 1, 1, 10) };
+    }
+    if (mode === '100') {
+      const tens = Math.random() < 0.65;
+      const a = tens ? randInt(1, 9) * 10 : pick([15, 25, 35, 45, 55, 65, 75, 85]);
+      const step = tens ? 10 : 5;
+      return Math.random() < 0.7
+        ? { kind: 'decompose', visual: 'hundred', a, b: 100 - a, whole: 100, answer: 100 - a, badge: '💯 100 짝꿍', bCls: 'make100', prompt: `100에서 ${a}${eul(a)} 가르면?`, msg: `와! 100 = ${a} + ${100 - a}!`, choices: makeChoices(100 - a, step, step, 95) }
+        : { kind: 'compose', visual: 'hundred', a, b: 100 - a, whole: 100, answer: 100, badge: '💯 100 만들기', bCls: 'make100', prompt: `${a}${gwa(a)} ${100 - a}${eul(100 - a)} 모으면?`, msg: `100 완성! ${a} + ${100 - a} = 100!`, choices: makeChoices(100, 10, 70, 130) };
+    }
+    // 1000 mode (clean step=100 or 50 distractors!)
+    const big = Math.random() < 0.7;
+    const a = big ? randInt(1, 9) * 100 : pick([150, 250, 350, 450, 550, 650, 750, 850]);
+    const step = big ? 100 : 50;
+    return Math.random() < 0.65
+      ? { kind: 'decompose', visual: 'thousand', a, b: 1000 - a, whole: 1000, answer: 1000 - a, badge: '💎 1,000 짝꿍', bCls: 'make100', prompt: `1,000에서 ${a.toLocaleString()}${eul(a)} 가르면?`, msg: `천재! 1,000 = ${a.toLocaleString()} + ${(1000 - a).toLocaleString()}!`, choices: makeChoices(1000 - a, step, step, 950) }
+      : { kind: 'compose', visual: 'thousand', a, b: 1000 - a, whole: 1000, answer: 1000, badge: '💎 1,000 만들기', bCls: 'make100', prompt: `${a.toLocaleString()}${gwa(a)} ${(1000 - a).toLocaleString()}${eul(1000 - a)} 모으면?`, msg: `1,000 완성!`, choices: makeChoices(1000, 100, 700, 1300) };
+  }
+
+  function showAddQ() {
+    addQ = genAddQ(addMode);
+    addSolved = false;
+    addBadge.className = 'mode-badge ' + addQ.bCls;
+    addBadge.textContent = addQ.badge;
+    addPrompt.textContent = addQ.prompt;
+    addFeedback.className = 'feedback-box';
+    addFeedback.textContent = '알맞은 숫자를 눌러 보세요!';
+    addNextBtn.classList.add('hidden');
+    drawFunnel(addFunnel, addQ, 'addSlot');
+    renderAddVisual(addVisual, addQ, addHint);
+    addChoices.innerHTML = '';
+    addQ.choices.forEach(v => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'choice-btn';
+      b.textContent = v.toLocaleString();
+      if (v >= 1000) b.style.fontSize = 'clamp(22px, 5.8vmin, 48px)';
+      else if (v >= 100) b.style.fontSize = 'clamp(26px, 6.6vmin, 54px)';
+      b.addEventListener('click', () => {
+        if (addSolved) return;
+        if (v === addQ.answer) {
+          addSolved = true; addStar('add');
+          b.classList.add('correct');
+          addChoices.querySelectorAll('.choice-btn').forEach(x => { if (x !== b) x.classList.add('dimmed'); });
+          addFeedback.className = 'feedback-box ok'; addFeedback.textContent = addQ.msg;
+          const sl = document.getElementById('addSlot');
+          if (sl) { sl.classList.add('solved'); sl.querySelector('span').textContent = addQ.answer.toLocaleString(); }
+          addVisual.querySelectorAll('.tf-token.mystery,.hb-cell.mystery,.th-tile.mystery,.th-tile.half-am').forEach(el => {
+            el.classList.add('revealed');
+            if (el.classList.contains('tf-token')) el.textContent = '✓';
+            if (el.classList.contains('half-am')) el.textContent = '50|50';
+          });
+          const lg = document.getElementById('addLegB');
+          if (lg) lg.textContent = addQ.answer.toLocaleString();
+          addNextBtn.classList.remove('hidden');
+          playOk(); burstConfetti(addQ.whole >= 100 ? 34 : 18);
+        } else {
+          curStreak = 0; b.classList.add('wrong');
+          setTimeout(() => b.classList.remove('wrong'), 350);
+          addFeedback.className = 'feedback-box try'; addFeedback.textContent = '아까워! 그림을 다시 세어 볼까요?';
+          playTry();
+        }
+      });
+      addChoices.appendChild(b);
+    });
+  }
+  document.querySelectorAll('#addChips .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      addMode = c.dataset.add;
+      document.querySelectorAll('#addChips .chip').forEach(x => x.classList.toggle('active', x === c));
+      showAddQ();
+    });
   });
-  document.getElementById('closeMapBtn').addEventListener('click', () => {
-    mapOverlay.classList.remove('open');
-    document.getElementById('confirmReset').classList.remove('show');
+  document.getElementById('addNextBtn').addEventListener('click', showAddQ);
+  document.getElementById('addResetBtn').addEventListener('click', () => renderAddVisual(addVisual, addQ, addHint));
+  showAddQ();
+
+  // ===== TAB 2: 구구단 =====
+  let mulDan = 0, mulQ = null, mulSolved = false;
+  const mulPrompt = document.getElementById('mulPrompt');
+  const mulBadge = document.getElementById('mulBadge');
+  const mulFunnel = document.getElementById('mulFunnel');
+  const mulVisual = document.getElementById('mulVisual');
+  const mulFeedback = document.getElementById('mulFeedback');
+  const mulChoices = document.getElementById('mulChoices');
+  const mulNextBtn = document.getElementById('mulNextBtn');
+
+  function renderMulVisual(q) {
+    mulVisual.innerHTML = '';
+    const w = document.createElement('div'); w.className = 'groups-wrap';
+    let run = 0;
+    for (let g = 0; g < q.groupCount; g++) {
+      const box = document.createElement('button'); box.type = 'button'; box.className = 'group-box';
+      const dots = document.createElement('div'); dots.className = 'group-dots';
+      for (let d = 0; d < q.perGroup; d++) {
+        const dt = document.createElement('span'); dt.className = 'group-dot'; dots.appendChild(dt);
+      }
+      const lb = document.createElement('span'); lb.className = 'group-label'; lb.textContent = q.perGroup;
+      box.append(dots, lb);
+      box.addEventListener('click', () => {
+        if (!box.dataset.c) {
+          run += q.perGroup; box.dataset.c = '1'; box.classList.add('counted');
+          const tg = document.createElement('span'); tg.className = 'group-sum-tag'; tg.textContent = run;
+          box.appendChild(tg);
+        }
+        playPitch(g + 1);
+      });
+      w.appendChild(box);
+    }
+    mulVisual.appendChild(w);
+  }
+
+  function showMulQ() {
+    const per = mulDan === 0 ? randInt(2, 9) : mulDan;
+    const cnt = randInt(2, 9);
+    const ans = per * cnt;
+    mulQ = { kind: 'groups', perGroup: per, groupCount: cnt, answer: ans, choices: makeChoices(ans, per, per, per * 11) };
+    mulSolved = false;
+    mulBadge.textContent = `${per}단`;
+    mulPrompt.textContent = `${per} × ${cnt} = ?`;
+    mulFeedback.className = 'feedback-box'; mulFeedback.textContent = `${per}개씩 ${cnt}상자는 몇 개?`;
+    mulNextBtn.classList.add('hidden');
+    drawFunnel(mulFunnel, mulQ, 'mulSlot');
+    renderMulVisual(mulQ);
+    mulChoices.innerHTML = '';
+    mulQ.choices.forEach(v => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'choice-btn'; b.textContent = v;
+      b.addEventListener('click', () => {
+        if (mulSolved) return;
+        if (v === mulQ.answer) {
+          mulSolved = true; addStar('mul');
+          b.classList.add('correct');
+          mulChoices.querySelectorAll('.choice-btn').forEach(x => { if (x !== b) x.classList.add('dimmed'); });
+          mulFeedback.className = 'feedback-box ok'; mulFeedback.textContent = `정답! ${per} × ${cnt} = ${ans}!`;
+          const sl = document.getElementById('mulSlot');
+          if (sl) { sl.classList.add('solved'); sl.querySelector('span').textContent = ans; }
+          mulNextBtn.classList.remove('hidden');
+          playOk(); burstConfetti(20);
+        } else {
+          curStreak = 0; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 350);
+          mulFeedback.className = 'feedback-box try'; mulFeedback.textContent = `상자를 누르며 ${per}씩 뛰어 세어 봐요!`;
+          playTry();
+        }
+      });
+      mulChoices.appendChild(b);
+    });
+  }
+  document.querySelectorAll('#mulChips .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      mulDan = parseInt(c.dataset.dan, 10);
+      document.querySelectorAll('#mulChips .chip').forEach(x => x.classList.toggle('active', x === c));
+      showMulQ();
+    });
   });
-  mapOverlay.addEventListener('click', (e) => {
-    if (e.target === mapOverlay) {
-      mapOverlay.classList.remove('open');
-      document.getElementById('confirmReset').classList.remove('show');
+  document.getElementById('mulNextBtn').addEventListener('click', showMulQ);
+  document.getElementById('mulResetBtn').addEventListener('click', () => renderMulVisual(mulQ));
+  showMulQ();
+
+  // ===== TAB 3: 칠교놀이 (Interactive 7-piece Tangram!) =====
+  // Centered polygon defs in unit=100 space (standard 200x200 tangram dissection)
+  const TG_DEFS = [
+    { id: 0, color: '#FF6B4A', pts: [[-100,-50],[100,-50],[0,50]], name: '큰 삼각형 1' },
+    { id: 1, color: '#2A8CFF', pts: [[-50,-100],[-50,100],[50,0]], name: '큰 삼각형 2' },
+    { id: 2, color: '#FFBE2E', pts: [[-50,0],[50,-50],[50,50]], name: '중간 삼각형' },
+    { id: 3, color: '#1DB96E', pts: [[-50,-25],[50,-25],[0,25]], name: '작은 삼각형 1' },
+    { id: 4, color: '#9A82FF', pts: [[-25,-50],[-25,50],[25,0]], name: '작은 삼각형 2' },
+    { id: 5, color: '#F472B6', pts: [[-35.3,0],[0,-35.3],[35.3,0],[0,35.3]], name: '정사각형' },
+    { id: 6, color: '#0EA5A4', pts: [[-75,-25],[25,-25],[75,25],[-25,25]], name: '평행사변형' }
+  ];
+  // Scale factor 0.65 so pieces fit spaciously inside 460x280 SVG
+  const TG_SCALE = 0.68;
+  const TG_FREE = [
+    { x: 95, y: 80, r: 0, f: 1 }, { x: 95, y: 200, r: 0, f: 1 },
+    { x: 380, y: 80, r: 0, f: 1 }, { x: 380, y: 170, r: 0, f: 1 },
+    { x: 380, y: 235, r: 0, f: 1 }, { x: 230, y: 230, r: 0, f: 1 },
+    { x: 230, y: 55, r: 0, f: 1 }
+  ];
+  const TG_PUZZLES = {
+    free: { label: '자유롭게 모양을 만들어 보세요!', guide: [] },
+    square: {
+      label: '정사각형 안에 7조각을 맞춰 봐요!',
+      guide: [
+        { type: 'rect', x: 162, y: 72, w: 136, h: 136 },
+        { hint: 'M162,72 L298,72 L230,140 Z' },
+        { hint: 'M162,72 L162,208 L230,140 Z' }
+      ]
+    },
+    house: {
+      label: '지붕 있는 예쁜 집을 만들어 봐요!',
+      guide: [
+        { type: 'path', d: 'M140,125 L230,45 L320,125 L295,125 L295,220 L165,220 L165,125 Z' }
+      ]
+    },
+    fish: {
+      label: '헤엄치는 물고기를 만들어 봐요!',
+      guide: [
+        { type: 'path', d: 'M125,140 L205,70 L285,140 L335,95 L335,185 L285,140 L205,210 Z' }
+      ]
+    },
+    rocket: {
+      label: '우주로 가는 로켓을 만들어 봐요!',
+      guide: [
+        { type: 'path', d: 'M230,30 L275,90 L275,185 L310,225 L275,225 L260,245 L200,245 L185,225 L150,225 L185,185 L185,90 Z' }
+      ]
+    }
+  };
+  let tgState = TG_FREE.map(p => ({ ...p }));
+  let tgSel = 0, tgMode = 'free', tgShowHint = false;
+  const tgSvg = document.getElementById('tgSvg');
+  const tgGuide = document.getElementById('tgGuide');
+  const tgPieces = document.getElementById('tgPieces');
+  const tgStatus = document.getElementById('tgStatus');
+
+  function renderTgGuide() {
+    tgGuide.innerHTML = '';
+    const pz = TG_PUZZLES[tgMode];
+    tgStatus.textContent = pz.label;
+    pz.guide.forEach(g => {
+      if (g.type === 'rect') {
+        const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        r.setAttribute('x', g.x); r.setAttribute('y', g.y);
+        r.setAttribute('width', g.w); r.setAttribute('height', g.h);
+        r.setAttribute('fill', 'rgba(30,41,59,0.22)');
+        r.setAttribute('stroke', 'rgba(30,41,59,0.45)');
+        r.setAttribute('stroke-width', '3');
+        r.setAttribute('stroke-dasharray', '6 4');
+        tgGuide.appendChild(r);
+      } else if (g.type === 'path') {
+        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        p.setAttribute('d', g.d);
+        p.setAttribute('fill', 'rgba(30,41,59,0.22)');
+        p.setAttribute('stroke', 'rgba(30,41,59,0.45)');
+        p.setAttribute('stroke-width', '3');
+        p.setAttribute('stroke-dasharray', '6 4');
+        tgGuide.appendChild(p);
+      } else if (g.hint && tgShowHint) {
+        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        p.setAttribute('d', g.hint);
+        p.setAttribute('fill', 'none');
+        p.setAttribute('stroke', '#FFBE2E');
+        p.setAttribute('stroke-width', '2.5');
+        tgGuide.appendChild(p);
+      }
+    });
+  }
+
+  function renderTgPieces() {
+    tgPieces.innerHTML = '';
+    TG_DEFS.forEach((def, idx) => {
+      const st = tgState[idx];
+      const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+      const pts = def.pts.map(([x, y]) => `${(x * TG_SCALE).toFixed(1)},${(y * TG_SCALE).toFixed(1)}`).join(' ');
+      poly.setAttribute('points', pts);
+      poly.setAttribute('fill', def.color);
+      poly.setAttribute('stroke', '#FFFFFF');
+      poly.setAttribute('stroke-width', '1.8');
+      poly.setAttribute('stroke-linejoin', 'round');
+      poly.setAttribute('transform', `translate(${st.x},${st.y}) rotate(${st.r}) scale(${st.f},1)`);
+      poly.setAttribute('class', 'tg-piece' + (idx === tgSel ? ' selected' : ''));
+      poly.dataset.idx = idx;
+      tgPieces.appendChild(poly);
+    });
+  }
+
+  let tgDrag = null;
+  function svgPt(e) {
+    const rect = tgSvg.getBoundingClientRect();
+    return {
+      x: (e.clientX - rect.left) * (460 / rect.width),
+      y: (e.clientY - rect.top) * (280 / rect.height)
+    };
+  }
+  tgSvg.addEventListener('pointerdown', (e) => {
+    const el = e.target.closest('.tg-piece');
+    if (!el) return;
+    const idx = parseInt(el.dataset.idx, 10);
+    tgSel = idx;
+    const p = svgPt(e);
+    tgDrag = { idx, ox: tgState[idx].x - p.x, oy: tgState[idx].y - p.y };
+    el.setPointerCapture(e.pointerId);
+    renderTgPieces();
+    tone(440 + idx * 40, 0.05, 'sine', 0, 0.07);
+  });
+  tgSvg.addEventListener('pointermove', (e) => {
+    if (!tgDrag) return;
+    const p = svgPt(e);
+    tgState[tgDrag.idx].x = Math.max(25, Math.min(435, p.x + tgDrag.ox));
+    tgState[tgDrag.idx].y = Math.max(25, Math.min(255, p.y + tgDrag.oy));
+    renderTgPieces();
+  });
+  tgSvg.addEventListener('pointerup', () => {
+    if (tgDrag) {
+      // subtle 6px grid snap for toddler ease
+      tgState[tgDrag.idx].x = Math.round(tgState[tgDrag.idx].x / 6) * 6;
+      tgState[tgDrag.idx].y = Math.round(tgState[tgDrag.idx].y / 6) * 6;
+      tgDrag = null;
+      renderTgPieces();
     }
   });
-
-  document.getElementById('askResetBtn').addEventListener('click', () => {
-    document.getElementById('confirmReset').classList.add('show');
+  document.getElementById('tgRotBtn').addEventListener('click', () => {
+    tgState[tgSel].r = (tgState[tgSel].r + 45) % 360;
+    renderTgPieces(); tone(560, 0.06);
   });
-  document.getElementById('confirmNoBtn').addEventListener('click', () => {
-    document.getElementById('confirmReset').classList.remove('show');
+  document.getElementById('tgFlipBtn').addEventListener('click', () => {
+    tgState[tgSel].f *= -1;
+    renderTgPieces(); tone(480, 0.06);
   });
-  document.getElementById('confirmYesBtn').addEventListener('click', () => {
-    for (let i = 1; i <= TOTAL_DAYS; i++) {
-      store.del('hm_done_day_' + i);
-      store.del('hm_celebrated_' + todayKey() + '_' + i);
+  document.getElementById('tgHintBtn').addEventListener('click', () => {
+    tgShowHint = !tgShowHint;
+    if (tgMode === 'square' && tgShowHint) {
+      tgState[0] = { x: 230, y: 106, r: 0, f: 1 };
+      tgState[1] = { x: 196, y: 140, r: 0, f: 1 };
+      renderTgPieces();
     }
-    store.del('hm_prog_' + todayKey());
-    store.del('hm_current_day');
-    currentDay = 1;
-    sessionDone = 0;
-    sessionFirstTry = 0;
-    sessionTarget = DAILY_TARGET;
-    document.getElementById('confirmReset').classList.remove('show');
-    renderMap();
-    showQuestion();
+    renderTgGuide(); tone(660, 0.08);
   });
+  document.getElementById('tgResetBtn').addEventListener('click', () => {
+    tgState = TG_FREE.map(p => ({ ...p }));
+    renderTgPieces(); tone(390, 0.08);
+  });
+  document.querySelectorAll('#tgChips .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      tgMode = c.dataset.tg; tgShowHint = false;
+      document.querySelectorAll('#tgChips .chip').forEach(x => x.classList.toggle('active', x === c));
+      renderTgGuide();
+    });
+  });
+  renderTgGuide(); renderTgPieces();
 
-  document.getElementById('nextDayBtn').addEventListener('click', () => {
-    selectDay(currentDay < TOTAL_DAYS ? currentDay + 1 : 1);
-  });
-  document.getElementById('openMapFromDoneBtn').addEventListener('click', () => {
-    completeOverlay.classList.remove('open');
-    renderMap();
-    mapOverlay.classList.add('open');
-  });
-  document.getElementById('bonusBtn').addEventListener('click', () => {
-    completeOverlay.classList.remove('open');
-    showQuestion();
-  });
-
-  // Lock Safari/iPad accidental pinch zoom, pull-bounce, long-press menu
-  // (Single taps on buttons keep working natively without delay or lost clicks)
-  const blockGesture = (e) => { e.preventDefault(); };
-  document.addEventListener('gesturestart', blockGesture, { passive: false });
-  document.addEventListener('gesturechange', blockGesture, { passive: false });
-  document.addEventListener('gestureend', blockGesture, { passive: false });
-  document.addEventListener('touchstart', (e) => {
-    if (e.touches && e.touches.length > 1) e.preventDefault();
-  }, { passive: false });
-  document.addEventListener('touchmove', (e) => {
-    if (e.touches && e.touches.length > 1) {
-      e.preventDefault();
-      return;
+  // ===== TAB 4: 입체도형 (3D Canvas Renderer + Nets!) =====
+  const SOLIDS = {
+    cube: {
+      name: '정육면체', faces: 6, edges: 12, verts: 8, ex: '🎲 주사위 · 루빅스 큐브 · 정사각 선물상자',
+      verts3d: [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],
+      facesIdx: [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,3,7,4],[1,2,6,5]],
+      colors: ['#FF6B4A','#2A8CFF','#FFBE2E','#1DB96E','#9A82FF','#F472B6'],
+      net: `<svg viewBox="0 0 240 180"><g fill="#2A8CFF" fill-opacity="0.8" stroke="#1F2636" stroke-width="2.5"><rect x="70" y="15" width="40" height="40"/><rect x="30" y="55" width="40" height="40" fill="#FF6B4A"/><rect x="70" y="55" width="40" height="40" fill="#FFBE2E"/><rect x="110" y="55" width="40" height="40" fill="#1DB96E"/><rect x="150" y="55" width="40" height="40" fill="#9A82FF"/><rect x="70" y="95" width="40" height="40" fill="#F472B6"/></g></svg>`
+    },
+    cuboid: {
+      name: '직육면체', faces: 6, edges: 12, verts: 8, ex: '📦 택배상자 · 우유팩 · 책 · 지우개',
+      verts3d: [[-1.3,-0.75,-0.8],[1.3,-0.75,-0.8],[1.3,0.75,-0.8],[-1.3,0.75,-0.8],[-1.3,-0.75,0.8],[1.3,-0.75,0.8],[1.3,0.75,0.8],[-1.3,0.75,0.8]],
+      facesIdx: [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,3,7,4],[1,2,6,5]],
+      colors: ['#FF6B4A','#2A8CFF','#FFBE2E','#1DB96E','#9A82FF','#0EA5A4'],
+      net: `<svg viewBox="0 0 260 160"><g stroke="#1F2636" stroke-width="2.5"><rect x="65" y="15" width="60" height="35" fill="#FFBE2E"/><rect x="30" y="50" width="35" height="55" fill="#FF6B4A"/><rect x="65" y="50" width="60" height="55" fill="#2A8CFF"/><rect x="125" y="50" width="35" height="55" fill="#1DB96E"/><rect x="160" y="50" width="60" height="55" fill="#9A82FF"/><rect x="65" y="105" width="60" height="35" fill="#0EA5A4"/></g></svg>`
+    },
+    prism: {
+      name: '삼각기둥', faces: 5, edges: 9, verts: 6, ex: '⛺ 텐트 · 삼각 김밥 · 지붕 · 초콜릿',
+      verts3d: [[0,-1.05,-1.1],[-1,0.75,-1.1],[1,0.75,-1.1],[0,-1.05,1.1],[-1,0.75,1.1],[1,0.75,1.1]],
+      facesIdx: [[0,1,2],[3,4,5],[0,1,4,3],[1,2,5,4],[2,0,3,5]],
+      colors: ['#FFBE2E','#FFBE2E','#FF6B4A','#2A8CFF','#1DB96E'],
+      net: `<svg viewBox="0 0 240 160"><g stroke="#1F2636" stroke-width="2.5"><rect x="45" y="55" width="50" height="50" fill="#FF6B4A"/><rect x="95" y="55" width="50" height="50" fill="#2A8CFF"/><rect x="145" y="55" width="50" height="50" fill="#1DB96E"/><polygon points="95,55 145,55 120,15" fill="#FFBE2E"/><polygon points="95,105 145,105 120,145" fill="#FFBE2E"/></g></svg>`
+    },
+    pyramid: {
+      name: '사각뿔', faces: 5, edges: 8, verts: 5, ex: '🏜️ 피라미드 · 뾰족한 탑 지붕',
+      verts3d: [[0,-1.25,0],[-1,0.85,-1],[1,0.85,-1],[1,0.85,1],[-1,0.85,1]],
+      facesIdx: [[1,2,3,4],[0,1,2],[0,2,3],[0,3,4],[0,4,1]],
+      colors: ['#FFBE2E','#FF6B4A','#2A8CFF','#1DB96E','#9A82FF'],
+      net: `<svg viewBox="0 0 220 180"><g stroke="#1F2636" stroke-width="2.5"><rect x="85" y="65" width="50" height="50" fill="#FFBE2E"/><polygon points="85,65 135,65 110,18" fill="#FF6B4A"/><polygon points="135,65 135,115 182,90" fill="#2A8CFF"/><polygon points="85,115 135,115 110,162" fill="#1DB96E"/><polygon points="85,65 85,115 38,90" fill="#9A82FF"/></g></svg>`
+    },
+    cylinder: {
+      name: '원기둥', faces: 3, edges: 2, verts: 0, ex: '🥤 음료수 캔 · 휴지심 · 통조림 · 건전지',
+      procedural: 'cylinder',
+      net: `<svg viewBox="0 0 240 170"><g stroke="#1F2636" stroke-width="2.5"><circle cx="120" cy="34" r="24" fill="#FFBE2E"/><rect x="40" y="60" width="160" height="50" rx="4" fill="#2A8CFF"/><circle cx="120" cy="136" r="24" fill="#FF6B4A"/></g></svg>`
+    },
+    cone: {
+      name: '원뿔', faces: 2, edges: 1, verts: 1, ex: '🍦 아이스크림 콘 · 고깔모자 · 안전 삼각뿔',
+      procedural: 'cone',
+      net: `<svg viewBox="0 0 220 170"><g stroke="#1F2636" stroke-width="2.5"><path d="M110,20 L185,95 A95,95 0 0,1 35,95 Z" fill="#FF6B4A"/><circle cx="110" cy="132" r="26" fill="#FFBE2E"/></g></svg>`
+    },
+    sphere: {
+      name: '구', faces: 1, edges: 0, verts: 0, ex: '⚽ 축구공 · 구슬 · 지구본 · 귤',
+      procedural: 'sphere',
+      net: `<svg viewBox="0 0 220 150"><text x="110" y="65" text-anchor="middle" font-size="16" font-weight="700" fill="#1F2636">구는 평평한 전개도로</text><text x="110" y="92" text-anchor="middle" font-size="16" font-weight="700" fill="#2A8CFF">똑같이 펼칠 수 없어요! 🌍</text></svg>`
     }
-    if (!e.target.closest || !e.target.closest('.map-grid')) {
-      e.preventDefault();
-    }
-  }, { passive: false });
-  document.addEventListener('dblclick', (e) => { e.preventDefault(); }, { passive: false });
-  document.addEventListener('contextmenu', (e) => { e.preventDefault(); });
+  };
 
-  if ("serviceWorker" in navigator) {
+  let curSolid = 'cube', rotX = -0.45, rotY = 0.65, solidSpin = true, showNet = false;
+  const solidCanvas = document.getElementById('solidCanvas');
+  const solidNet = document.getElementById('solidNet');
+  const sCtx = solidCanvas.getContext('2d');
+
+  function resizeSolidCanvas() {
+    const r = solidCanvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    solidCanvas.width = Math.max(100, r.width * dpr);
+    solidCanvas.height = Math.max(100, r.height * dpr);
+    sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function proj3D(p, cx, cy, sc) {
+    const cy1 = Math.cos(rotY), sy1 = Math.sin(rotY);
+    const cx1 = Math.cos(rotX), sx1 = Math.sin(rotX);
+    const x1 = p[0] * cy1 - p[2] * sy1;
+    const z1 = p[0] * sy1 + p[2] * cy1;
+    const y2 = p[1] * cx1 - z1 * sx1;
+    const z2 = p[1] * sx1 + z1 * cx1;
+    const persp = 4.2 / (4.2 + z2);
+    return { x: cx + x1 * sc * persp, y: cy + y2 * sc * persp, z: z2 };
+  }
+  function drawSolid() {
+    if (activeTab === 'solid' && !showNet) {
+      const w = solidCanvas.width / Math.min(2, window.devicePixelRatio || 1);
+      const h = solidCanvas.height / Math.min(2, window.devicePixelRatio || 1);
+      if (w < 10) resizeSolidCanvas();
+      sCtx.clearRect(0, 0, w, h);
+      const cx = w / 2, cy = h / 2, sc = Math.min(w, h) * 0.28;
+      const def = SOLIDS[curSolid];
+
+      if (def.procedural === 'sphere') {
+        const g = sCtx.createRadialGradient(cx - sc * 0.35, cy - sc * 0.35, sc * 0.1, cx, cy, sc * 1.15);
+        g.addColorStop(0, '#93C5FD'); g.addColorStop(0.55, '#2A8CFF'); g.addColorStop(1, '#124696');
+        sCtx.fillStyle = g;
+        sCtx.beginPath(); sCtx.arc(cx, cy, sc * 1.12, 0, Math.PI * 2); sCtx.fill();
+        // Rotating latitude/longitude guide rings
+        sCtx.strokeStyle = 'rgba(255,255,255,0.45)'; sCtx.lineWidth = 2;
+        for (let a = 0; a < 3; a++) {
+          const ang = rotY + (a * Math.PI) / 3;
+          sCtx.beginPath();
+          for (let t = 0; t <= 36; t++) {
+            const th = (t / 36) * Math.PI * 2;
+            const pt = proj3D([Math.sin(th) * Math.cos(ang) * 1.12, Math.cos(th) * 1.12, Math.sin(th) * Math.sin(ang) * 1.12], cx, cy, sc);
+            if (t === 0) sCtx.moveTo(pt.x, pt.y); else sCtx.lineTo(pt.x, pt.y);
+          }
+          sCtx.stroke();
+        }
+      } else {
+        let verts = def.verts3d, faces = def.facesIdx, cols = def.colors;
+        if (def.procedural === 'cylinder' || def.procedural === 'cone') {
+          const N = 16; verts = []; faces = []; cols = [];
+          if (def.procedural === 'cylinder') {
+            for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2; verts.push([Math.cos(a), -1, Math.sin(a)]); }
+            for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2; verts.push([Math.cos(a), 1, Math.sin(a)]); }
+            faces.push([...Array(N).keys()]); cols.push('#FFBE2E');
+            faces.push([...Array(N).keys()].map(i => i + N)); cols.push('#FF6B4A');
+            for (let i = 0; i < N; i++) { const j = (i + 1) % N; faces.push([i, j, j + N, i + N]); cols.push(i % 2 ? '#2A8CFF' : '#4FA3FF'); }
+          } else {
+            verts.push([0, -1.2, 0]);
+            for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2; verts.push([Math.cos(a), 0.9, Math.sin(a)]); }
+            faces.push([...Array(N).keys()].map(i => i + 1)); cols.push('#FFBE2E');
+            for (let i = 0; i < N; i++) { const j = (i + 1) % N; faces.push([0, i + 1, j + 1]); cols.push(i % 2 ? '#FF6B4A' : '#FF896D'); }
+          }
+        }
+        const pr = verts.map(v => proj3D(v, cx, cy, sc));
+        const sorted = faces.map((fi, idx) => ({
+          fi, col: cols[idx % cols.length],
+          z: fi.reduce((s, i) => s + pr[i].z, 0) / fi.length
+        })).sort((a, b) => b.z - a.z);
+        sorted.forEach(f => {
+          sCtx.beginPath();
+          f.fi.forEach((vi, i) => i === 0 ? sCtx.moveTo(pr[vi].x, pr[vi].y) : sCtx.lineTo(pr[vi].x, pr[vi].y));
+          sCtx.closePath();
+          sCtx.fillStyle = f.col; sCtx.globalAlpha = 0.88; sCtx.fill();
+          sCtx.globalAlpha = 1; sCtx.strokeStyle = '#1F2636'; sCtx.lineWidth = def.procedural ? 1 : 2.5; sCtx.stroke();
+        });
+      }
+      if (solidSpin) rotY += 0.012;
+    }
+    requestAnimationFrame(drawSolid);
+  }
+  let sDrag = null;
+  solidCanvas.addEventListener('pointerdown', (e) => {
+    solidSpin = false; document.getElementById('solidSpinBtn').textContent = '▶ 돌리기';
+    sDrag = { x: e.clientX, y: e.clientY, rx: rotX, ry: rotY };
+    solidCanvas.setPointerCapture(e.pointerId);
+  });
+  solidCanvas.addEventListener('pointermove', (e) => {
+    if (!sDrag) return;
+    rotY = sDrag.ry + (e.clientX - sDrag.x) * 0.012;
+    rotX = sDrag.rx + (e.clientY - sDrag.y) * 0.012;
+  });
+  solidCanvas.addEventListener('pointerup', () => { sDrag = null; });
+
+  function selectSolid(key) {
+    curSolid = key;
+    const d = SOLIDS[key];
+    document.getElementById('solidTitle').textContent = d.name;
+    document.getElementById('sFaces').textContent = d.faces;
+    document.getElementById('sEdges').textContent = d.edges;
+    document.getElementById('sVerts').textContent = d.verts;
+    document.getElementById('solidExample').textContent = d.ex;
+    solidNet.innerHTML = d.net;
+    document.querySelectorAll('#solidChips .chip').forEach(x => x.classList.toggle('active', x.dataset.solid === key));
+    tone(500, 0.06);
+  }
+  document.querySelectorAll('#solidChips .chip').forEach(c => c.addEventListener('click', () => selectSolid(c.dataset.solid)));
+  document.getElementById('solidSpinBtn').addEventListener('click', (e) => {
+    solidSpin = !solidSpin;
+    e.currentTarget.textContent = solidSpin ? '⏸ 멈추기' : '▶ 돌리기';
+  });
+  document.getElementById('solidNetBtn').addEventListener('click', (e) => {
+    showNet = !showNet;
+    solidCanvas.style.display = showNet ? 'none' : 'block';
+    solidNet.classList.toggle('show', showNet);
+    e.currentTarget.textContent = showNet ? '🧊 입체로 보기' : '📦 전개도 보기';
+  });
+  selectSolid('cube');
+  drawSolid();
+
+  // ===== TAB 5: 주기율표 (1~20 + famous metals!) =====
+  const ELEMENTS = [
+    { n:1, s:'H', k:'수소', c:'nonmetal', cn:'비금속', d:'우주에서 가장 많고 가벼운 기체예요. 물(H₂O) 속에 들어 있어요.', ex:'💧 물 · ☀️ 태양' },
+    { n:2, s:'He', k:'헬륨', c:'noble', cn:'비활성 기체', d:'공기보다 가벼워서 풍선을 둥둥 띄워 줘요! 불이 안 붙어요.', ex:'🎈 둥둥 풍선 · 비행선' },
+    { n:3, s:'Li', k:'리튬', c:'alkali', cn:'알칼리 금속', d:'가장 가벼운 금속! 휴대폰과 전기차 배터리 속에 들어 있어요.', ex:'🔋 스마트폰 배터리' },
+    { n:4, s:'Be', k:'베릴륨', c:'earth', cn:'알칼리토 금속', d:'가볍고 단단해서 우주망원경 거울에 쓰여요.', ex:'🔭 우주망원경 · 에메랄드' },
+    { n:5, s:'B', k:'붕소', c:'metalloid', cn:'준금속', d:'뜨거워도 잘 안 깨지는 냄비 유리(내열 유리)를 만들어요.', ex:'🍲 유리 냄비 · 실험 컵' },
+    { n:6, s:'C', k:'탄소', c:'nonmetal', cn:'비금속', d:'연필심도 탄소, 반짝이는 다이아몬드도 탄소예요! 우리 몸의 기본!', ex:'✏️ 연필심 · 💎 다이아몬드' },
+    { n:7, s:'N', k:'질소', c:'nonmetal', cn:'비금속', d:'우리가 숨 쉬는 공기의 대부분(78%)을 차지해요. 과자 봉지 빵빵!', ex:'🍟 과자 봉지 · 공기' },
+    { n:8, s:'O', k:'산소', c:'nonmetal', cn:'비금속', d:'우리가 숨 쉴 때 꼭 필요한 고마운 기체예요! 물에도 있어요.', ex:'🌬️ 숨쉬기 · 물(H₂O)' },
+    { n:9, s:'F', k:'플루오린', c:'halogen', cn:'할로젠', d:'불소라고도 불러요! 치약을 만들어서 이를 튼튼하게 지켜 줘요.', ex:'🪥 치약 · 충치 예방' },
+    { n:10, s:'Ne', k:'네온', c:'noble', cn:'비활성 기체', d:'전기를 주면 반짝반짝 주황·빨강 빛을 내는 간판 기체예요!', ex:'✨ 네온사인 간판' },
+    { n:11, s:'Na', k:'나트륨', c:'alkali', cn:'알칼리 금속', d:'염소(Cl)랑 손잡으면 우리가 매일 먹는 소금이 돼요!', ex:'🧂 소금(NaCl)' },
+    { n:12, s:'Mg', k:'마그네슘', c:'earth', cn:'알칼리토 금속', d:'눈부신 하얀 불꽃! 초록 잎사귀가 햇빛을 받을 때도 필요해요.', ex:'🌿 초록 잎 · 불꽃놀이' },
+    { n:13, s:'Al', k:'알루미늄', c:'metal', cn:'금속', d:'가볍고 녹이 잘 안 슬어서 음료수 캔과 비행기에 쓰여요.', ex:'🥤 캔 · ✈️ 비행기 · 포일' },
+    { n:14, s:'Si', k:'규소', c:'metalloid', cn:'준금속', d:'모래 속에 가득하고, 컴퓨터와 아이패드 칩을 만드는 재료예요!', ex:'💻 반도체 칩 · 🏖️ 모래' },
+    { n:15, s:'P', k:'인', c:'nonmetal', cn:'비금속', d:'성냥개비 끝부분에 쓰이고, 우리 뼈와 치아에도 들어 있어요.', ex:'🦴 튼튼한 뼈 · 성냥' },
+    { n:16, s:'S', k:'황', c:'nonmetal', cn:'비금속', d:'노란색 가루! 계란 삶은 냄새와 온천의 독특한 냄새 주인공!', ex:'♨️ 유황온천 · 노란 결정' },
+    { n:17, s:'Cl', k:'염소', c:'halogen', cn:'할로젠', d:'수영장 물을 깨끗하게 소독해 주고, 나트륨이랑 소금을 만들어요.', ex:'🏊 수영장 · 🧂 소금' },
+    { n:18, s:'Ar', k:'아르곤', c:'noble', cn:'비활성 기체', d:'전구 안에서 필라멘트를 지켜 주는 착하고 조용한 기체예요.', ex:'💡 전구 · 창문 유리' },
+    { n:19, s:'K', k:'칼륨', c:'alkali', cn:'알칼리 금속', d:'바나나와 감자에 많아서 우리 몸 근육이 힘나게 도와줘요!', ex:'🍌 바나나 · 🥔 감자' },
+    { n:20, s:'Ca', k:'칼슘', c:'earth', cn:'알칼리토 금속', d:'우유와 치즈에 듬뿍! 우리 뼈와 이를 튼튼하게 만들어 줘요.', ex:'🥛 우유 · 🧀 치즈 · 뼈' },
+    { n:26, s:'Fe', k:'철', c:'metal', cn:'금속', d:'아주 튼튼하고 자석에 철썩 붙어요! 기차, 다리, 우리 피 속에도!', ex:'🧲 자석 · 🚂 기차 · 자동차' },
+    { n:29, s:'Cu', k:'구리', c:'metal', cn:'금속', d:'붉은빛 금속! 전기가 잘 통해서 전선과 동전에 많이 쓰여요.', ex:'🔌 전선 · 🪙 10원 동전' },
+    { n:30, s:'Zn', k:'아연', c:'metal', cn:'금속', d:'철이 녹슬지 않게 감싸 주고, 우리 키가 쑥쑥 자라게 도와줘요.', ex:'🛡️ 녹 방지 · 건전지' },
+    { n:47, s:'Ag', k:'은', c:'metal', cn:'금속', d:'반짝이는 하얀 귀금속! 전기를 제일 잘 통하는 친구예요.', ex:'🥈 은반지 · 거울' },
+    { n:53, s:'I', k:'아이오딘', c:'halogen', cn:'할로젠', d:'미역과 김에 듬뿍 들어 있고, 보라색 소독약에도 쓰여요.', ex:'🍲 미역 · 김 · 소독약' },
+    { n:79, s:'Au', k:'금', c:'metal', cn:'금속', d:'오래돼도 절대 변하지 않는 반짝반짝 노란 귀금속!', ex:'🥇 금메달 · 💍 금반지' }
+  ];
+  const ptGrid = document.getElementById('ptGrid');
+  let selEl = ELEMENTS[0], ptQuizEl = null, ptQuizSolved = false;
+
+  function showEl(el) {
+    selEl = el;
+    const b = document.getElementById('ptBadge');
+    b.className = 'pt-badge cat-' + el.c;
+    b.innerHTML = `<small>${el.n}</small><span>${el.s}</span>`;
+    document.getElementById('ptName').textContent = el.k;
+    document.getElementById('ptCat').textContent = `${el.cn} · 원자번호 ${el.n}번`;
+    document.getElementById('ptDesc').textContent = el.d;
+    document.getElementById('ptEx').textContent = el.ex;
+    ptGrid.querySelectorAll('.el-card').forEach(c => c.classList.toggle('selected', parseInt(c.dataset.n, 10) === el.n));
+  }
+  ELEMENTS.forEach(el => {
+    const c = document.createElement('button');
+    c.type = 'button'; c.className = `el-card cat-${el.c}`; c.dataset.n = el.n;
+    c.innerHTML = `<span class="el-num">${el.n}</span><span class="el-sym">${el.s}</span><span class="el-name">${el.k}</span>`;
+    c.addEventListener('click', () => { showEl(el); playPitch((el.n % 12) + 1); });
+    ptGrid.appendChild(c);
+  });
+  showEl(ELEMENTS[0]);
+
+  const ptExploreBox = document.getElementById('ptExploreBox');
+  const ptQuizBox = document.getElementById('ptQuizBox');
+  const ptQuizQ = document.getElementById('ptQuizQ');
+  const ptQuizChoices = document.getElementById('ptQuizChoices');
+  const ptNextBtn = document.getElementById('ptNextBtn');
+
+  function nextPtQuiz() {
+    ptQuizSolved = false;
+    ptQuizEl = pick(ELEMENTS);
+    const askType = Math.random() < 0.5 ? 'use' : 'num';
+    ptQuizQ.className = 'feedback-box';
+    ptQuizQ.textContent = askType === 'use'
+      ? `${ptQuizEl.ex} — 이 원소는?`
+      : `원자번호 ${ptQuizEl.n}번, 기호 ${ptQuizEl.s}는 누구?`;
+    ptNextBtn.classList.add('hidden');
+    const pool = shuffle(ELEMENTS.filter(x => x.n !== ptQuizEl.n)).slice(0, 3);
+    const opts = shuffle([ptQuizEl, ...pool]);
+    ptQuizChoices.innerHTML = '';
+    opts.forEach(opt => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'choice-btn';
+      b.style.fontSize = 'clamp(16px, 3.6vmin, 26px)';
+      b.textContent = opt.k;
+      b.addEventListener('click', () => {
+        if (ptQuizSolved) return;
+        if (opt.n === ptQuizEl.n) {
+          ptQuizSolved = true; addStar('pt'); showEl(ptQuizEl);
+          b.classList.add('correct');
+          ptQuizChoices.querySelectorAll('.choice-btn').forEach(x => { if (x !== b) x.classList.add('dimmed'); });
+          ptQuizQ.className = 'feedback-box ok'; ptQuizQ.textContent = `정답! ${ptQuizEl.n}번 ${ptQuizEl.k}(${ptQuizEl.s})!`;
+          ptNextBtn.classList.remove('hidden'); playOk(); burstConfetti(22);
+        } else {
+          curStreak = 0; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 350);
+          playTry();
+        }
+      });
+      ptQuizChoices.appendChild(b);
+    });
+  }
+  ptNextBtn.addEventListener('click', nextPtQuiz);
+  document.querySelectorAll('#ptChips .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      const isQ = c.dataset.pt === 'quiz';
+      document.querySelectorAll('#ptChips .chip').forEach(x => x.classList.toggle('active', x === c));
+      ptExploreBox.style.display = isQ ? 'none' : 'flex';
+      ptQuizBox.style.display = isQ ? 'flex' : 'none';
+      if (isQ) nextPtQuiz();
+    });
+  });
+
+  // ===== TAB 6: Stats Reset =====
+  document.getElementById('askResetStats').addEventListener('click', () => document.getElementById('confirmResetStats').classList.add('show'));
+  document.getElementById('cancelResetStats').addEventListener('click', () => document.getElementById('confirmResetStats').classList.remove('show'));
+  document.getElementById('yesResetStats').addEventListener('click', () => {
+    ['tk_stat_add','tk_stat_mul','tk_stat_pt','tk_stat_streak'].forEach(k => store.del(k));
+    stAdd = stMul = stPt = stBestStreak = curStreak = 0;
+    document.getElementById('confirmResetStats').classList.remove('show');
+    if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     });
   }
 
-  // Init (does NOT write defaults to localStorage, no hard cap!)
-  applyRotateState();
-  renderSoundIcon();
-  showQuestion();
+  renderStats();
+  });
+
+  // Safari/iPad accidental zoom & bounce lock (scroll allowed inside .tabs-scroll, .subchips, .pt-grid, .stats-layout)
+  const blk = (e) => e.preventDefault();
+  document.addEventListener('gesturestart', blk, { passive: false });
+  document.addEventListener('gesturechange', blk, { passive: false });
+  document.addEventListener('gestureend', blk, { passive: false });
+  document.addEventListener('touchstart', (e) => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchmove', (e) => {
+    if (e.touches && e.touches.length > 1) { e.preventDefault(); return; }
+    if (e.target.closest && e.target.closest('.tabs-scroll,.subchips,.pt-grid,.stats-layout,#tgSvg,#solidCanvas')) return;
+    e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('dblclick', blk, { passive: false });
+  document.addEventListener('contextmenu', blk);
+
+  renderStats();
 })();
 </script>
 </body>
