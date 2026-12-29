@@ -1893,17 +1893,37 @@ html.force-landscape-ccw .stage {
       bot.append(mk('a', '가른 수', q.a), mk('q', '나머지', '?', slotId));
       f.append(top, pipe('split', '−'), bot);
     } else if (q.kind === 'div') {
-      const top = document.createElement('div'); top.className = 'funnel-row single';
-      top.append(mk('w wide', '전체', q.total));
-      const bot = document.createElement('div'); bot.className = 'funnel-row';
-      bot.append(mk('a', '접시 수', q.plates), mk('q', '한 접시', '?', slotId));
-      f.append(top, pipe('split', '÷'), bot);
+      // Straight big division equation (NOT a compose/decompose funnel!)
+      const eq = document.createElement('div');
+      eq.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;';
+      const line = document.createElement('div');
+      line.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-family:"Jua","Pretendard",sans-serif;font-size:clamp(34px,7.8vmin,56px);line-height:1;';
+      line.innerHTML = `<span style="color:var(--part-a-ledge);">${q.total}</span><span style="color:var(--ink-muted);">÷</span><span style="color:var(--part-b-ledge);">${q.plates}</span><span style="color:var(--ink-muted);">=</span>`;
+      const ansBox = mk('q', '한 접시', '?', slotId);
+      ansBox.style.cssText = 'flex:0 0 auto;min-width:clamp(74px,15vmin,112px);height:clamp(60px,13vmin,88px);font-size:clamp(36px,8vmin,58px);';
+      line.appendChild(ansBox);
+      const sub = document.createElement('div');
+      sub.style.cssText = 'font-family:"Jua","Pretendard",sans-serif;font-size:clamp(14px,2.6vmin,19px);color:var(--ink-muted);';
+      sub.textContent = `${q.total}개를 ${q.plates}접시에 똑같이!`;
+      eq.append(line, sub);
+      container.appendChild(eq);
+      return;
     } else {
-      const top = document.createElement('div'); top.className = 'funnel-row';
-      top.append(mk('g', '한 상자', q.perGroup), mk('g', '상자 수', q.groupCount));
-      const bot = document.createElement('div'); bot.className = 'funnel-row single';
-      bot.append(mk('q wide', '모두', '?', slotId));
-      f.append(top, pipe('merge', '×'), bot);
+      // Straight big multiplication equation (NOT a compose/decompose funnel!)
+      const eq = document.createElement('div');
+      eq.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;';
+      const line = document.createElement('div');
+      line.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-family:"Jua","Pretendard",sans-serif;font-size:clamp(36px,8.2vmin,62px);line-height:1;';
+      line.innerHTML = `<span style="color:var(--group-ledge);">${q.perGroup}</span><span style="color:var(--ink-muted);">×</span><span style="color:var(--part-b-ledge);">${q.groupCount}</span><span style="color:var(--ink-muted);">=</span>`;
+      const ansBox = mk('q', '정답', '?', slotId);
+      ansBox.style.cssText = 'flex:0 0 auto;min-width:clamp(80px,16vmin,120px);height:clamp(62px,13.5vmin,92px);font-size:clamp(38px,8.4vmin,62px);';
+      line.appendChild(ansBox);
+      const sub = document.createElement('div');
+      sub.style.cssText = 'font-family:"Jua","Pretendard",sans-serif;font-size:clamp(14px,2.6vmin,19px);color:var(--ink-muted);';
+      sub.textContent = `${q.perGroup}개씩 ${q.groupCount}상자`;
+      eq.append(line, sub);
+      container.appendChild(eq);
+      return;
     }
     container.appendChild(f);
   }
