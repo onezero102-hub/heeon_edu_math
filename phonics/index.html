@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="톡톡 파닉스">
+<meta name="theme-color" content="#6C4BFF">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="../icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<title>톡톡 파닉스</title>
+<style>
+:root {
+  --bg: #6C4BFF;
+  --bg-deep: #4A2BD9;
+  --surface: #FFFDF8;
+  --surface-soft: #F3EFFA;
+  --surface-ledge: #D5CCE8;
+  --ink: #1F2438;
+  --ink-muted: #5A6280;
+  --accent: #FF6B4A;
+  --accent-ledge: #C74021;
+  --accent-soft: #FFE8E1;
+  --blue: #2A8CFF;
+  --blue-ledge: #1562C2;
+  --blue-soft: #E0EFFF;
+  --yellow: #FFBE2E;
+  --yellow-ledge: #C98B00;
+  --yellow-soft: #FFF4CC;
+  --green: #1DB96E;
+  --green-ledge: #0E8A4E;
+  --green-soft: #DCF7EA;
+  --pill-bg: rgba(20, 10, 70, 0.3);
+  --shadow: rgba(25, 15, 70, 0.24);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #261C58;
+    --bg-deep: #171038;
+    --surface: #251E4A;
+    --surface-soft: #1B1538;
+    --surface-ledge: #110C26;
+    --ink: #F5F6FC;
+    --ink-muted: #B6BBE0;
+    --accent-soft: #42252A;
+    --blue-soft: #1D3157;
+    --yellow-soft: #3D331B;
+    --green-soft: #173B2D;
+    --pill-bg: rgba(255,255,255,0.14);
+  }
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+html, body {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%; height: 100%;
+  background: radial-gradient(circle at 20% 10%, var(--bg) 0%, var(--bg-deep) 100%);
+  color: var(--ink);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+.stage {
+  position: fixed;
+  inset: 0;
+  width: 100%; height: 100dvh;
+  padding:
+    max(6px, env(safe-area-inset-top))
+    max(10px, env(safe-area-inset-right))
+    max(6px, env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+}
+html.force-landscape .stage {
+  inset: auto; top: 0; left: 0;
+  width: 100dvh; height: 100vw;
+  transform: translate(100vw, 0) rotate(90deg);
+  transform-origin: top left;
+}
+html.force-landscape-ccw .stage {
+  inset: auto; top: 0; left: 0;
+  width: 100dvh; height: 100vw;
+  transform: translate(0, 100dvh) rotate(-90deg);
+  transform-origin: top left;
+}
+
+.topbar { display: flex; align-items: center; gap: 6px; flex-shrink: 0; height: 40px; min-width: 0; }
+.tabs-scroll {
+  flex: 1; min-width: 0;
+  display: flex; align-items: center; gap: 5px;
+  overflow-x: auto; scrollbar-width: none; touch-action: pan-x;
+}
+.tabs-scroll::-webkit-scrollbar { display: none; }
+.tab-btn {
+  flex-shrink: 0; height: 36px; padding: 0 11px;
+  border-radius: 999px; border: 2px solid rgba(255,255,255,0.28);
+  background: var(--pill-bg); color: #FFFFFF;
+  font-family: "Jua", "Pretendard", sans-serif; font-size: 14px;
+  white-space: nowrap; cursor: pointer;
+}
+.tab-btn.active { background: var(--yellow); color: #3A2400; border-color: #FFE599; box-shadow: 0 3px 0 var(--yellow-ledge); }
+.icon-btn {
+  flex-shrink: 0; height: 36px; min-width: 36px; padding: 0 9px;
+  border-radius: 999px; border: 2px solid rgba(255,255,255,0.28);
+  background: var(--pill-bg); color: #FFFFFF;
+  font-family: "Jua", "Pretendard", sans-serif; font-size: 13px;
+  cursor: pointer; white-space: nowrap;
+}
+
+.view { flex: 1; min-height: 0; min-width: 0; display: none; flex-direction: column; gap: 6px; overflow: hidden; }
+.view.active { display: flex; }
+
+.subchips {
+  display: flex; align-items: center; gap: 5px; flex-shrink: 0;
+  overflow-x: auto; scrollbar-width: none; touch-action: pan-x;
+}
+.subchips::-webkit-scrollbar { display: none; }
+.chip {
+  flex-shrink: 0; height: 32px; padding: 0 11px;
+  border-radius: 999px; border: 2px solid rgba(255,255,255,0.28);
+  background: rgba(255,255,255,0.16); color: #FFFFFF;
+  font-family: "Jua", "Pretendard", sans-serif; font-size: 13px;
+  white-space: nowrap; cursor: pointer;
+}
+.chip.active { background: var(--surface); color: var(--ink); border-color: var(--surface-ledge); }
+
+.panel {
+  background: var(--surface);
+  border-radius: 18px;
+  box-shadow: 0 4px 0 var(--surface-ledge), 0 8px 18px var(--shadow);
+  padding: 10px;
+  min-width: 0; min-height: 0;
+  display: flex; flex-direction: column; overflow: hidden;
+}
+
+/* Learn Layout */
+.learn-layout {
+  flex: 1; min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(210px, 1fr);
+  gap: 8px;
+}
+.card-grid {
+  flex: 1; min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  align-content: start;
+  padding: 2px;
+}
+.ph-tile {
+  min-height: 66px;
+  border-radius: 13px;
+  border: 2.5px solid var(--surface-ledge);
+  background: var(--surface-soft);
+  color: var(--ink);
+  cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: 4px;
+  box-shadow: 0 3px 0 var(--surface-ledge);
+}
+.ph-tile:active { transform: translateY(2px); }
+.ph-tile.selected { background: var(--yellow-soft); border-color: var(--yellow); box-shadow: 0 3px 0 var(--yellow-ledge); }
+.ph-tile b { font-family: "Jua", "Pretendard", sans-serif; font-size: clamp(18px, 3.6vmin, 26px); line-height: 1.05; }
+.ph-tile span { font-size: 11px; color: var(--ink-muted); font-weight: 700; }
+
+.focus-panel { justify-content: space-between; align-items: center; text-align: center; gap: 6px; }
+.focus-emoji { font-size: clamp(36px, 8.5vmin, 62px); line-height: 1; }
+.focus-word {
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: clamp(32px, 7.6vmin, 58px);
+  line-height: 1.02;
+  letter-spacing: 1px;
+}
+.focus-word .hl { color: var(--accent); text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 4px; }
+.focus-word .mg { color: var(--blue); }
+.focus-meaning {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--blue-soft); color: var(--blue-ledge);
+  border-radius: 999px; padding: 4px 12px;
+  font-family: "Jua", "Pretendard", sans-serif; font-size: clamp(13px, 2.2vmin, 17px);
+}
+@media (prefers-color-scheme: dark) {
+  .focus-meaning { color: #B8DAFF; }
+}
+.focus-sound { font-size: 13px; color: var(--ink-muted); font-weight: 700; }
+.btn-row { display: flex; gap: 6px; width: 100%; }
+.act-btn {
+  flex: 1; min-height: 44px;
+  border: none; border-radius: 13px;
+  font-family: "Jua", "Pretendard", sans-serif; font-size: clamp(14px, 2.4vmin, 18px);
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+}
+.act-btn.speak { background: var(--accent); color: #FFFFFF; box-shadow: 0 4px 0 var(--accent-ledge); }
+.act-btn.blend { background: var(--blue); color: #FFFFFF; box-shadow: 0 4px 0 var(--blue-ledge); }
+.act-btn:active { transform: translateY(2px); }
+
+/* Quiz */
+.quiz-layout {
+  flex: 1; min-height: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 1.15fr); gap: 8px;
+}
+.choices {
+  flex: 1; min-height: 0;
+  display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: 8px;
+}
+.choice-btn {
+  border: 2.5px solid var(--surface-ledge); border-radius: 16px;
+  background: var(--surface-soft); color: var(--ink);
+  font-family: "Jua", "Pretendard", sans-serif; font-size: clamp(22px, 4.8vmin, 36px);
+  cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  box-shadow: 0 4px 0 var(--surface-ledge);
+}
+.choice-btn small { font-size: 13px; color: var(--ink-muted); font-family: "Pretendard", sans-serif; font-weight: 700; }
+.choice-btn.correct { background: var(--green); border-color: var(--green-ledge); color: #FFFFFF; box-shadow: 0 4px 0 var(--green-ledge); }
+.choice-btn.correct small { color: #ECFDF5; }
+.choice-btn.wrong { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ledge); animation: shake 0.3s ease; }
+
+/* Video Player (youtube-nocookie embed - NO YouTube app redirect!) */
+.video-layout {
+  flex: 1; min-height: 0;
+  display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(190px, 0.9fr); gap: 8px;
+}
+.player-wrap {
+  position: relative;
+  background: #0F172A;
+  border-radius: 14px;
+  overflow: hidden;
+  flex: 1; min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.player-wrap iframe {
+  width: 100%; height: 100%; border: 0; display: block;
+}
+.player-shield-note {
+  font-size: 11px; color: var(--ink-muted); text-align: center; flex-shrink: 0;
+}
+.vid-list {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column; gap: 5px;
+  overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+}
+.vid-item {
+  width: 100%; text-align: left;
+  border: 2px solid var(--surface-ledge); border-radius: 11px;
+  background: var(--surface-soft); color: var(--ink);
+  padding: 7px 9px; cursor: pointer;
+  font-family: "Jua", "Pretendard", sans-serif; font-size: 13px; line-height: 1.25;
+}
+.vid-item small { display: block; font-family: "Pretendard", sans-serif; font-size: 10px; color: var(--ink-muted); font-weight: 700; margin-top: 2px; }
+.vid-item.active { background: var(--yellow-soft); border-color: var(--yellow); color: #3A2400; }
+
+.tts-warn {
+  display: none; background: var(--yellow-soft); color: #5C3B00;
+  border-radius: 10px; padding: 4px 8px; font-size: 11px; font-weight: 700;
+}
+.tts-warn.show { display: block; }
+
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header class="topbar">
+    <nav class="tabs-scroll" aria-label="슈퍼매직파닉스">
+      <button type="button" class="tab-btn active" data-tab="learn" data-book="1">1권 알파벳</button>
+      <button type="button" class="tab-btn" data-tab="learn" data-book="2">2권 단모음</button>
+      <button type="button" class="tab-btn" data-tab="learn" data-book="3">3권 장모음</button>
+      <button type="button" class="tab-btn" data-tab="learn" data-book="4">4권 이중자음</button>
+      <button type="button" class="tab-btn" data-tab="learn" data-book="5">5권 특별소리</button>
+      <button type="button" class="tab-btn" data-tab="quiz">🎧 단어 퀴즈</button>
+      <button type="button" class="tab-btn" data-tab="video">📺 영상 플레이어</button>
+    </nav>
+    <button type="button" class="icon-btn" id="speedBtn">🐢 느리게</button>
+    <button type="button" class="icon-btn" id="rotateBtn">🔄 회전</button>
+  </header>
+
+  <!-- LEARN VIEW (Books 1-5) -->
+  <section class="view active" id="view-learn">
+    <div class="subchips" id="unitChips"></div>
+    <div class="learn-layout">
+      <div class="panel">
+        <div class="card-grid" id="cardGrid"></div>
+      </div>
+      <div class="panel focus-panel">
+        <div class="focus-emoji" id="fEmoji">🍎</div>
+        <div class="focus-word" id="fWord"><span class="hl">a</span>pple</div>
+        <div class="focus-meaning" id="fMean">사과</div>
+        <div class="focus-sound" id="fSound">소리: [애] · Aa</div>
+        <div class="tts-warn" id="ttsWarn">이 기기 환경에서는 음성 재생이 제한될 수 있어요.</div>
+        <div class="btn-row">
+          <button type="button" class="act-btn speak" id="speakBtn">🔊 단어 듣기</button>
+          <button type="button" class="act-btn blend" id="blendBtn">🧩 끊어 읽기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ VIEW -->
+  <section class="view" id="view-quiz">
+    <div class="subchips" id="quizChips">
+      <button type="button" class="chip active" data-qb="0">전체 (1~5권)</button>
+      <button type="button" class="chip" data-qb="1">1권 알파벳</button>
+      <button type="button" class="chip" data-qb="2">2권 단모음</button>
+      <button type="button" class="chip" data-qb="3">3권 장모음</button>
+      <button type="button" class="chip" data-qb="4">4권 이중자음</button>
+      <button type="button" class="chip" data-qb="5">5권 특별소리</button>
+    </div>
+    <div class="quiz-layout">
+      <div class="panel focus-panel" style="justify-content:center;gap:10px;">
+        <div style="font-family:'Jua',sans-serif;font-size:15px;color:var(--ink-muted);" id="qScore">⭐ 맞춘 개수: 0</div>
+        <button type="button" class="act-btn speak" id="qListenBtn" style="flex:0;width:86%;min-height:66px;font-size:22px;">🔊 소리 다시 듣기</button>
+        <div id="qMsg" style="font-family:'Jua',sans-serif;font-size:17px;color:var(--ink);">소리를 듣고 알맞은 단어를 눌러 보세요!</div>
+        <button type="button" class="act-btn blend" id="qNextBtn" style="flex:0;width:72%;display:none;">다음 단어 ▶</button>
+      </div>
+      <div class="panel">
+        <div class="choices" id="qChoices"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIDEO VIEW (youtube-nocookie.com embed) -->
+  <section class="view" id="view-video">
+    <div class="subchips" id="vidChips">
+      <button type="button" class="chip active" data-vb="0">전체</button>
+      <button type="button" class="chip" data-vb="1">1권 알파벳</button>
+      <button type="button" class="chip" data-vb="2">2권 단모음</button>
+      <button type="button" class="chip" data-vb="3">3권 장모음</button>
+      <button type="button" class="chip" data-vb="4">4권 이중자음</button>
+      <button type="button" class="chip" data-vb="5">5권 특별소리</button>
+    </div>
+    <div class="video-layout">
+      <div class="panel" style="gap:6px;">
+        <div class="player-wrap">
+          <iframe id="ytFrame" title="슈퍼매직파닉스 공식 영상" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="act-btn blend" id="prevVidBtn" style="min-height:36px;font-size:13px;flex:0 0 74px;">◀ 이전</button>
+          <span class="player-shield-note" style="flex:1;" id="vidNow">앱 안에서 바로 재생돼요 (유튜브 앱 연결 X)</span>
+          <button type="button" class="act-btn speak" id="nextVidBtn" style="min-height:36px;font-size:13px;flex:0 0 74px;">다음 ▶</button>
+        </div>
+      </div>
+      <div class="panel" style="padding:7px;">
+        <div class="vid-list" id="vidList"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // Super Magic Phonics (Gilbut School) 5-Book Curriculum Data
+  const BOOKS = {
+    1: {
+      name: '1권 알파벳',
+      units: {
+        'Aa–Gg': [
+          { w:'apple', hl:'a', e:'🍎', m:'사과', p:'Aa · [애]', b:['a','pple'] },
+          { w:'ball', hl:'b', e:'⚽', m:'공', p:'Bb · [브]', b:['b','all'] },
+          { w:'cat', hl:'c', e:'🐱', m:'고양이', p:'Cc · [크]', b:['c','a','t'] },
+          { w:'dog', hl:'d', e:'🐶', m:'강아지', p:'Dd · [드]', b:['d','o','g'] },
+          { w:'egg', hl:'e', e:'🥚', m:'달걀', p:'Ee · [에]', b:['e','gg'] },
+          { w:'fish', hl:'f', e:'🐟', m:'물고기', p:'Ff · [프]', b:['f','i','sh'] },
+          { w:'goat', hl:'g', e:'🐐', m:'염소', p:'Gg · [그]', b:['g','oa','t'] }
+        ],
+        'Hh–Nn': [
+          { w:'hat', hl:'h', e:'👒', m:'모자', p:'Hh · [흐]', b:['h','a','t'] },
+          { w:'igloo', hl:'i', e:'🧊', m:'이글루', p:'Ii · [이]', b:['i','gloo'] },
+          { w:'jam', hl:'j', e:'🍓', m:'잼', p:'Jj · [즈/쥐]', b:['j','a','m'] },
+          { w:'kite', hl:'k', e:'🪁', m:'연', p:'Kk · [크]', b:['k','i','te'] },
+          { w:'lion', hl:'l', e:'🦁', m:'사자', p:'Ll · [ㄹ]', b:['l','ion'] },
+          { w:'milk', hl:'m', e:'🥛', m:'우유', p:'Mm · [므]', b:['m','i','lk'] },
+          { w:'nut', hl:'n', e:'🥜', m:'견과류', p:'Nn · [느]', b:['n','u','t'] }
+        ],
+        'Oo–Tt': [
+          { w:'octopus', hl:'o', e:'🐙', m:'문어', p:'Oo · [아/오]', b:['o','ctopus'] },
+          { w:'pig', hl:'p', e:'🐷', m:'돼지', p:'Pp · [프]', b:['p','i','g'] },
+          { w:'queen', hl:'q', e:'👑', m:'여왕', p:'Qq · [쿼]', b:['qu','ee','n'] },
+          { w:'rabbit', hl:'r', e:'🐰', m:'토끼', p:'Rr · [르]', b:['r','abbit'] },
+          { w:'sun', hl:'s', e:'☀️', m:'태양', p:'Ss · [스]', b:['s','u','n'] },
+          { w:'tiger', hl:'t', e:'🐯', m:'호랑이', p:'Tt · [트]', b:['t','iger'] }
+        ],
+        'Uu–Zz': [
+          { w:'umbrella', hl:'u', e:'☂️', m:'우산', p:'Uu · [어]', b:['u','mbrella'] },
+          { w:'van', hl:'v', e:'🚐', m:'승합차', p:'Vv · [브]', b:['v','a','n'] },
+          { w:'whale', hl:'w', e:'🐳', m:'고래', p:'Ww · [워]', b:['wh','ale'] },
+          { w:'fox', hl:'x', e:'🦊', m:'여우', p:'Xx · [크스]', b:['f','o','x'] },
+          { w:'yo-yo', hl:'y', e:'🪀', m:'요요', p:'Yy · [여]', b:['y','o','y','o'] },
+          { w:'zebra', hl:'z', e:'🦓', m:'얼룩말', p:'Zz · [즈]', b:['z','ebra'] }
+        ]
+      }
+    },
+    2: {
+      name: '2권 단모음',
+      units: {
+        'a (am·ap·at·an)': [
+          { w:'ham', hl:'am', e:'🍖', m:'햄', p:'-am · [앰]', b:['h','am'] },
+          { w:'jam', hl:'am', e:'🍓', m:'잼', p:'-am · [앰]', b:['j','am'] },
+          { w:'cap', hl:'ap', e:'🧢', m:'모자', p:'-ap · [앱]', b:['c','ap'] },
+          { w:'map', hl:'ap', e:'🗺️', m:'지도', p:'-ap · [앱]', b:['m','ap'] },
+          { w:'cat', hl:'at', e:'🐱', m:'고양이', p:'-at · [앳]', b:['c','at'] },
+          { w:'bat', hl:'at', e:'🦇', m:'박쥐', p:'-at · [앳]', b:['b','at'] },
+          { w:'fan', hl:'an', e:'🪭', m:'부채/선풍기', p:'-an · [앤]', b:['f','an'] },
+          { w:'pan', hl:'an', e:'🍳', m:'프라이팬', p:'-an · [앤]', b:['p','an'] }
+        ],
+        'e (ed·eg·en·et)': [
+          { w:'bed', hl:'ed', e:'🛏️', m:'침대', p:'-ed · [에드]', b:['b','ed'] },
+          { w:'red', hl:'ed', e:'🔴', m:'빨간색', p:'-ed · [에드]', b:['r','ed'] },
+          { w:'leg', hl:'eg', e:'🦵', m:'다리', p:'-eg · [에그]', b:['l','eg'] },
+          { w:'hen', hl:'en', e:'🐔', m:'암탉', p:'-en · [엔]', b:['h','en'] },
+          { w:'pen', hl:'en', e:'🖊️', m:'펜', p:'-en · [엔]', b:['p','en'] },
+          { w:'net', hl:'et', e:'🥅', m:'그물', p:'-et · [엣]', b:['n','et'] },
+          { w:'jet', hl:'et', e:'✈️', m:'제트기', p:'-et · [엣]', b:['j','et'] }
+        ],
+        'i (ig·ip·it·ix)': [
+          { w:'pig', hl:'ig', e:'🐷', m:'돼지', p:'-ig · [이그]', b:['p','ig'] },
+          { w:'big', hl:'ig', e:'🐘', m:'큰', p:'-ig · [이그]', b:['b','ig'] },
+          { w:'lip', hl:'ip', e:'👄', m:'입술', p:'-ip · [입]', b:['l','ip'] },
+          { w:'sit', hl:'it', e:'🪑', m:'앉다', p:'-it · [잇]', b:['s','it'] },
+          { w:'hit', hl:'it', e:'⚾', m:'치다', p:'-it · [잇]', b:['h','it'] },
+          { w:'six', hl:'ix', e:'6️⃣', m:'6 (여섯)', p:'-ix · [익스]', b:['s','ix'] },
+          { w:'mix', hl:'ix', e:'🥣', m:'섞다', p:'-ix · [익스]', b:['m','ix'] }
+        ],
+        'o (og·op·ot·ox)': [
+          { w:'dog', hl:'og', e:'🐶', m:'강아지', p:'-og · [오그]', b:['d','og'] },
+          { w:'log', hl:'og', e:'🪵', m:'통나무', p:'-og · [오그]', b:['l','og'] },
+          { w:'hop', hl:'op', e:'🐸', m:'깡충 뛰다', p:'-op · [옵]', b:['h','op'] },
+          { w:'mop', hl:'op', e:'🧹', m:'대걸레', p:'-op · [옵]', b:['m','op'] },
+          { w:'pot', hl:'ot', e:'🍲', m:'냄비', p:'-ot · [옷]', b:['p','ot'] },
+          { w:'hot', hl:'ot', e:'🔥', m:'뜨거운', p:'-ot · [옷]', b:['h','ot'] },
+          { w:'box', hl:'ox', e:'📦', m:'상자', p:'-ox · [옥스]', b:['b','ox'] },
+          { w:'fox', hl:'ox', e:'🦊', m:'여우', p:'-ox · [옥스]', b:['f','ox'] }
+        ],
+        'u (ub·ug·un·up)': [
+          { w:'tub', hl:'ub', e:'🛁', m:'욕조', p:'-ub · [어브]', b:['t','ub'] },
+          { w:'bug', hl:'ug', e:'🐞', m:'벌레', p:'-ug · [어그]', b:['b','ug'] },
+          { w:'mug', hl:'ug', e:'☕', m:'머그컵', p:'-ug · [어그]', b:['m','ug'] },
+          { w:'rug', hl:'ug', e:'🧶', m:'양탄자', p:'-ug · [어그]', b:['r','ug'] },
+          { w:'sun', hl:'un', e:'☀️', m:'태양', p:'-un · [언]', b:['s','un'] },
+          { w:'run', hl:'un', e:'🏃', m:'달리다', p:'-un · [언]', b:['r','un'] },
+          { w:'cup', hl:'up', e:'🥤', m:'컵', p:'-up · [업]', b:['c','up'] }
+        ]
+      }
+    },
+    3: {
+      name: '3권 장모음 (Magic e)',
+      units: {
+        'a_e (ake·ame·ape)': [
+          { w:'cake', hl:'ake', e:'🎂', m:'케이크', p:'Magic e · [에이크]', b:['c','ake'] },
+          { w:'lake', hl:'ake', e:'🏞️', m:'호수', p:'Magic e · [에이크]', b:['l','ake'] },
+          { w:'name', hl:'ame', e:'📛', m:'이름', p:'Magic e · [에임]', b:['n','ame'] },
+          { w:'game', hl:'ame', e:'🎮', m:'게임', p:'Magic e · [에임]', b:['g','ame'] },
+          { w:'cape', hl:'ape', e:'🦸', m:'망토 (cap→cape!)', p:'Magic e · [에이프]', b:['c','ape'] },
+          { w:'tape', hl:'ape', e:'📼', m:'테이프', p:'Magic e · [에이프]', b:['t','ape'] }
+        ],
+        'i_e (ike·ine·ive)': [
+          { w:'bike', hl:'ike', e:'🚲', m:'자전거', p:'Magic e · [아이크]', b:['b','ike'] },
+          { w:'like', hl:'ike', e:'👍', m:'좋아하다', p:'Magic e · [아이크]', b:['l','ike'] },
+          { w:'nine', hl:'ine', e:'9️⃣', m:'9 (아홉)', p:'Magic e · [아인]', b:['n','ine'] },
+          { w:'pine', hl:'ine', e:'🌲', m:'소나무', p:'Magic e · [아인]', b:['p','ine'] },
+          { w:'five', hl:'ive', e:'5️⃣', m:'5 (다섯)', p:'Magic e · [아이브]', b:['f','ive'] },
+          { w:'hive', hl:'ive', e:'🐝', m:'벌집', p:'Magic e · [아이브]', b:['h','ive'] }
+        ],
+        'o_e (ole·ope·ose)': [
+          { w:'hole', hl:'ole', e:'🕳️', m:'구멍', p:'Magic e · [오울]', b:['h','ole'] },
+          { w:'mole', hl:'ole', e:'🐾', m:'두더지', p:'Magic e · [오울]', b:['m','ole'] },
+          { w:'rope', hl:'ope', e:'🪢', m:'밧줄', p:'Magic e · [오우프]', b:['r','ope'] },
+          { w:'hope', hl:'ope', e:'✨', m:'희망 (hop→hope!)', p:'Magic e · [오우프]', b:['h','ope'] },
+          { w:'nose', hl:'ose', e:'👃', m:'코', p:'Magic e · [오우즈]', b:['n','ose'] },
+          { w:'rose', hl:'ose', e:'🌹', m:'장미', p:'Magic e · [오우즈]', b:['r','ose'] }
+        ],
+        'u_e (use·ute)': [
+          { w:'cube', hl:'ube', e:'🧊', m:'정육면체 (cub→cube!)', p:'Magic e · [유브]', b:['c','ube'] },
+          { w:'tube', hl:'ube', e:'🧪', m:'튜브', p:'Magic e · [유브]', b:['t','ube'] },
+          { w:'cute', hl:'ute', e:'🥰', m:'귀여운 (cut→cute!)', p:'Magic e · [유트]', b:['c','ute'] },
+          { w:'flute', hl:'ute', e:'🪈', m:'플루트', p:'Magic e · [우트]', b:['fl','ute'] }
+        ]
+      }
+    },
+    4: {
+      name: '4권 이중자음',
+      units: {
+        'l blends (bl·cl·gl·pl)': [
+          { w:'blue', hl:'bl', e:'🔵', m:'파란색', p:'bl · [블]', b:['bl','ue'] },
+          { w:'black', hl:'bl', e:'⚫', m:'검은색', p:'bl · [블]', b:['bl','ack'] },
+          { w:'clap', hl:'cl', e:'👏', m:'박수치다', p:'cl · [클]', b:['cl','ap'] },
+          { w:'clock', hl:'cl', e:'⏰', m:'시계', p:'cl · [클]', b:['cl','ock'] },
+          { w:'glass', hl:'gl', e:'🥛', m:'유리컵', p:'gl · [글]', b:['gl','ass'] },
+          { w:'glove', hl:'gl', e:'🧤', m:'장갑', p:'gl · [글]', b:['gl','ove'] },
+          { w:'plane', hl:'pl', e:'✈️', m:'비행기', p:'pl · [플]', b:['pl','ane'] },
+          { w:'plum', hl:'pl', e:'🍑', m:'자두', p:'pl · [플]', b:['pl','um'] }
+        ],
+        'r blends (cr·dr·gr·tr)': [
+          { w:'crab', hl:'cr', e:'🦀', m:'게', p:'cr · [크르]', b:['cr','ab'] },
+          { w:'crown', hl:'cr', e:'👑', m:'왕관', p:'cr · [크르]', b:['cr','own'] },
+          { w:'drum', hl:'dr', e:'🥁', m:'드럼', p:'dr · [드르]', b:['dr','um'] },
+          { w:'dress', hl:'dr', e:'👗', m:'드레스', p:'dr · [드르]', b:['dr','ess'] },
+          { w:'green', hl:'gr', e:'💚', m:'초록색', p:'gr · [그르]', b:['gr','een'] },
+          { w:'grape', hl:'gr', e:'🍇', m:'포도', p:'gr · [그르]', b:['gr','ape'] },
+          { w:'train', hl:'tr', e:'🚂', m:'기차', p:'tr · [트르]', b:['tr','ain'] },
+          { w:'tree', hl:'tr', e:'🌳', m:'나무', p:'tr · [트르]', b:['tr','ee'] }
+        ],
+        's blends (sm·st·sw·sn)': [
+          { w:'smile', hl:'sm', e:'😄', m:'미소', p:'sm · [스므]', b:['sm','ile'] },
+          { w:'smell', hl:'sm', e:'👃', m:'냄새 맡다', p:'sm · [스므]', b:['sm','ell'] },
+          { w:'star', hl:'st', e:'⭐', m:'별', p:'st · [스트]', b:['st','ar'] },
+          { w:'stop', hl:'st', e:'🛑', m:'멈춰', p:'st · [스트]', b:['st','op'] },
+          { w:'swim', hl:'sw', e:'🏊', m:'수영하다', p:'sw · [스워]', b:['sw','im'] },
+          { w:'swan', hl:'sw', e:'🦢', m:'백조', p:'sw · [스워]', b:['sw','an'] },
+          { w:'snow', hl:'sn', e:'❄️', m:'눈', p:'sn · [스느]', b:['sn','ow'] },
+          { w:'snail', hl:'sn', e:'🐌', m:'달팽이', p:'sn · [스느]', b:['sn','ail'] }
+        ]
+      }
+    },
+    5: {
+      name: '5권 특별한 소리',
+      units: {
+        'ai·ay·ee·ea': [
+          { w:'rain', hl:'ai', e:'🌧️', m:'비', p:'ai · [에이]', b:['r','ai','n'] },
+          { w:'train', hl:'ai', e:'🚂', m:'기차', p:'ai · [에이]', b:['tr','ai','n'] },
+          { w:'day', hl:'ay', e:'☀️', m:'낮/하루', p:'ay · [에이]', b:['d','ay'] },
+          { w:'play', hl:'ay', e:'🛝', m:'놀다', p:'ay · [에이]', b:['pl','ay'] },
+          { w:'bee', hl:'ee', e:'🐝', m:'꿀벌', p:'ee · [이~]', b:['b','ee'] },
+          { w:'tree', hl:'ee', e:'🌳', m:'나무', p:'ee · [이~]', b:['tr','ee'] },
+          { w:'leaf', hl:'ea', e:'🍃', m:'나뭇잎', p:'ea · [이~]', b:['l','ea','f'] },
+          { w:'sea', hl:'ea', e:'🌊', m:'바다', p:'ea · [이~]', b:['s','ea'] }
+        ],
+        'oa·ow·ue·ui': [
+          { w:'boat', hl:'oa', e:'⛵', m:'배', p:'oa · [오우]', b:['b','oa','t'] },
+          { w:'coat', hl:'oa', e:'🧥', m:'코트', p:'oa · [오우]', b:['c','oa','t'] },
+          { w:'snow', hl:'ow', e:'❄️', m:'눈', p:'ow · [오우]', b:['sn','ow'] },
+          { w:'bow', hl:'ow', e:'🎀', m:'리본', p:'ow · [오우]', b:['b','ow'] },
+          { w:'glue', hl:'ue', e:'🧴', m:'풀', p:'ue · [우~]', b:['gl','ue'] },
+          { w:'juice', hl:'ui', e:'🧃', m:'주스', p:'ui · [우~]', b:['j','ui','ce'] },
+          { w:'fruit', hl:'ui', e:'🍇', m:'과일', p:'ui · [우~]', b:['fr','ui','t'] }
+        ],
+        'ch·sh': [
+          { w:'cheese', hl:'ch', e:'🧀', m:'치즈', p:'ch · [취]', b:['ch','eese'] },
+          { w:'chair', hl:'ch', e:'🪑', m:'의자', p:'ch · [취]', b:['ch','air'] },
+          { w:'watch', hl:'ch', e:'⌚', m:'손목시계', p:'-ch · [취]', b:['wat','ch'] },
+          { w:'peach', hl:'ch', e:'🍑', m:'복숭아', p:'-ch · [취]', b:['pea','ch'] },
+          { w:'ship', hl:'sh', e:'🚢', m:'큰 배', p:'sh · [쉬]', b:['sh','ip'] },
+          { w:'shoe', hl:'sh', e:'👟', m:'신발', p:'sh · [쉬]', b:['sh','oe'] },
+          { w:'fish', hl:'sh', e:'🐟', m:'물고기', p:'-sh · [쉬]', b:['fi','sh'] },
+          { w:'brush', hl:'sh', e:'🪥', m:'솔/칫솔', p:'-sh · [쉬]', b:['bru','sh'] }
+        ]
+      }
+    }
+  };
+
+  // Verified Official Super Magic Phonics Videos (@SuperActionStudy)
+  const VIDEOS = [
+    { b:1, id:'qBVlgIbc4KQ', t:'Aa–Zz 한 번에! 대문자·소문자 소리로 배우기' },
+    { b:1, id:'W0B4p8N14UQ', t:'a부터 z까지 알파벳송 (Phonics Song)' },
+    { b:1, id:'Kd3YRvCT4W8', t:'슈퍼파닉스 친구들 소리 (첫 파닉스 인기 영상!)' },
+    { b:1, id:'tuHzqsCsEkw', t:'원어민이 들려주는 알파벳 사운드' },
+    { b:1, id:'Z8GF8rLSAGA', t:'Aa Phonics Song (1권)' },
+    { b:1, id:'FN0dvCUSwEk', t:'슈퍼파닉스 친구들 집으로! Aa–Ee' },
+    { b:1, id:'VkRiGBMT7gw', t:'헷갈리는 b 와 d 쉽게 구별하기' },
+    { b:1, id:'IQKDvgKmw2U', t:'알파벳 파닉스 퀴즈 (Easy)' },
+    { b:1, id:'beKWFJbawjI', t:'알파벳 파닉스 퀴즈 (Hard)' },
+    { b:2, id:'69WeSdWFPG8', t:'모음 친구들 소리 a·e·i·o·u (단모음송)' },
+    { b:2, id:'3065gCJSOjI', t:'am Phonics Song (2권)' },
+    { b:2, id:'iSvpI3yOEJM', t:'단계별 확장 학습: a → am → ame' },
+    { b:3, id:'oLvlV9s-ZQ8', t:'매직 e 장모음송 (Long vowels)' },
+    { b:3, id:'GM0BmiJL0oA', t:'매직 e 마법! cap → cape' },
+    { b:3, id:'oTlidLKglq4', t:'ame Phonics Song (3권)' },
+    { b:4, id:'TW-RwDscj6M', t:'자음 → 이중자음 확장: b → l → bl' },
+    { b:4, id:'Tpcwi_4dVqg', t:'sm Phonics Song (4권)' },
+    { b:5, id:'zX4-iWIgLAc', t:'특별한 소리 모음: ai·ay·ee·ea·ch·sh' },
+    { b:5, id:'GJZWaRzmar4', t:'모양은 달라도 소리는 같아요! ai · ay' },
+    { b:5, id:'tULlOYi5vkM', t:'c + h = ch! Digraphs 특별한 소리' },
+    { b:5, id:'NCucT4m8faA', t:'ch Phonics Song (5권)' }
+  ];
+
+  // State
+  let slowMode = true, rotateMode = 0;
+  let curBook = 1, curUnit = Object.keys(BOOKS[1].units)[0], curItem = BOOKS[1].units[curUnit][0];
+  let qBook = 0, qScore = 0, qTarget = null, qSolved = false;
+  let vFilter = 0, vIdx = 0;
+
+  try { qScore = parseInt(localStorage.getItem('ph_score') || '0', 10) || 0; } catch {}
+
+  // SpeechSynthesis helper
+  const hasTTS = typeof window !== 'undefined' && 'speechSynthesis' in window;
+  if (!hasTTS) document.getElementById('ttsWarn').classList.add('show');
+
+  function speakText(text, rateOverride) {
+    if (!hasTTS) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = rateOverride || (slowMode ? 0.72 : 0.94);
+      u.pitch = 1.04;
+      const vs = window.speechSynthesis.getVoices();
+      const en = vs.find(v => v.lang === 'en-US') || vs.find(v => v.lang.startsWith('en'));
+      if (en) u.voice = en;
+      window.speechSynthesis.speak(u);
+    } catch {}
+  }
+  function speakBlend(parts, word) {
+    if (!hasTTS) return;
+    try {
+      window.speechSynthesis.cancel();
+      const seq = [...parts, word];
+      seq.forEach((p, idx) => {
+        const u = new SpeechSynthesisUtterance(p);
+        u.lang = 'en-US';
+        u.rate = idx === seq.length - 1 ? (slowMode ? 0.78 : 0.95) : 0.68;
+        const vs = window.speechSynthesis.getVoices();
+        const en = vs.find(v => v.lang === 'en-US') || vs.find(v => v.lang.startsWith('en'));
+        if (en) u.voice = en;
+        window.speechSynthesis.speak(u);
+      });
+    } catch {}
+  }
+
+  // Controls
+  const speedBtn = document.getElementById('speedBtn');
+  speedBtn.addEventListener('click', () => {
+    slowMode = !slowMode;
+    speedBtn.textContent = slowMode ? '🐢 느리게' : '🐇 보통';
+    speakText(curItem.w);
+  });
+  const rotateBtn = document.getElementById('rotateBtn');
+  rotateBtn.addEventListener('click', () => {
+    rotateMode = (rotateMode + 1) % 3;
+    document.documentElement.classList.toggle('force-landscape', rotateMode === 1);
+    document.documentElement.classList.toggle('force-landscape-ccw', rotateMode === 2);
+    rotateBtn.textContent = rotateMode === 0 ? '🔄 회전' : (rotateMode === 1 ? '🔄 90°→' : '🔄 ←90°');
+  });
+
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      const tab = btn.dataset.tab;
+      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
+      if (tab === 'learn') {
+        curBook = parseInt(btn.dataset.book, 10);
+        curUnit = Object.keys(BOOKS[curBook].units)[0];
+        renderLearn();
+      } else if (tab === 'quiz') {
+        nextQuiz();
+      } else if (tab === 'video') {
+        renderVideos();
+      }
+    });
+  });
+
+  // Render Learn View
+  const unitChips = document.getElementById('unitChips');
+  const cardGrid = document.getElementById('cardGrid');
+  function highlightWord(w, hl) {
+    const idx = w.toLowerCase().indexOf(hl.toLowerCase());
+    if (idx < 0) return w;
+    return w.slice(0, idx) + `<span class="hl">${w.slice(idx, idx + hl.length)}</span>` + w.slice(idx + hl.length);
+  }
+  function showFocus(item) {
+    curItem = item;
+    document.getElementById('fEmoji').textContent = item.e;
+    document.getElementById('fWord').innerHTML = highlightWord(item.w, item.hl);
+    document.getElementById('fMean').textContent = item.m;
+    document.getElementById('fSound').textContent = `소리: ${item.p}`;
+    cardGrid.querySelectorAll('.ph-tile').forEach(t => t.classList.toggle('selected', t.dataset.w === item.w));
+  }
+  function renderLearn() {
+    const units = BOOKS[curBook].units;
+    unitChips.innerHTML = '';
+    Object.keys(units).forEach(u => {
+      const c = document.createElement('button');
+      c.type = 'button'; c.className = 'chip' + (u === curUnit ? ' active' : '');
+      c.textContent = u;
+      c.addEventListener('click', () => { curUnit = u; renderLearn(); });
+      unitChips.appendChild(c);
+    });
+    const list = units[curUnit];
+    cardGrid.innerHTML = '';
+    list.forEach(item => {
+      const t = document.createElement('button');
+      t.type = 'button'; t.className = 'ph-tile'; t.dataset.w = item.w;
+      t.innerHTML = `<b>${item.w}</b><span>${item.e} ${item.m}</span>`;
+      t.addEventListener('click', () => { showFocus(item); speakText(item.w); });
+      cardGrid.appendChild(t);
+    });
+    showFocus(list[0]);
+  }
+  document.getElementById('speakBtn').addEventListener('click', () => speakText(curItem.w));
+  document.getElementById('blendBtn').addEventListener('click', () => speakBlend(curItem.b, curItem.w));
+  renderLearn();
+
+  // Quiz View
+  function getPool(bookNum) {
+    const out = [];
+    Object.entries(BOOKS).forEach(([bn, b]) => {
+      if (bookNum !== 0 && parseInt(bn, 10) !== bookNum) return;
+      Object.values(b.units).forEach(arr => arr.forEach(x => out.push(x)));
+    });
+    return out;
+  }
+  function nextQuiz() {
+    qSolved = false;
+    document.getElementById('qScore').textContent = `⭐ 맞춘 개수: ${qScore}`;
+    document.getElementById('qNextBtn').style.display = 'none';
+    document.getElementById('qMsg').textContent = '소리를 듣고 알맞은 단어를 눌러 보세요!';
+    const pool = getPool(qBook);
+    qTarget = pool[Math.floor(Math.random() * pool.length)];
+    const others = pool.filter(x => x.w !== qTarget.w).sort(() => Math.random() - 0.5).slice(0, 3);
+    const opts = [qTarget, ...others].sort(() => Math.random() - 0.5);
+    const box = document.getElementById('qChoices');
+    box.innerHTML = '';
+    opts.forEach(opt => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'choice-btn';
+      b.innerHTML = `<span>${opt.w}</span><small>${opt.e} ${opt.m}</small>`;
+      b.addEventListener('click', () => {
+        if (qSolved) return;
+        if (opt.w === qTarget.w) {
+          qSolved = true; qScore++;
+          try { localStorage.setItem('ph_score', String(qScore)); } catch {}
+          b.classList.add('correct');
+          document.getElementById('qScore').textContent = `⭐ 맞춘 개수: ${qScore}`;
+          document.getElementById('qMsg').textContent = `딩동댕! ${qTarget.w} (${qTarget.m})!`;
+          document.getElementById('qNextBtn').style.display = 'inline-flex';
+          speakText(qTarget.w);
+        } else {
+          b.classList.add('wrong');
+          setTimeout(() => b.classList.remove('wrong'), 350);
+          speakText(qTarget.w);
+        }
+      });
+      box.appendChild(b);
+    });
+    speakText(qTarget.w);
+  }
+  document.getElementById('qListenBtn').addEventListener('click', () => { if (qTarget) speakText(qTarget.w); });
+  document.getElementById('qNextBtn').addEventListener('click', nextQuiz);
+  document.querySelectorAll('#quizChips .chip').forEach(c => c.addEventListener('click', () => {
+    qBook = parseInt(c.dataset.qb, 10);
+    document.querySelectorAll('#quizChips .chip').forEach(x => x.classList.toggle('active', x === c));
+    nextQuiz();
+  }));
+
+  // Video Player View (youtube-nocookie embed)
+  const ytFrame = document.getElementById('ytFrame');
+  const vidList = document.getElementById('vidList');
+  const vidNow = document.getElementById('vidNow');
+  function filteredVids() {
+    return vFilter === 0 ? VIDEOS : VIDEOS.filter(v => v.b === vFilter);
+  }
+  function loadVideo(i) {
+    const list = filteredVids();
+    if (!list.length) return;
+    vIdx = (i + list.length) % list.length;
+    const v = list[vIdx];
+    ytFrame.src = `https://www.youtube-nocookie.com/embed/${v.id}?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3`;
+    vidNow.textContent = `[${v.b}권] ${v.t}`;
+    vidList.querySelectorAll('.vid-item').forEach((el, idx) => el.classList.toggle('active', idx === vIdx));
+  }
+  function renderVideos() {
+    const list = filteredVids();
+    vidList.innerHTML = '';
+    list.forEach((v, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'vid-item' + (idx === 0 ? ' active' : '');
+      b.innerHTML = `${v.t}<small>슈퍼매직파닉스 ${v.b}권</small>`;
+      b.addEventListener('click', () => loadVideo(idx));
+      vidList.appendChild(b);
+    });
+    loadVideo(0);
+  }
+  document.getElementById('prevVidBtn').addEventListener('click', () => loadVideo(vIdx - 1));
+  document.getElementById('nextVidBtn').addEventListener('click', () => loadVideo(vIdx + 1));
+  document.querySelectorAll('#vidChips .chip').forEach(c => c.addEventListener('click', () => {
+    vFilter = parseInt(c.dataset.vb, 10);
+    document.querySelectorAll('#vidChips .chip').forEach(x => x.classList.toggle('active', x === c));
+    renderVideos();
+  }));
+
+  // Touch & zoom lock
+  const blk = (e) => e.preventDefault();
+  document.addEventListener('gesturestart', blk, { passive: false });
+  document.addEventListener('gesturechange', blk, { passive: false });
+  document.addEventListener('gestureend', blk, { passive: false });
+  document.addEventListener('touchstart', (e) => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchmove', (e) => {
+    if (e.touches && e.touches.length > 1) { e.preventDefault(); return; }
+    if (e.target.closest && e.target.closest('.tabs-scroll,.subchips,.card-grid,.vid-list')) return;
+    e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('dblclick', blk, { passive: false });
+  document.addEventListener('contextmenu', blk);
+})();
+</script>
+</body>
+</html>
