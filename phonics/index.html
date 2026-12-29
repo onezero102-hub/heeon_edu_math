@@ -338,28 +338,102 @@ html.force-landscape-ccw .stage {
 .sp-key.used { opacity: 0.25; pointer-events: none; }
 .sp-key.wrong { background: var(--accent); border-color: var(--accent-ledge); animation: shake 0.3s ease; }
 
+/* 2-Step Bookshelf Home (6 Giant Clean Cards!) */
+.shelf-grid {
+  flex: 1; min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 2vmin, 16px);
+  padding: 2px;
+}
+.book-card {
+  border: 3px solid rgba(255,255,255,0.45);
+  border-radius: clamp(18px, 3vmin, 26px);
+  color: #FFFFFF;
+  cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px;
+  transition: transform 0.1s;
+  min-width: 0; min-height: 0;
+}
+.book-card:active { transform: translateY(4px); }
+.book-card .bc-num { font-family: "Jua", "Pretendard", sans-serif; font-size: clamp(22px, 5vmin, 34px); line-height: 1.05; }
+.book-card .bc-name { font-family: "Jua", "Pretendard", sans-serif; font-size: clamp(15px, 3vmin, 22px); opacity: 0.95; }
+.book-card .bc-sub { font-size: clamp(11px, 1.9vmin, 14px); font-weight: 700; opacity: 0.85; }
+.book-card.b1 { background: linear-gradient(145deg, #FF8A65, #FF6B4A); box-shadow: 0 6px 0 #C84426; border-color: #FFD1C2; }
+.book-card.b2 { background: linear-gradient(145deg, #5AA8FF, #2A8CFF); box-shadow: 0 6px 0 #1B64C8; border-color: #C4E0FF; }
+.book-card.b3 { background: linear-gradient(145deg, #3CD68C, #1DB96E); box-shadow: 0 6px 0 #14854E; border-color: #C2F5DC; }
+.book-card.b4 { background: linear-gradient(145deg, #A38BFF, #7C5CFF); box-shadow: 0 6px 0 #563BC2; border-color: #DDD4FF; }
+.book-card.b5 { background: linear-gradient(145deg, #FF83B8, #EC4899); box-shadow: 0 6px 0 #B62A6E; border-color: #FFD0E6; }
+.book-card.bv { background: linear-gradient(145deg, #FFD45C, #FFBE2E); color: #3A2400; box-shadow: 0 6px 0 #C78C10; border-color: #FFF0B3; }
+.back-btn {
+  flex-shrink: 0; height: 36px; padding: 0 12px;
+  border-radius: 999px; border: 2px solid #FFE599;
+  background: var(--yellow); color: #3A2400;
+  font-family: "Jua", "Pretendard", sans-serif; font-size: 14px;
+  box-shadow: 0 3px 0 var(--yellow-ledge); cursor: pointer; white-space: nowrap;
+}
+.brand-pill { font-family: "Jua", "Pretendard", sans-serif; font-size: clamp(16px, 3vmin, 22px); color: #FFFFFF; white-space: nowrap; padding: 0 6px; }
+.book-badge { font-family: "Jua", "Pretendard", sans-serif; font-size: 14px; color: #FFFFFF; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+
 @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
 </style>
 </head>
 <body>
 <div class="stage">
   <header class="topbar">
-    <nav class="tabs-scroll" aria-label="슈퍼매직파닉스">
-      <button type="button" class="tab-btn active" data-tab="learn" data-book="1">1권 알파벳</button>
-      <button type="button" class="tab-btn" data-tab="learn" data-book="2">2권 단모음</button>
-      <button type="button" class="tab-btn" data-tab="learn" data-book="3">3권 장모음</button>
-      <button type="button" class="tab-btn" data-tab="learn" data-book="4">4권 이중자음</button>
-      <button type="button" class="tab-btn" data-tab="learn" data-book="5">5권 특별소리</button>
-      <button type="button" class="tab-btn" data-tab="quiz">🎧 단어 퀴즈</button>
-      <button type="button" class="tab-btn" data-tab="spell">🧩 글자 끼워넣기</button>
-      <button type="button" class="tab-btn" data-tab="video">📺 영상 플레이어</button>
+    <button type="button" class="back-btn" id="shelfBtn" style="display:none;">← 책장</button>
+    <span class="brand-pill" id="shelfTitle">📚 슈퍼매직파닉스</span>
+    <span class="book-badge" id="bookBadge" style="display:none;">1권</span>
+    <nav class="tabs-scroll" id="bookModeTabs" style="display:none;" aria-label="놀이 선택">
+      <button type="button" class="tab-btn active" data-mode="learn">📖 단어</button>
+      <button type="button" class="tab-btn" data-mode="quiz">🎧 퀴즈</button>
+      <button type="button" class="tab-btn" data-mode="spell">🧩 철자</button>
     </nav>
+    <div style="flex:1;" id="topSpacer"></div>
     <button type="button" class="icon-btn" id="speedBtn">🐢 느리게</button>
     <button type="button" class="icon-btn" id="rotateBtn">🔄 회전</button>
   </header>
 
+  <!-- SHELF HOME (2-Step Ultra-Simple!) -->
+  <section class="view active" id="view-shelf">
+    <div class="shelf-grid">
+      <button type="button" class="book-card b1" data-open-book="1">
+        <span class="bc-num">1권</span>
+        <span class="bc-name">알파벳</span>
+        <span class="bc-sub">Aa ~ Zz 소리</span>
+      </button>
+      <button type="button" class="book-card b2" data-open-book="2">
+        <span class="bc-num">2권</span>
+        <span class="bc-name">단모음</span>
+        <span class="bc-sub">a · e · i · o · u</span>
+      </button>
+      <button type="button" class="book-card b3" data-open-book="3">
+        <span class="bc-num">3권</span>
+        <span class="bc-name">장모음</span>
+        <span class="bc-sub">Magic e!</span>
+      </button>
+      <button type="button" class="book-card b4" data-open-book="4">
+        <span class="bc-num">4권</span>
+        <span class="bc-name">이중자음</span>
+        <span class="bc-sub">ch · sh · bl · …</span>
+      </button>
+      <button type="button" class="book-card b5" data-open-book="5">
+        <span class="bc-num">5권</span>
+        <span class="bc-name">특별소리</span>
+        <span class="bc-sub">ee · oo · ar · …</span>
+      </button>
+      <button type="button" class="book-card bv" data-open-video="1">
+        <span class="bc-num">📺</span>
+        <span class="bc-name">공식 영상</span>
+        <span class="bc-sub">21편 바로 보기</span>
+      </button>
+    </div>
+  </section>
+
   <!-- LEARN VIEW (Books 1-5) -->
-  <section class="view active" id="view-learn">
+  <section class="view" id="view-learn">
     <div class="subchips" id="unitChips"></div>
     <div class="learn-layout">
       <div class="panel">
@@ -375,24 +449,12 @@ html.force-landscape-ccw .stage {
           <button type="button" class="act-btn speak" id="speakBtn">🔊 단어 듣기</button>
           <button type="button" class="act-btn blend" id="blendBtn">🧩 끊어 읽기</button>
         </div>
-        <div class="btn-row">
-          <button type="button" class="act-btn" id="bookQuizBtn" style="background:var(--yellow);color:#3A2400;box-shadow:0 4px 0 var(--yellow-ledge);min-height:40px;font-size:14px;">🎧 이 권 퀴즈</button>
-          <button type="button" class="act-btn" id="bookSpellBtn" style="background:var(--green);color:#FFFFFF;box-shadow:0 4px 0 var(--green-ledge);min-height:40px;font-size:14px;">🧩 이 권 철자 맞추기</button>
-        </div>
       </div>
     </div>
   </section>
 
-  <!-- QUIZ VIEW -->
+  <!-- QUIZ VIEW (Locked to current book!) -->
   <section class="view" id="view-quiz">
-    <div class="subchips" id="quizChips">
-      <button type="button" class="chip active" data-qb="0">전체 (1~5권)</button>
-      <button type="button" class="chip" data-qb="1">1권 알파벳</button>
-      <button type="button" class="chip" data-qb="2">2권 단모음</button>
-      <button type="button" class="chip" data-qb="3">3권 장모음</button>
-      <button type="button" class="chip" data-qb="4">4권 이중자음</button>
-      <button type="button" class="chip" data-qb="5">5권 특별소리</button>
-    </div>
     <div class="quiz-layout">
       <div class="panel focus-panel" style="justify-content:center;gap:10px;">
         <div style="font-family:'Jua',sans-serif;font-size:15px;color:var(--ink-muted);" id="qScore">⭐ 맞춘 개수: 0</div>
@@ -406,18 +468,11 @@ html.force-landscape-ccw .stage {
     </div>
   </section>
 
-  <!-- SPELL VIEW (Letter-by-Letter Fill-in Puzzle!) -->
+  <!-- SPELL VIEW (Locked to current book!) -->
   <section class="view" id="view-spell">
     <div class="subchips" id="spellChips">
-      <button type="button" class="chip active" data-sm="one">빈칸 1개</button>
-      <button type="button" class="chip" data-sm="all">전부 채우기</button>
-      <span style="color:rgba(255,255,255,0.45);font-size:12px;">|</span>
-      <button type="button" class="chip active" data-sb="0">전체</button>
-      <button type="button" class="chip" data-sb="1">1권</button>
-      <button type="button" class="chip" data-sb="2">2권</button>
-      <button type="button" class="chip" data-sb="3">3권</button>
-      <button type="button" class="chip" data-sb="4">4권</button>
-      <button type="button" class="chip" data-sb="5">5권</button>
+      <button type="button" class="chip active" data-sm="one">빈칸 1개 채우기</button>
+      <button type="button" class="chip" data-sm="all">전부 끼워넣기</button>
     </div>
     <div class="panel spell-layout">
       <div class="spell-top">
@@ -749,24 +804,61 @@ html.force-landscape-ccw .stage {
     rotateBtn.textContent = rotateMode === 0 ? '🔄 회전' : (rotateMode === 1 ? '🔄 90°→' : '🔄 ←90°');
   });
 
-  // Tabs
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
-      const tab = btn.dataset.tab;
-      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
-      if (tab === 'learn') {
-        curBook = parseInt(btn.dataset.book, 10);
-        curUnit = Object.keys(BOOKS[curBook].units)[0];
-        renderLearn();
-      } else if (tab === 'quiz') {
-        nextQuiz();
-      } else if (tab === 'spell') {
-        nextSpell();
-      } else if (tab === 'video') {
-        renderVideos();
-      }
+  // 2-Step Bookshelf Navigation!
+  const shelfBtn = document.getElementById('shelfBtn');
+  const shelfTitle = document.getElementById('shelfTitle');
+  const bookBadge = document.getElementById('bookBadge');
+  const bookModeTabs = document.getElementById('bookModeTabs');
+  const topSpacer = document.getElementById('topSpacer');
+
+  function showOnlyView(id) {
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === id));
+  }
+  function goShelf() {
+    shelfBtn.style.display = 'none';
+    bookBadge.style.display = 'none';
+    bookModeTabs.style.display = 'none';
+    shelfTitle.style.display = 'inline';
+    topSpacer.style.display = 'block';
+    showOnlyView('view-shelf');
+  }
+  function openBookMode(mode) {
+    bookModeTabs.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    showOnlyView('view-' + mode);
+    if (mode === 'learn') renderLearn();
+    else if (mode === 'quiz') { qBook = curBook; nextQuiz(); }
+    else if (mode === 'spell') { spBook = curBook; nextSpell(); }
+  }
+  function openBook(bn) {
+    curBook = bn; qBook = bn; spBook = bn;
+    curUnit = Object.keys(BOOKS[curBook].units)[0];
+    shelfBtn.style.display = 'inline-flex';
+    shelfTitle.style.display = 'none';
+    bookBadge.textContent = `${bn}권`;
+    bookBadge.style.display = 'inline-flex';
+    bookModeTabs.style.display = 'flex';
+    topSpacer.style.display = 'block';
+    openBookMode('learn');
+  }
+  shelfBtn.addEventListener('click', goShelf);
+  document.querySelectorAll('[data-open-book]').forEach(el => {
+    el.addEventListener('click', () => openBook(parseInt(el.dataset.openBook, 10)));
+  });
+  document.querySelectorAll('[data-open-video]').forEach(el => {
+    el.addEventListener('click', () => {
+      shelfBtn.style.display = 'inline-flex';
+      shelfTitle.textContent = '📺 공식 영상';
+      shelfTitle.style.display = 'inline';
+      bookBadge.style.display = 'none';
+      bookModeTabs.style.display = 'none';
+      topSpacer.style.display = 'block';
+      showOnlyView('view-video');
+      renderVideos();
     });
+  });
+  shelfBtn.addEventListener('click', () => { shelfTitle.textContent = '📚 슈퍼매직파닉스'; });
+  bookModeTabs.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => openBookMode(btn.dataset.mode));
   });
 
   // Render Learn View
@@ -808,22 +900,6 @@ html.force-landscape-ccw .stage {
   }
   document.getElementById('speakBtn').addEventListener('click', () => speakText(curItem.w));
   document.getElementById('blendBtn').addEventListener('click', () => speakBlend(curItem.b, curItem.w));
-  function switchTab(tabName) {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
-    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tabName));
-  }
-  document.getElementById('bookQuizBtn').addEventListener('click', () => {
-    qBook = curBook;
-    document.querySelectorAll('#quizChips .chip').forEach(x => x.classList.toggle('active', parseInt(x.dataset.qb, 10) === qBook));
-    switchTab('quiz');
-    nextQuiz();
-  });
-  document.getElementById('bookSpellBtn').addEventListener('click', () => {
-    spBook = curBook;
-    document.querySelectorAll('#spellChips .chip[data-sb]').forEach(x => x.classList.toggle('active', parseInt(x.dataset.sb, 10) === spBook));
-    switchTab('spell');
-    nextSpell();
-  });
   renderLearn();
 
   // Quiz View
