@@ -195,6 +195,69 @@ html.force-landscape-ccw .stage {
   flex-shrink: 0;
 }
 
+/* Big Kid-Friendly Home Screen (4 Giant Buttons!) */
+.home-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 2vmin, 16px);
+  padding: 2px;
+}
+.home-card {
+  border: 3px solid rgba(255,255,255,0.45);
+  border-radius: clamp(20px, 3.2vmin, 28px);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2.8vmin, 22px);
+  padding: clamp(10px, 2vmin, 18px);
+  box-shadow: 0 7px 0 rgba(0,0,0,0.16), 0 12px 24px var(--shadow);
+  transition: transform 0.1s;
+  min-width: 0;
+  min-height: 0;
+}
+.home-card:active { transform: translateY(5px); box-shadow: 0 2px 0 rgba(0,0,0,0.16); }
+.home-card .hc-emoji { font-size: clamp(38px, 10vmin, 72px); line-height: 1; flex-shrink: 0; }
+.home-card .hc-text { display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-width: 0; }
+.home-card .hc-title { font-family: "Jua", "Pretendard", sans-serif; font-size: clamp(22px, 5.4vmin, 38px); line-height: 1.05; }
+.home-card .hc-sub { font-size: clamp(11px, 2vmin, 15px); font-weight: 700; opacity: 0.85; margin-top: 4px; line-height: 1.25; }
+.home-card.c-num { background: linear-gradient(135deg, #FF8A65, #FF6B4A); color: #FFFFFF; border-color: #FFD0C2; box-shadow: 0 7px 0 var(--part-a-ledge); }
+.home-card.c-geo { background: linear-gradient(135deg, #56A8FF, #2A8CFF); color: #FFFFFF; border-color: #C2E0FF; box-shadow: 0 7px 0 var(--part-b-ledge); }
+.home-card.c-life { background: linear-gradient(135deg, #3CD68C, #1DB96E); color: #FFFFFF; border-color: #C3F5DC; box-shadow: 0 7px 0 var(--ok-ledge); }
+.home-card.c-sci { background: linear-gradient(135deg, #A38BFF, #7C5CFF); color: #FFFFFF; border-color: #DCD2FF; box-shadow: 0 7px 0 var(--group-ledge); }
+
+.home-title-pill {
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: clamp(16px, 3vmin, 22px);
+  color: #FFFFFF;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+.home-btn {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 2px solid #FFE499;
+  background: var(--whole);
+  color: #3A2400;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 14px;
+  box-shadow: 0 3px 0 var(--whole-ledge);
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.home-btn:active { transform: translateY(2px); }
+.home-btn.hidden { display: none; }
+
 .icon-btn {
   height: 36px;
   min-width: 36px;
@@ -1234,26 +1297,40 @@ html.force-landscape-ccw .stage {
 <body>
 <div class="stage" id="stage">
   <header class="topbar">
-    <nav class="tabs-scroll" aria-label="카테고리">
-      <button type="button" class="tab-btn active" data-tab="add">➕ 더하기·빼기</button>
-      <button type="button" class="tab-btn" data-tab="mul">✖️ 구구단·÷</button>
-      <button type="button" class="tab-btn" data-tab="clock">🕐 시계</button>
-      <button type="button" class="tab-btn" data-tab="unit">💰 돈·길이</button>
-      <button type="button" class="tab-btn" data-tab="frac">🍕 분수</button>
-      <button type="button" class="tab-btn" data-tab="pat">🔷 규칙</button>
-      <button type="button" class="tab-btn" data-tab="tangram">🧩 칠교놀이</button>
-      <button type="button" class="tab-btn" data-tab="solid">🧊 입체도형</button>
-      <button type="button" class="tab-btn" data-tab="pt">⚛️ 주기율표</button>
-      <button type="button" class="tab-btn" data-tab="stats">⭐ 내 기록</button>
-    </nav>
+    <button type="button" class="home-btn hidden" id="homeBtn">🏠 홈</button>
+    <span class="home-title-pill" id="homeBrand">🧸 톡톡 수 놀이</span>
+    <nav class="tabs-scroll" id="groupTabs" aria-label="세부 놀이" style="display:none;"></nav>
     <div class="top-tools">
-      <button type="button" class="icon-btn" id="rotateBtn" aria-label="화면 회전">🔄 회전</button>
+      <button type="button" class="icon-btn" id="statsBtn" aria-label="내 기록">⭐ 기록</button>
+      <button type="button" class="icon-btn" id="rotateBtn" aria-label="화면 회전">🔄</button>
       <button type="button" class="icon-btn" id="soundBtn" aria-label="소리 켜기/끄기">🔊</button>
     </div>
   </header>
 
+  <!-- HOME: 4 GIANT SIMPLE BUTTONS -->
+  <section class="view active" id="view-home">
+    <div class="home-grid">
+      <button type="button" class="home-card c-num" data-group="num">
+        <span class="hc-emoji">🔢</span>
+        <span class="hc-text"><span class="hc-title">수 놀이</span><span class="hc-sub">더하기 · 빼기 · 구구단 · 나누기</span></span>
+      </button>
+      <button type="button" class="home-card c-geo" data-group="geo">
+        <span class="hc-emoji">🧩</span>
+        <span class="hc-text"><span class="hc-title">도형 놀이</span><span class="hc-sub">칠교 · 입체도형 · 규칙 찾기</span></span>
+      </button>
+      <button type="button" class="home-card c-life" data-group="life">
+        <span class="hc-emoji">🕐</span>
+        <span class="hc-text"><span class="hc-title">생활 수학</span><span class="hc-sub">시계 · 돈 · 길이 · 분수</span></span>
+      </button>
+      <button type="button" class="home-card c-sci" data-group="sci">
+        <span class="hc-emoji">⚛️</span>
+        <span class="hc-text"><span class="hc-title">주기율표</span><span class="hc-sub">원소 카드 · 퀴즈</span></span>
+      </button>
+    </div>
+  </section>
+
   <!-- TAB 1: 더하기·가르기 -->
-  <section class="view active" id="view-add">
+  <section class="view" id="view-add">
     <div class="subchips" id="addChips">
       <button type="button" class="chip active" data-add="5">5까지</button>
       <button type="button" class="chip" data-add="10">10 짝꿍</button>
@@ -1675,17 +1752,69 @@ html.force-landscape-ccw .stage {
   soundBtn.textContent = soundOn ? '🔊' : '🔇';
   applyRotate();
 
-  // Tab navigation
-  let activeTab = 'add';
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      activeTab = btn.dataset.tab;
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
-      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + activeTab));
-      if (activeTab === 'solid') resizeSolidCanvas();
-      if (activeTab === 'stats') renderStats();
-      tone(520, 0.06, 'sine', 0, 0.07);
+  // Grouped Home Navigation (4 Big Home Cards -> 2~3 clean buttons inside each!)
+  const GROUPS = {
+    num: [
+      { id: 'add', label: '➕ 더하기·빼기' },
+      { id: 'mul', label: '✖️ 구구단·나누기' }
+    ],
+    geo: [
+      { id: 'tangram', label: '🧩 칠교놀이' },
+      { id: 'solid', label: '🧊 입체도형' },
+      { id: 'pat', label: '🔷 규칙 찾기' }
+    ],
+    life: [
+      { id: 'clock', label: '🕐 시계 보기' },
+      { id: 'unit', label: '💰 돈·길이' },
+      { id: 'frac', label: '🍕 분수' }
+    ],
+    sci: [
+      { id: 'pt', label: '⚛️ 주기율표' }
+    ]
+  };
+  let activeTab = 'home';
+  const homeBtn = document.getElementById('homeBtn');
+  const homeBrand = document.getElementById('homeBrand');
+  const groupTabs = document.getElementById('groupTabs');
+
+  function openView(tabId) {
+    activeTab = tabId;
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tabId));
+    const isHome = tabId === 'home';
+    homeBtn.classList.toggle('hidden', isHome);
+    homeBrand.style.display = isHome ? 'inline' : 'none';
+    if (tabId === 'solid') resizeSolidCanvas();
+    if (tabId === 'stats') renderStats();
+    tone(520, 0.06, 'sine', 0, 0.07);
+  }
+  function openGroup(gKey) {
+    const list = GROUPS[gKey];
+    if (!list) return;
+    groupTabs.innerHTML = '';
+    list.forEach((it, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tab-btn' + (idx === 0 ? ' active' : '');
+      b.textContent = it.label;
+      b.addEventListener('click', () => {
+        groupTabs.querySelectorAll('.tab-btn').forEach(x => x.classList.toggle('active', x === b));
+        openView(it.id);
+      });
+      groupTabs.appendChild(b);
     });
+    groupTabs.style.display = 'flex';
+    openView(list[0].id);
+  }
+  homeBtn.addEventListener('click', () => {
+    groupTabs.style.display = 'none';
+    openView('home');
+  });
+  document.getElementById('statsBtn').addEventListener('click', () => {
+    groupTabs.style.display = 'none';
+    openView('stats');
+  });
+  document.querySelectorAll('.home-card').forEach(card => {
+    card.addEventListener('click', () => openGroup(card.dataset.group));
   });
 
   // Fixed choice generator (clean step-aligned distractors!)
