@@ -170,41 +170,42 @@ html.force-landscape-ccw .stage {
   padding: 2px;
 }
 .ph-tile {
-  min-height: 66px;
-  border-radius: 13px;
+  min-height: 76px;
+  border-radius: 14px;
   border: 2.5px solid var(--surface-ledge);
   background: var(--surface-soft);
   color: var(--ink);
   cursor: pointer;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  padding: 4px;
+  padding: 5px;
   box-shadow: 0 3px 0 var(--surface-ledge);
 }
 .ph-tile:active { transform: translateY(2px); }
 .ph-tile.selected { background: var(--yellow-soft); border-color: var(--yellow); box-shadow: 0 3px 0 var(--yellow-ledge); }
-.ph-tile b { font-family: "Jua", "Pretendard", sans-serif; font-size: clamp(18px, 3.6vmin, 26px); line-height: 1.05; }
-.ph-tile span { font-size: 11px; color: var(--ink-muted); font-weight: 700; }
+.ph-tile b { font-family: "Jua", "Pretendard", sans-serif; font-size: clamp(22px, 4.8vmin, 36px); line-height: 1.05; }
+.ph-tile span { font-size: 13px; color: var(--ink-muted); font-weight: 700; }
 
-.focus-panel { justify-content: space-between; align-items: center; text-align: center; gap: 6px; }
-.focus-emoji { font-size: clamp(36px, 8.5vmin, 62px); line-height: 1; }
+.focus-panel { justify-content: space-between; align-items: center; text-align: center; gap: 4px; }
+.focus-emoji { font-size: clamp(40px, 9.5vmin, 70px); line-height: 1; }
 .focus-word {
   font-family: "Jua", "Pretendard", sans-serif;
-  font-size: clamp(32px, 7.6vmin, 58px);
-  line-height: 1.02;
-  letter-spacing: 1px;
+  font-size: clamp(56px, 15.5vmin, 114px);
+  line-height: 0.98;
+  letter-spacing: 2px;
+  white-space: nowrap;
 }
-.focus-word .hl { color: var(--accent); text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 4px; }
+.focus-word .hl { color: var(--accent); text-decoration: underline; text-decoration-thickness: 5px; text-underline-offset: 6px; }
 .focus-word .mg { color: var(--blue); }
 .focus-meaning {
   display: inline-flex; align-items: center; gap: 6px;
   background: var(--blue-soft); color: var(--blue-ledge);
-  border-radius: 999px; padding: 4px 12px;
-  font-family: "Jua", "Pretendard", sans-serif; font-size: clamp(13px, 2.2vmin, 17px);
+  border-radius: 999px; padding: 6px 16px;
+  font-family: "Jua", "Pretendard", sans-serif; font-size: clamp(24px, 4.8vmin, 34px);
 }
 @media (prefers-color-scheme: dark) {
   .focus-meaning { color: #B8DAFF; }
 }
-.focus-sound { font-size: 13px; color: var(--ink-muted); font-weight: 700; }
+.focus-sound { font-size: clamp(15px, 2.8vmin, 21px); color: var(--ink-muted); font-weight: 700; }
 .btn-row { display: flex; gap: 6px; width: 100%; }
 .act-btn {
   flex: 1; min-height: 44px;
@@ -290,20 +291,20 @@ html.force-landscape-ccw .stage {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px;
 }
 .sp-slot {
-  width: clamp(46px, 9.5vmin, 66px);
-  height: clamp(54px, 11vmin, 76px);
-  border-radius: 14px;
+  width: clamp(58px, 12.5vmin, 88px);
+  height: clamp(66px, 14vmin, 98px);
+  border-radius: 16px;
   background: var(--surface-soft);
-  border: 3px solid var(--surface-ledge);
+  border: 3.5px solid var(--surface-ledge);
   display: flex; align-items: center; justify-content: center;
   font-family: "Jua", "Pretendard", sans-serif;
-  font-size: clamp(28px, 6.2vmin, 44px);
+  font-size: clamp(38px, 8.5vmin, 62px);
   color: var(--ink);
-  box-shadow: inset 0 -3px 0 rgba(0,0,0,0.08);
+  box-shadow: inset 0 -4px 0 rgba(0,0,0,0.08);
 }
 .sp-slot.blank {
   background: var(--yellow-soft);
-  border: 3px dashed var(--yellow-ledge);
+  border: 3.5px dashed var(--yellow-ledge);
   color: transparent;
 }
 .sp-slot.blank.active {
@@ -313,25 +314,25 @@ html.force-landscape-ccw .stage {
 }
 .sp-slot.filled {
   background: var(--green);
-  border: 3px solid var(--green-ledge);
+  border: 3.5px solid var(--green-ledge);
   color: #FFFFFF;
 }
 .spell-bank {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
   padding: 6px;
   flex: 1; align-content: center;
 }
 .sp-key {
-  min-width: clamp(48px, 10vmin, 68px);
-  height: clamp(48px, 10vmin, 64px);
-  border-radius: 14px;
-  border: 2.5px solid var(--blue-ledge);
+  min-width: clamp(58px, 12.2vmin, 86px);
+  height: clamp(58px, 12vmin, 82px);
+  border-radius: 16px;
+  border: 3px solid var(--blue-ledge);
   background: var(--blue);
   color: #FFFFFF;
   font-family: "Jua", "Pretendard", sans-serif;
-  font-size: clamp(24px, 5.2vmin, 36px);
+  font-size: clamp(34px, 7.2vmin, 52px);
   cursor: pointer;
-  box-shadow: 0 4px 0 var(--blue-ledge);
+  box-shadow: 0 5px 0 var(--blue-ledge);
 }
 .sp-key:active { transform: translateY(2px); }
 .sp-key.used { opacity: 0.25; pointer-events: none; }
