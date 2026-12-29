@@ -383,7 +383,7 @@ html.force-landscape-ccw .stage {
 .prompt-text {
   margin: 0;
   font-family: "Jua", "Pretendard", sans-serif;
-  font-size: clamp(14px, 2.7vmin, 22px);
+  font-size: clamp(18px, 3.6vmin, 28px);
   color: var(--ink);
   text-align: right;
   line-height: 1.15;
@@ -397,8 +397,8 @@ html.force-landscape-ccw .stage {
   min-height: 0;
   min-width: 0;
   display: grid;
-  grid-template-columns: minmax(136px, 38%) minmax(0, 1fr);
-  gap: 8px;
+  grid-template-columns: minmax(200px, 48%) minmax(0, 1fr);
+  gap: 10px;
   align-items: stretch;
   overflow: hidden;
 }
@@ -421,7 +421,7 @@ html.force-landscape-ccw .stage {
   align-items: center;
   justify-content: center;
   width: 100%;
-  max-width: 240px;
+  max-width: 360px;
   gap: 0;
 }
 .funnel-row {
@@ -429,12 +429,12 @@ html.force-landscape-ccw .stage {
   align-items: center;
   justify-content: center;
   width: 100%;
-  gap: 10px;
+  gap: 12px;
 }
 .funnel-row.single { gap: 0; }
 .funnel-pipe {
   width: 100%;
-  height: clamp(26px, 6.5vmin, 42px);
+  height: clamp(34px, 7.6vmin, 52px);
   position: relative;
   display: flex;
   align-items: center;
@@ -449,16 +449,16 @@ html.force-landscape-ccw .stage {
   position: absolute;
   top: 50%; left: 50%;
   transform: translate(-50%, -50%);
-  width: clamp(22px, 4.4vmin, 30px);
-  height: clamp(22px, 4.4vmin, 30px);
+  width: clamp(32px, 5.8vmin, 44px);
+  height: clamp(32px, 5.8vmin, 44px);
   aspect-ratio: 1 / 1;
   flex-shrink: 0;
   border-radius: 50%;
   background: var(--surface);
-  border: 2.5px solid var(--frame-line);
+  border: 3px solid var(--frame-line);
   color: var(--ink);
   font-family: "Jua", "Pretendard", sans-serif;
-  font-size: clamp(14px, 2.8vmin, 20px);
+  font-size: clamp(20px, 3.8vmin, 28px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -468,29 +468,29 @@ html.force-landscape-ccw .stage {
 .nb-node {
   flex: 1;
   min-width: 0;
-  max-width: 108px;
-  height: clamp(46px, 11vmin, 68px);
-  padding: 2px 6px;
-  border-radius: 16px;
+  max-width: 158px;
+  height: clamp(66px, 14vmin, 98px);
+  padding: 4px 8px;
+  border-radius: 18px;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   font-family: "Jua", "Pretendard", sans-serif;
-  font-size: clamp(22px, 5.2vmin, 40px);
+  font-size: clamp(36px, 8.2vmin, 62px);
   line-height: 0.95;
   white-space: nowrap;
 }
 .nb-node.wide {
   flex: 0 0 auto;
-  min-width: clamp(88px, 18vmin, 146px);
+  min-width: clamp(132px, 24vmin, 220px);
   max-width: 100%;
-  padding: 2px 12px;
-  font-size: clamp(26px, 6.2vmin, 46px);
+  padding: 4px 16px;
+  font-size: clamp(42px, 9.6vmin, 72px);
 }
 .nb-node small {
   font-family: "Pretendard", sans-serif;
-  font-size: clamp(9px, 1.4vmin, 11px);
+  font-size: clamp(11px, 1.8vmin, 14px);
   font-weight: 700;
   opacity: 0.85;
   line-height: 1.05;
@@ -1680,8 +1680,24 @@ html.force-landscape-ccw .stage {
     document.getElementById('stTotal').textContent = stAdd + stMul + stClock + stUnit + stFrac + stPat;
   }
 
-  // Audio
-  let audioCtx = null;
+  // Audio with iOS Safari / standalone PWA unlock!
+  let audioCtx = null, audioUnlocked = false;
+  function unlockAudio() {
+    if (audioUnlocked) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const buf = audioCtx.createBuffer(1, 1, 22050);
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf; src.connect(audioCtx.destination); src.start(0);
+      audioUnlocked = true;
+    } catch {}
+  }
+  ['touchstart', 'pointerdown', 'click'].forEach(ev =>
+    document.addEventListener(ev, unlockAudio, { passive: true, capture: true })
+  );
   function getCtx() {
     if (!soundOn) return null;
     const AC = window.AudioContext || window.webkitAudioContext;

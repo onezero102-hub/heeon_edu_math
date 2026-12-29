@@ -762,8 +762,10 @@ html.force-landscape-ccw .stage {
     if (!hasTTS) return;
     try {
       window.speechSynthesis.cancel();
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'en-US';
+      u.volume = 1;
       u.rate = rateOverride || (slowMode ? 0.72 : 0.94);
       u.pitch = 1.04;
       const vs = window.speechSynthesis.getVoices();
@@ -771,6 +773,21 @@ html.force-landscape-ccw .stage {
       if (en) u.voice = en;
       window.speechSynthesis.speak(u);
     } catch {}
+  }
+  if (hasTTS) {
+    let ttsUnlocked = false;
+    const unlockTts = () => {
+      if (ttsUnlocked) return;
+      ttsUnlocked = true;
+      try {
+        window.speechSynthesis.getVoices();
+        const u = new SpeechSynthesisUtterance(' ');
+        u.lang = 'en-US'; u.volume = 0; u.rate = 2;
+        window.speechSynthesis.speak(u);
+      } catch {}
+    };
+    document.addEventListener('touchstart', unlockTts, { passive: true, capture: true });
+    document.addEventListener('pointerdown', unlockTts, { passive: true, capture: true });
   }
   function speakBlend(parts, word) {
     if (!hasTTS) return;
