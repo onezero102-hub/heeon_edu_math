@@ -977,7 +977,166 @@ html.force-landscape-ccw .stage {
 .el-card.selected { outline: 3px solid var(--whole); outline-offset: 1px; }
 .el-card .el-num { font-size: clamp(9px, 1.6vmin, 12px); opacity: 0.92; font-weight: 700; position: absolute; top: 3px; left: 5px; }
 .el-card .el-sym { font-family: "Jua", "Pretendard", sans-serif; font-size: clamp(16px, 3.2vmin, 26px); margin-top: 6px; }
-.el-card .el-name { font-size: clamp(8px, 1.4vmin, 11px); font-weight: 700; white-space: nowrap; }
+  .el-card .el-name { font-size: clamp(8px, 1.4vmin, 11px); font-weight: 700; white-space: nowrap; }
+
+/* Extra elementary styles: subtract X, division plates, clock, money, ruler, fraction, pattern */
+.tf-token.crossed {
+  opacity: 0.42;
+  position: relative;
+}
+.tf-token.crossed::after {
+  content: "✕";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #111827;
+  font-size: clamp(16px, 3.6vmin, 26px);
+  font-weight: 900;
+}
+.money-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  align-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+}
+.bill {
+  min-width: 92px;
+  height: 48px;
+  border-radius: 8px;
+  padding: 4px 8px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: "Jua", "Pretendard", sans-serif;
+  color: #FFFFFF;
+  border: 2.5px solid rgba(0,0,0,0.2);
+  box-shadow: 0 3px 0 rgba(0,0,0,0.18);
+  line-height: 1.05;
+}
+.bill small { font-family: "Pretendard", sans-serif; font-size: 9px; opacity: 0.9; font-weight: 700; }
+.bill span { font-size: 18px; }
+.bill.b10000 { background: linear-gradient(135deg, #22A06B, #167A50); }
+.bill.b5000 { background: linear-gradient(135deg, #EA7C24, #BE5B0E); }
+.bill.b1000 { background: linear-gradient(135deg, #3B82F6, #1D4ED8); }
+.coin {
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: "Jua", "Pretendard", sans-serif;
+  line-height: 1;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.22), inset 0 2px 3px rgba(255,255,255,0.55);
+  border: 2.5px solid #94A3B8;
+  background: radial-gradient(circle at 32% 30%, #F8FAFC, #CBD5E1 68%, #94A3B8);
+  color: #1E293B;
+}
+.coin.c500 { width: 58px; height: 58px; font-size: 16px; }
+.coin.c100 { width: 50px; height: 50px; font-size: 14px; }
+.coin.c50 { width: 44px; height: 44px; font-size: 13px; border-color: #B45309; background: radial-gradient(circle at 32% 30%, #FEF3C7, #EAB308 72%, #B45309); }
+.frac-stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.02;
+}
+.frac-stack .f-num { border-bottom: 3.5px solid currentColor; padding: 0 10px 2px; min-width: 34px; text-align: center; }
+.frac-stack .f-den { padding: 2px 10px 0; min-width: 34px; text-align: center; }
+.pat-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 1.4vmin, 12px);
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+}
+.pat-cell {
+  min-width: clamp(46px, 9.5vmin, 72px);
+  height: clamp(46px, 9.5vmin, 72px);
+  padding: 0 8px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 2.5px solid var(--frame-line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: clamp(24px, 5vmin, 38px);
+  box-shadow: 0 3px 0 var(--surface-ledge);
+}
+.pat-cell.qmark {
+  background: var(--whole-soft);
+  border: 2.5px dashed var(--whole-ledge);
+  color: #7C5100;
+}
+.plate-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  height: 100%;
+  align-content: center;
+}
+.plate {
+  width: clamp(64px, 14vmin, 92px);
+  min-height: clamp(56px, 12vmin, 80px);
+  border-radius: 16px;
+  background: var(--surface);
+  border: 2.5px solid var(--ok);
+  padding: 5px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,0.06);
+}
+.plate-item {
+  width: clamp(10px, 2vmin, 15px);
+  height: clamp(10px, 2vmin, 15px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: var(--part-a);
+}
+.plate-item.q {
+  background: var(--whole-soft);
+  border: 1.5px dashed var(--whole-ledge);
+  width: 28px; height: 28px;
+  font-family: "Jua", sans-serif;
+  font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  color: #7C5100;
+}
+.single-stage {
+  flex: 1;
+  min-height: 0;
+  background: var(--surface-soft);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 6px;
+}
+.single-stage svg {
+  width: 100%;
+  height: 100%;
+  max-height: 250px;
+}
 
 .cat-nonmetal { background: #1DB96E; }
 .cat-noble { background: #8B5CF6; }
@@ -1076,8 +1235,12 @@ html.force-landscape-ccw .stage {
 <div class="stage" id="stage">
   <header class="topbar">
     <nav class="tabs-scroll" aria-label="카테고리">
-      <button type="button" class="tab-btn active" data-tab="add">➕ 더하기·가르기</button>
-      <button type="button" class="tab-btn" data-tab="mul">✖️ 구구단</button>
+      <button type="button" class="tab-btn active" data-tab="add">➕ 더하기·빼기</button>
+      <button type="button" class="tab-btn" data-tab="mul">✖️ 구구단·÷</button>
+      <button type="button" class="tab-btn" data-tab="clock">🕐 시계</button>
+      <button type="button" class="tab-btn" data-tab="unit">💰 돈·길이</button>
+      <button type="button" class="tab-btn" data-tab="frac">🍕 분수</button>
+      <button type="button" class="tab-btn" data-tab="pat">🔷 규칙</button>
       <button type="button" class="tab-btn" data-tab="tangram">🧩 칠교놀이</button>
       <button type="button" class="tab-btn" data-tab="solid">🧊 입체도형</button>
       <button type="button" class="tab-btn" data-tab="pt">⚛️ 주기율표</button>
@@ -1097,6 +1260,9 @@ html.force-landscape-ccw .stage {
       <button type="button" class="chip" data-add="20">20 받아올림</button>
       <button type="button" class="chip" data-add="100">100 만들기</button>
       <button type="button" class="chip" data-add="1000">1,000 짝꿍</button>
+      <button type="button" class="chip" data-add="sub10">➖ 빼기 10</button>
+      <button type="button" class="chip" data-add="sub20">➖ 받아내림 20</button>
+      <button type="button" class="chip" data-add="sub100">➖ 두 자리 빼기</button>
     </div>
     <div class="quiz-layout">
       <div class="panel">
@@ -1133,6 +1299,7 @@ html.force-landscape-ccw .stage {
       <button type="button" class="chip" data-dan="7">7단</button>
       <button type="button" class="chip" data-dan="8">8단</button>
       <button type="button" class="chip" data-dan="9">9단</button>
+      <button type="button" class="chip" data-dan="div">÷ 똑같이 나누기</button>
     </div>
     <div class="quiz-layout">
       <div class="panel">
@@ -1153,6 +1320,99 @@ html.force-landscape-ccw .stage {
         <div class="feedback-box" id="mulFeedback">답을 골라 보세요!</div>
         <div class="choices" id="mulChoices"></div>
         <button type="button" class="next-btn hidden" id="mulNextBtn">다음 문제 ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEW TAB: 시계 보기 -->
+  <section class="view" id="view-clock">
+    <div class="subchips" id="clockChips">
+      <button type="button" class="chip active" data-ck="hour">정각 (몇 시)</button>
+      <button type="button" class="chip" data-ck="half">30분 (몇 시 반)</button>
+      <button type="button" class="chip" data-ck="five">5분 단위</button>
+    </div>
+    <div class="quiz-layout">
+      <div class="panel">
+        <div class="question-head">
+          <span class="mode-badge compose" id="ckBadge">시계 보기</span>
+          <h1 class="prompt-text" id="ckPrompt">지금 몇 시일까요?</h1>
+        </div>
+        <div class="single-stage" id="ckStage"></div>
+        <div class="visual-foot"><span class="tap-hint">빨간 짧은 바늘=시, 파란 긴 바늘=분!</span></div>
+      </div>
+      <div class="panel answer-panel">
+        <div class="feedback-box" id="ckFeedback">시계 바늘을 읽어 보세요!</div>
+        <div class="choices" id="ckChoices"></div>
+        <button type="button" class="next-btn hidden" id="ckNextBtn">다음 시계 ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEW TAB: 돈·길이 -->
+  <section class="view" id="view-unit">
+    <div class="subchips" id="unitChips">
+      <button type="button" class="chip active" data-un="money">💰 동전·지폐 합계</button>
+      <button type="button" class="chip" data-un="ruler">📏 자(cm) 재기</button>
+    </div>
+    <div class="quiz-layout">
+      <div class="panel">
+        <div class="question-head">
+          <span class="mode-badge make100" id="unBadge">돈 계산</span>
+          <h1 class="prompt-text" id="unPrompt">모두 얼마일까요?</h1>
+        </div>
+        <div class="single-stage" id="unStage"></div>
+        <div class="visual-foot"><span class="tap-hint" id="unHint">큰 돈부터 차례대로 더해 봐요!</span></div>
+      </div>
+      <div class="panel answer-panel">
+        <div class="feedback-box" id="unFeedback">정답을 골라 보세요!</div>
+        <div class="choices" id="unChoices"></div>
+        <button type="button" class="next-btn hidden" id="unNextBtn">다음 문제 ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEW TAB: 분수 -->
+  <section class="view" id="view-frac">
+    <div class="subchips" id="fracChips">
+      <button type="button" class="chip active" data-fr="pie">🍕 피자(원)</button>
+      <button type="button" class="chip" data-fr="bar">🍫 막대(초콜릿)</button>
+    </div>
+    <div class="quiz-layout">
+      <div class="panel">
+        <div class="question-head">
+          <span class="mode-badge decompose" id="frBadge">분수 맛보기</span>
+          <h1 class="prompt-text" id="frPrompt">색칠한 부분은 얼마일까요?</h1>
+        </div>
+        <div class="single-stage" id="frStage"></div>
+        <div class="visual-foot"><span class="tap-hint">아래=전체 조각 수, 위=색칠한 조각 수!</span></div>
+      </div>
+      <div class="panel answer-panel">
+        <div class="feedback-box" id="frFeedback">알맞은 분수를 골라 보세요!</div>
+        <div class="choices" id="frChoices"></div>
+        <button type="button" class="next-btn hidden" id="frNextBtn">다음 분수 ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEW TAB: 규칙 찾기 -->
+  <section class="view" id="view-pat">
+    <div class="subchips" id="patChips">
+      <button type="button" class="chip active" data-ptm="shape">🔷 도형 규칙</button>
+      <button type="button" class="chip" data-ptm="num">🔢 숫자 뛰어세기</button>
+    </div>
+    <div class="quiz-layout">
+      <div class="panel">
+        <div class="question-head">
+          <span class="mode-badge groups" id="patBadge">규칙 찾기</span>
+          <h1 class="prompt-text" id="patPrompt">물음표(?)에 들어갈 것은?</h1>
+        </div>
+        <div class="single-stage" id="patStage"></div>
+        <div class="visual-foot"><span class="tap-hint" id="patHint">반복되는 짝이나 커지는 숫자를 찾아봐요!</span></div>
+      </div>
+      <div class="panel answer-panel">
+        <div class="feedback-box" id="patFeedback">규칙을 찾아 눌러 보세요!</div>
+        <div class="choices" id="patChoices"></div>
+        <button type="button" class="next-btn hidden" id="patNextBtn">다음 규칙 ▶</button>
       </div>
     </div>
   </section>
@@ -1252,8 +1512,12 @@ html.force-landscape-ccw .stage {
   <!-- TAB 6: 내 기록 -->
   <section class="view" id="view-stats">
     <div class="stats-layout">
-      <div class="rec-card"><b id="stAdd">0</b><span>➕ 더하기·가르기</span></div>
-      <div class="rec-card"><b id="stMul">0</b><span>✖️ 구구단</span></div>
+      <div class="rec-card"><b id="stAdd">0</b><span>➕ 더하기·빼기</span></div>
+      <div class="rec-card"><b id="stMul">0</b><span>✖️ 구구단·÷</span></div>
+      <div class="rec-card"><b id="stClock">0</b><span>🕐 시계 보기</span></div>
+      <div class="rec-card"><b id="stUnit">0</b><span>💰 돈·길이</span></div>
+      <div class="rec-card"><b id="stFrac">0</b><span>🍕 분수</span></div>
+      <div class="rec-card"><b id="stPat">0</b><span>🔷 규칙 찾기</span></div>
       <div class="rec-card"><b id="stPt">0</b><span>⚛️ 주기율표 퀴즈</span></div>
       <div class="rec-card"><b id="stStreak">0</b><span>🔥 최고 연속 정답</span></div>
       <div class="rec-card"><b id="stTotal">0</b><span>⭐ 모은 별 합계</span></div>
@@ -1308,6 +1572,10 @@ html.force-landscape-ccw .stage {
   let rotateMode = parseInt(store.get('hm_force_land') || '0', 10) || 0;
   let stAdd = parseInt(store.get('tk_stat_add') || '0', 10) || 0;
   let stMul = parseInt(store.get('tk_stat_mul') || '0', 10) || 0;
+  let stClock = parseInt(store.get('tk_stat_clock') || '0', 10) || 0;
+  let stUnit = parseInt(store.get('tk_stat_unit') || '0', 10) || 0;
+  let stFrac = parseInt(store.get('tk_stat_frac') || '0', 10) || 0;
+  let stPat = parseInt(store.get('tk_stat_pat') || '0', 10) || 0;
   let stPt = parseInt(store.get('tk_stat_pt') || '0', 10) || 0;
   let stBestStreak = parseInt(store.get('tk_stat_streak') || '0', 10) || 0;
   let curStreak = 0;
@@ -1320,14 +1588,22 @@ html.force-landscape-ccw .stage {
     }
     if (kind === 'add') { stAdd++; store.set('tk_stat_add', stAdd); }
     if (kind === 'mul') { stMul++; store.set('tk_stat_mul', stMul); }
+    if (kind === 'clock') { stClock++; store.set('tk_stat_clock', stClock); }
+    if (kind === 'unit') { stUnit++; store.set('tk_stat_unit', stUnit); }
+    if (kind === 'frac') { stFrac++; store.set('tk_stat_frac', stFrac); }
+    if (kind === 'pat') { stPat++; store.set('tk_stat_pat', stPat); }
     if (kind === 'pt') { stPt++; store.set('tk_stat_pt', stPt); }
   }
   function renderStats() {
     document.getElementById('stAdd').textContent = stAdd;
     document.getElementById('stMul').textContent = stMul;
+    document.getElementById('stClock').textContent = stClock;
+    document.getElementById('stUnit').textContent = stUnit;
+    document.getElementById('stFrac').textContent = stFrac;
+    document.getElementById('stPat').textContent = stPat;
     document.getElementById('stPt').textContent = stPt;
     document.getElementById('stStreak').textContent = stBestStreak;
-    document.getElementById('stTotal').textContent = stAdd + stMul + stPt;
+    document.getElementById('stTotal').textContent = stAdd + stMul + stClock + stUnit + stFrac + stPat + stPt;
   }
 
   // Audio
@@ -1462,6 +1738,12 @@ html.force-landscape-ccw .stage {
       const bot = document.createElement('div'); bot.className = 'funnel-row';
       bot.append(mk('a', '가른 수', q.a), mk('q', '나머지', '?', slotId));
       f.append(top, pipe('split', '−'), bot);
+    } else if (q.kind === 'div') {
+      const top = document.createElement('div'); top.className = 'funnel-row single';
+      top.append(mk('w wide', '전체', q.total));
+      const bot = document.createElement('div'); bot.className = 'funnel-row';
+      bot.append(mk('a', '접시 수', q.plates), mk('q', '한 접시', '?', slotId));
+      f.append(top, pipe('split', '÷'), bot);
     } else {
       const top = document.createElement('div'); top.className = 'funnel-row';
       top.append(mk('g', '한 상자', q.perGroup), mk('g', '상자 수', q.groupCount));
@@ -1499,7 +1781,10 @@ html.force-landscape-ccw .stage {
       for (let i = 0; i < q.a; i++) slots[i] = { cls: 'a', mystery: false };
       for (let i = 0; i < q.b; i++) {
         if (q.a + i < slots.length) {
-          slots[q.a + i] = { cls: q.kind === 'decompose' ? 'mystery shape-sq' : 'b shape-sq', mystery: q.kind === 'decompose' };
+          slots[q.a + i] = {
+            cls: q.isSub ? 'a crossed' : (q.kind === 'decompose' ? 'mystery shape-sq' : 'b shape-sq'),
+            mystery: q.kind === 'decompose' && !q.isSub
+          };
         }
       }
       const wrap = document.createElement('div');
@@ -1596,6 +1881,18 @@ html.force-landscape-ccw .stage {
       return Math.random() < 0.7
         ? { kind: 'decompose', visual: 'hundred', a, b: 100 - a, whole: 100, answer: 100 - a, badge: '💯 100 짝꿍', bCls: 'make100', prompt: `100에서 ${a}${eul(a)} 가르면?`, msg: `와! 100 = ${a} + ${100 - a}!`, choices: makeChoices(100 - a, step, step, 95) }
         : { kind: 'compose', visual: 'hundred', a, b: 100 - a, whole: 100, answer: 100, badge: '💯 100 만들기', bCls: 'make100', prompt: `${a}${gwa(a)} ${100 - a}${eul(100 - a)} 모으면?`, msg: `100 완성! ${a} + ${100 - a} = 100!`, choices: makeChoices(100, 10, 70, 130) };
+    }
+    if (mode === 'sub10') {
+      const w = randInt(4, 10), minus = randInt(1, w - 1), left = w - minus;
+      return { kind: 'decompose', isSub: true, visual: 'ten', a: left, b: minus, whole: w, answer: left, badge: '➖ 빼기', bCls: 'decompose', prompt: `${w} − ${minus} = ?`, msg: `정답! ${w} − ${minus} = ${left}!`, choices: makeChoices(left, 1, 1, 9) };
+    }
+    if (mode === 'sub20') {
+      const w = randInt(11, 18), minus = randInt(w - 9, 9), left = w - minus;
+      return { kind: 'decompose', isSub: true, visual: 'double-ten', a: left, b: minus, whole: w, answer: left, badge: '➖ 받아내림', bCls: 'decompose', prompt: `${w} − ${minus} = ?`, msg: `대단해요! ${w} − ${minus} = ${left}!`, choices: makeChoices(left, 1, 2, 12) };
+    }
+    if (mode === 'sub100') {
+      const w = randInt(4, 9) * 10, minus = randInt(1, Math.floor(w / 10) - 1) * 10, left = w - minus;
+      return { kind: 'decompose', isSub: true, visual: 'hundred', a: left, b: minus, whole: w, answer: left, badge: '➖ 두 자리 빼기', bCls: 'decompose', prompt: `${w} − ${minus} = ?`, msg: `정답! ${w} − ${minus} = ${left}!`, choices: makeChoices(left, 10, 10, 90) };
     }
     // 1000 mode (clean step=100 or 50 distractors!)
     const big = Math.random() < 0.7;
@@ -1699,6 +1996,47 @@ html.force-landscape-ccw .stage {
   }
 
   function showMulQ() {
+    if (mulDan === -1) {
+      // Division equal sharing mode
+      const plates = randInt(2, 5);
+      const each = randInt(2, 6);
+      const total = plates * each;
+      mulQ = { kind: 'div', total, plates, answer: each, choices: makeChoices(each, 1, 1, 9) };
+      mulSolved = false;
+      mulBadge.textContent = '÷ 나누기';
+      mulPrompt.textContent = `${total} ÷ ${plates} = ?`;
+      mulFeedback.className = 'feedback-box'; mulFeedback.textContent = `${total}개를 ${plates}접시에 똑같이 나누면?`;
+      mulNextBtn.classList.add('hidden');
+      drawFunnel(mulFunnel, mulQ, 'mulSlot');
+      mulVisual.innerHTML = '';
+      const pw = document.createElement('div'); pw.className = 'plate-wrap';
+      for (let i = 0; i < plates; i++) {
+        const pl = document.createElement('div'); pl.className = 'plate';
+        const qm = document.createElement('span'); qm.className = 'plate-item q'; qm.textContent = '?';
+        pl.appendChild(qm); pw.appendChild(pl);
+      }
+      mulVisual.appendChild(pw);
+      mulChoices.innerHTML = '';
+      mulQ.choices.forEach(v => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'choice-btn'; b.textContent = v;
+        b.addEventListener('click', () => {
+          if (mulSolved) return;
+          if (v === mulQ.answer) {
+            mulSolved = true; addStar('mul'); b.classList.add('correct');
+            mulChoices.querySelectorAll('.choice-btn').forEach(x => { if (x !== b) x.classList.add('dimmed'); });
+            mulFeedback.className = 'feedback-box ok'; mulFeedback.textContent = `정답! 한 접시에 ${each}개씩!`;
+            const sl = document.getElementById('mulSlot'); if (sl) { sl.classList.add('solved'); sl.querySelector('span').textContent = each; }
+            mulVisual.querySelectorAll('.plate').forEach(pl => {
+              pl.innerHTML = '';
+              for (let k = 0; k < each; k++) { const d = document.createElement('span'); d.className = 'plate-item'; pl.appendChild(d); }
+            });
+            mulNextBtn.classList.remove('hidden'); playOk(); burstConfetti(22);
+          } else { curStreak = 0; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 350); playTry(); }
+        });
+        mulChoices.appendChild(b);
+      });
+      return;
+    }
     const per = mulDan === 0 ? randInt(2, 9) : mulDan;
     const cnt = randInt(2, 9);
     const ans = per * cnt;
@@ -1735,7 +2073,7 @@ html.force-landscape-ccw .stage {
   }
   document.querySelectorAll('#mulChips .chip').forEach(c => {
     c.addEventListener('click', () => {
-      mulDan = parseInt(c.dataset.dan, 10);
+      mulDan = c.dataset.dan === 'div' ? -1 : parseInt(c.dataset.dan, 10);
       document.querySelectorAll('#mulChips .chip').forEach(x => x.classList.toggle('active', x === c));
       showMulQ();
     });
@@ -1743,6 +2081,268 @@ html.force-landscape-ccw .stage {
   document.getElementById('mulNextBtn').addEventListener('click', showMulQ);
   document.getElementById('mulResetBtn').addEventListener('click', () => renderMulVisual(mulQ));
   showMulQ();
+
+  // ===== NEW TAB: 시계 보기 (Analog Clock SVG) =====
+  let ckMode = 'hour', ckSolved = false;
+  const ckStage = document.getElementById('ckStage');
+  const ckFeedback = document.getElementById('ckFeedback');
+  const ckChoices = document.getElementById('ckChoices');
+  const ckNextBtn = document.getElementById('ckNextBtn');
+
+  function fmtTime(h, m) {
+    return m === 0 ? `${h}시` : `${h}시 ${m}분`;
+  }
+  function renderClockSVG(h, m) {
+    const minAng = (m / 60) * 360 - 90;
+    const hrAng = ((h % 12) + m / 60) * 30 - 90;
+    const hx = 120 + Math.cos(hrAng * Math.PI / 180) * 50;
+    const hy = 120 + Math.sin(hrAng * Math.PI / 180) * 50;
+    const mx = 120 + Math.cos(minAng * Math.PI / 180) * 76;
+    const my = 120 + Math.sin(minAng * Math.PI / 180) * 76;
+    let ticks = '';
+    for (let i = 0; i < 60; i++) {
+      const a = (i * 6 - 90) * Math.PI / 180;
+      const r1 = i % 5 === 0 ? 86 : 91, r2 = 96;
+      ticks += `<line x1="${(120 + Math.cos(a) * r1).toFixed(1)}" y1="${(120 + Math.sin(a) * r1).toFixed(1)}" x2="${(120 + Math.cos(a) * r2).toFixed(1)}" y2="${(120 + Math.sin(a) * r2).toFixed(1)}" stroke="${i % 5 === 0 ? '#1F2636' : '#94A3B8'}" stroke-width="${i % 5 === 0 ? 3 : 1.5}" stroke-linecap="round"/>`;
+    }
+    let nums = '';
+    for (let n = 1; n <= 12; n++) {
+      const a = (n * 30 - 90) * Math.PI / 180;
+      nums += `<text x="${(120 + Math.cos(a) * 72).toFixed(1)}" y="${(120 + Math.sin(a) * 72 + 6).toFixed(1)}" text-anchor="middle" font-family="Jua,sans-serif" font-size="18" fill="#1F2636">${n}</text>`;
+    }
+    ckStage.innerHTML = `<svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="106" fill="#FFFFFF" stroke="#2A8CFF" stroke-width="8"/>${ticks}${nums}<line x1="120" y1="120" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="#2A8CFF" stroke-width="6" stroke-linecap="round"/><line x1="120" y1="120" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="#FF6B4A" stroke-width="9" stroke-linecap="round"/><circle cx="120" cy="120" r="8" fill="#1F2636"/></svg>`;
+  }
+  function showClockQ() {
+    ckSolved = false;
+    const h = randInt(1, 12);
+    const m = ckMode === 'hour' ? 0 : (ckMode === 'half' ? 30 : pick([5,10,15,20,25,35,40,45,50,55]));
+    const ans = fmtTime(h, m);
+    renderClockSVG(h, m);
+    ckFeedback.className = 'feedback-box'; ckFeedback.textContent = '시계 바늘을 읽어 보세요!';
+    ckNextBtn.classList.add('hidden');
+    const opts = new Set([ans]);
+    while (opts.size < 4) {
+      const hh = randInt(1, 12);
+      const mm = ckMode === 'hour' ? 0 : (ckMode === 'half' ? pick([0, 30]) : pick([0,5,10,15,20,25,30,35,40,45,50,55]));
+      opts.add(fmtTime(hh, mm));
+    }
+    ckChoices.innerHTML = '';
+    shuffle(Array.from(opts)).forEach(txt => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'choice-btn';
+      b.style.fontSize = 'clamp(16px, 3.6vmin, 28px)'; b.textContent = txt;
+      b.addEventListener('click', () => {
+        if (ckSolved) return;
+        if (txt === ans) {
+          ckSolved = true; addStar('clock'); b.classList.add('correct');
+          ckChoices.querySelectorAll('.choice-btn').forEach(x => { if (x !== b) x.classList.add('dimmed'); });
+          ckFeedback.className = 'feedback-box ok'; ckFeedback.textContent = `정답! ${ans}예요!`;
+          ckNextBtn.classList.remove('hidden'); playOk(); burstConfetti(20);
+        } else { curStreak = 0; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 350); playTry(); }
+      });
+      ckChoices.appendChild(b);
+    });
+  }
+  document.querySelectorAll('#clockChips .chip').forEach(c => c.addEventListener('click', () => {
+    ckMode = c.dataset.ck;
+    document.querySelectorAll('#clockChips .chip').forEach(x => x.classList.toggle('active', x === c));
+    showClockQ();
+  }));
+  ckNextBtn.addEventListener('click', showClockQ);
+  showClockQ();
+
+  // ===== NEW TAB: 돈·길이 (Korean Money & cm Ruler) =====
+  let unMode = 'money', unSolved = false;
+  const unStage = document.getElementById('unStage');
+  const unBadge = document.getElementById('unBadge');
+  const unPrompt = document.getElementById('unPrompt');
+  const unHint = document.getElementById('unHint');
+  const unFeedback = document.getElementById('unFeedback');
+  const unChoices = document.getElementById('unChoices');
+  const unNextBtn = document.getElementById('unNextBtn');
+
+  function showUnitQ() {
+    unSolved = false; unNextBtn.classList.add('hidden');
+    unFeedback.className = 'feedback-box'; unFeedback.textContent = '정답을 골라 보세요!';
+    let ans = 0, choices = [], fmt = (v) => v;
+    if (unMode === 'money') {
+      unBadge.textContent = '💰 돈 계산'; unPrompt.textContent = '모두 얼마일까요?'; unHint.textContent = '큰 돈부터 차례대로 더해 봐요!';
+      const items = [];
+      const b1000 = randInt(0, 2);
+      const b5000 = Math.random() < 0.35 ? 1 : 0;
+      const c500 = randInt(0, 2);
+      const c100 = randInt(1, 3);
+      const c50 = Math.random() < 0.4 ? 1 : 0;
+      if (b5000) items.push({ t: 'bill', cls: 'b5000', v: 5000, lbl: '오천원' });
+      for (let i = 0; i < b1000; i++) items.push({ t: 'bill', cls: 'b1000', v: 1000, lbl: '천원' });
+      for (let i = 0; i < c500; i++) items.push({ t: 'coin', cls: 'c500', v: 500, lbl: '500' });
+      for (let i = 0; i < c100; i++) items.push({ t: 'coin', cls: 'c100', v: 100, lbl: '100' });
+      if (c50) items.push({ t: 'coin', cls: 'c50', v: 50, lbl: '50' });
+      ans = items.reduce((s, x) => s + x.v, 0);
+      unStage.innerHTML = `<div class="money-wrap">${items.map(x => x.t === 'bill' ? `<span class="bill ${x.cls}"><small>한국은행</small><span>${x.v.toLocaleString()}</span></span>` : `<span class="coin ${x.cls}">${x.lbl}</span>`).join('')}</div>`;
+      choices = makeChoices(ans, c50 ? 50 : 100, 100, 12000);
+      fmt = (v) => `${v.toLocaleString()}원`;
+    } else {
+      unBadge.textContent = '📏 길이 재기'; unPrompt.textContent = '연필은 몇 cm일까요?'; unHint.textContent = '0에서 시작하지 않을 때는 끝 − 시작!';
+      const start = Math.random() < 0.5 ? 0 : randInt(1, 4);
+      const len = randInt(3, 9);
+      const end = start + len;
+      ans = len;
+      let ticks = '';
+      for (let i = 0; i <= 14; i++) {
+        const x = 22 + i * 26;
+        ticks += `<line x1="${x}" y1="90" x2="${x}" y2="112" stroke="#1F2636" stroke-width="2.5"/><text x="${x}" y="132" text-anchor="middle" font-family="Jua,sans-serif" font-size="14" fill="#1F2636">${i}</text>`;
+        if (i < 14) ticks += `<line x1="${x + 13}" y1="90" x2="${x + 13}" y2="103" stroke="#64748B" stroke-width="1.5"/>`;
+      }
+      const px1 = 22 + start * 26, pw = len * 26 - 16;
+      unStage.innerHTML = `<svg viewBox="0 0 400 155"><g><rect x="${px1}" y="42" width="${pw}" height="28" rx="4" fill="#FFBE2E" stroke="#92400E" stroke-width="2"/><polygon points="${px1 + pw},42 ${px1 + pw + 16},56 ${px1 + pw},70" fill="#FDE68A" stroke="#92400E" stroke-width="2"/><polygon points="${px1 + pw + 10},51 ${px1 + pw + 16},56 ${px1 + pw + 10},61" fill="#1F2636"/></g><line x1="${px1}" y1="70" x2="${px1}" y2="90" stroke="#FF6B4A" stroke-width="2.5" stroke-dasharray="4 3"/><line x1="${px1 + len * 26}" y1="56" x2="${px1 + len * 26}" y2="90" stroke="#FF6B4A" stroke-width="2.5" stroke-dasharray="4 3"/><rect x="10" y="90" width="380" height="52" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="2.5"/>${ticks}</svg>`;
+      choices = makeChoices(ans, 1, 1, 13);
+      fmt = (v) => `${v} cm`;
+    }
+    unChoices.innerHTML = '';
+    choices.forEach(v => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'choice-btn';
+      b.style.fontSize = 'clamp(16px, 3.6vmin, 28px)'; b.textContent = fmt(v);
+      b.addEventListener('click', () => {
+        if (unSolved) return;
+        if (v === ans) {
+          unSolved = true; addStar('unit'); b.classList.add('correct');
+          unChoices.querySelectorAll('.choice-btn').forEach(x => { if (x !== b) x.classList.add('dimmed'); });
+          unFeedback.className = 'feedback-box ok'; unFeedback.textContent = `정답! ${fmt(ans)}!`;
+          unNextBtn.classList.remove('hidden'); playOk(); burstConfetti(22);
+        } else { curStreak = 0; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 350); playTry(); }
+      });
+      unChoices.appendChild(b);
+    });
+  }
+  document.querySelectorAll('#unitChips .chip').forEach(c => c.addEventListener('click', () => {
+    unMode = c.dataset.un;
+    document.querySelectorAll('#unitChips .chip').forEach(x => x.classList.toggle('active', x === c));
+    showUnitQ();
+  }));
+  unNextBtn.addEventListener('click', showUnitQ);
+  showUnitQ();
+
+  // ===== NEW TAB: 분수 (Pizza Pie & Chocolate Bar) =====
+  let frMode = 'pie', frSolved = false;
+  const frStage = document.getElementById('frStage');
+  const frFeedback = document.getElementById('frFeedback');
+  const frChoices = document.getElementById('frChoices');
+  const frNextBtn = document.getElementById('frNextBtn');
+
+  function showFracQ() {
+    frSolved = false; frNextBtn.classList.add('hidden');
+    frFeedback.className = 'feedback-box'; frFeedback.textContent = '알맞은 분수를 골라 보세요!';
+    const den = pick([2, 3, 4, 5, 6, 8]);
+    const num = randInt(1, den - 1);
+    const ansKey = `${num}/${den}`;
+    if (frMode === 'pie') {
+      let slices = '';
+      for (let i = 0; i < den; i++) {
+        const a1 = (i / den) * Math.PI * 2 - Math.PI / 2;
+        const a2 = ((i + 1) / den) * Math.PI * 2 - Math.PI / 2;
+        const x1 = 110 + Math.cos(a1) * 90, y1 = 110 + Math.sin(a1) * 90;
+        const x2 = 110 + Math.cos(a2) * 90, y2 = 110 + Math.sin(a2) * 90;
+        const la = a2 - a1 > Math.PI ? 1 : 0;
+        const col = i < num ? '#FF6B4A' : '#F1F5F9';
+        slices += `<path d="M110,110 L${x1.toFixed(1)},${y1.toFixed(1)} A90,90 0 ${la},1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${col}" stroke="#1F2636" stroke-width="3"/>`;
+      }
+      frStage.innerHTML = `<svg viewBox="0 0 220 220">${slices}</svg>`;
+    } else {
+      const w = 320 / den;
+      let bars = '';
+      for (let i = 0; i < den; i++) {
+        bars += `<rect x="${20 + i * w}" y="45" width="${w}" height="70" fill="${i < num ? '#2A8CFF' : '#F1F5F9'}" stroke="#1F2636" stroke-width="3"/>`;
+      }
+      frStage.innerHTML = `<svg viewBox="0 0 360 160">${bars}</svg>`;
+    }
+    const opts = new Map([[ansKey, [num, den]]]);
+    while (opts.size < 4) {
+      const d = pick([2, 3, 4, 5, 6, 8]);
+      const n = randInt(1, d - 1);
+      opts.set(`${n}/${d}`, [n, d]);
+    }
+    frChoices.innerHTML = '';
+    shuffle(Array.from(opts.entries())).forEach(([k, [n, d]]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'choice-btn';
+      b.style.fontSize = 'clamp(18px, 4vmin, 30px)';
+      b.innerHTML = `<span class="frac-stack"><span class="f-num">${n}</span><span class="f-den">${d}</span></span>`;
+      b.addEventListener('click', () => {
+        if (frSolved) return;
+        if (k === ansKey) {
+          frSolved = true; addStar('frac'); b.classList.add('correct');
+          frChoices.querySelectorAll('.choice-btn').forEach(x => { if (x !== b) x.classList.add('dimmed'); });
+          frFeedback.className = 'feedback-box ok'; frFeedback.textContent = `정답! ${d}조각 중 ${n}조각 (${d}분의 ${n})!`;
+          frNextBtn.classList.remove('hidden'); playOk(); burstConfetti(22);
+        } else { curStreak = 0; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 350); playTry(); }
+      });
+      frChoices.appendChild(b);
+    });
+  }
+  document.querySelectorAll('#fracChips .chip').forEach(c => c.addEventListener('click', () => {
+    frMode = c.dataset.fr;
+    document.querySelectorAll('#fracChips .chip').forEach(x => x.classList.toggle('active', x === c));
+    showFracQ();
+  }));
+  frNextBtn.addEventListener('click', showFracQ);
+  showFracQ();
+
+  // ===== NEW TAB: 규칙 찾기 (Shape & Skip-Counting Patterns) =====
+  let patMode = 'shape', patSolved = false;
+  const patStage = document.getElementById('patStage');
+  const patFeedback = document.getElementById('patFeedback');
+  const patChoices = document.getElementById('patChoices');
+  const patNextBtn = document.getElementById('patNextBtn');
+
+  function showPatQ() {
+    patSolved = false; patNextBtn.classList.add('hidden');
+    patFeedback.className = 'feedback-box'; patFeedback.textContent = '규칙을 찾아 눌러 보세요!';
+    let seq = [], ans = '', opts = [];
+    if (patMode === 'shape') {
+      const shapes = ['🔴','🟦','🔺','⭐','💚','🟡'];
+      const unit = shuffle(shapes).slice(0, Math.random() < 0.5 ? 2 : 3);
+      const len = 6;
+      const qIdx = randInt(3, len - 1);
+      for (let i = 0; i < len; i++) seq.push(unit[i % unit.length]);
+      ans = seq[qIdx];
+      patStage.innerHTML = `<div class="pat-row">${seq.map((s, i) => `<span class="pat-cell ${i === qIdx ? 'qmark' : ''}">${i === qIdx ? '?' : s}</span>`).join('')}</div>`;
+      opts = shuffle(Array.from(new Set([ans, ...shuffle(shapes).slice(0, 3)]))).slice(0, 4);
+      if (!opts.includes(ans)) opts[0] = ans;
+      opts = shuffle(opts);
+    } else {
+      const step = pick([2, 3, 4, 5, 10]);
+      const start = step === 10 ? randInt(1, 4) * 10 : randInt(1, 15);
+      const qIdx = randInt(2, 4);
+      for (let i = 0; i < 5; i++) seq.push(start + i * step);
+      ans = String(seq[qIdx]);
+      patStage.innerHTML = `<div class="pat-row">${seq.map((s, i) => `<span class="pat-cell ${i === qIdx ? 'qmark' : ''}">${i === qIdx ? '?' : s}</span>`).join('')}</div>`;
+      opts = makeChoices(seq[qIdx], step, 1, 120).map(String);
+    }
+    patChoices.innerHTML = '';
+    opts.forEach(txt => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'choice-btn';
+      b.style.fontSize = patMode === 'shape' ? 'clamp(28px, 6vmin, 44px)' : 'clamp(24px, 5.6vmin, 42px)';
+      b.textContent = txt;
+      b.addEventListener('click', () => {
+        if (patSolved) return;
+        if (txt === ans) {
+          patSolved = true; addStar('pat'); b.classList.add('correct');
+          patChoices.querySelectorAll('.choice-btn').forEach(x => { if (x !== b) x.classList.add('dimmed'); });
+          const qCell = patStage.querySelector('.qmark');
+          if (qCell) { qCell.classList.remove('qmark'); qCell.textContent = ans; }
+          patFeedback.className = 'feedback-box ok'; patFeedback.textContent = `정답! ${ans}! 규칙을 찾았어요!`;
+          patNextBtn.classList.remove('hidden'); playOk(); burstConfetti(20);
+        } else { curStreak = 0; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 350); playTry(); }
+      });
+      patChoices.appendChild(b);
+    });
+  }
+  document.querySelectorAll('#patChips .chip').forEach(c => c.addEventListener('click', () => {
+    patMode = c.dataset.ptm;
+    document.querySelectorAll('#patChips .chip').forEach(x => x.classList.toggle('active', x === c));
+    showPatQ();
+  }));
+  patNextBtn.addEventListener('click', showPatQ);
+  showPatQ();
 
   // ===== TAB 3: 칠교놀이 (Interactive 7-piece Tangram!) =====
   // Centered polygon defs in unit=100 space (standard 200x200 tangram dissection)
@@ -2188,8 +2788,8 @@ html.force-landscape-ccw .stage {
   document.getElementById('askResetStats').addEventListener('click', () => document.getElementById('confirmResetStats').classList.add('show'));
   document.getElementById('cancelResetStats').addEventListener('click', () => document.getElementById('confirmResetStats').classList.remove('show'));
   document.getElementById('yesResetStats').addEventListener('click', () => {
-    ['tk_stat_add','tk_stat_mul','tk_stat_pt','tk_stat_streak'].forEach(k => store.del(k));
-    stAdd = stMul = stPt = stBestStreak = curStreak = 0;
+    ['tk_stat_add','tk_stat_mul','tk_stat_clock','tk_stat_unit','tk_stat_frac','tk_stat_pat','tk_stat_pt','tk_stat_streak'].forEach(k => store.del(k));
+    stAdd = stMul = stClock = stUnit = stFrac = stPat = stPt = stBestStreak = curStreak = 0;
     document.getElementById('confirmResetStats').classList.remove('show');
     renderStats();
   });

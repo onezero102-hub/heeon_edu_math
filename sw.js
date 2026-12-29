@@ -1,4 +1,4 @@
-const CACHE_NAME = 'toktok-math-v4';
+const CACHE_NAME = 'toktok-math-v5';
 const ASSETS = [
   './manifest.json',
   './icon-180.png',
