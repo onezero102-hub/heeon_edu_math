@@ -462,14 +462,14 @@ body[data-theme="geo"]   .bg-scene .sc-geo,
 body[data-theme="life"]  .bg-scene .sc-life,
 body[data-theme="stats"] .bg-scene .sc-stats { opacity: 1; }
 
-/* Panels */
+/* Panels: airy translucent white so hills/clouds shine softly right through! */
 .panel {
-  background: rgba(255, 255, 255, 0.90);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(255, 255, 255, 0.52);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
   border-radius: clamp(16px, 2.4vmin, 24px);
-  border: 2px solid var(--surface-ledge);
-  box-shadow: 0 4px 0 var(--surface-ledge), 0 8px 20px var(--shadow);
+  border: 2px solid rgba(255, 255, 255, 0.82);
+  box-shadow: 0 4px 0 rgba(20, 23, 31, 0.06), 0 8px 20px rgba(20, 23, 31, 0.05);
   padding: clamp(6px, 1.4vmin, 12px);
   min-width: 0;
   min-height: 0;
@@ -537,7 +537,7 @@ body[data-theme="stats"] .bg-scene .sc-stats { opacity: 1; }
 }
 
 .funnel-box {
-  background: var(--surface-soft);
+  background: rgba(255, 255, 255, 0.34);
   border-radius: 14px;
   padding: 6px;
   display: flex;
@@ -641,7 +641,7 @@ body[data-theme="stats"] .bg-scene .sc-stats { opacity: 1; }
 }
 
 .visual-stage {
-  background: var(--surface-soft);
+  background: rgba(255, 255, 255, 0.34);
   border-radius: 14px;
   padding: clamp(6px, 1.2vmin, 10px);
   display: flex;
@@ -1024,7 +1024,7 @@ body[data-theme="stats"] .bg-scene .sc-stats { opacity: 1; }
   min-height: clamp(38px, 7vmin, 52px);
   border-radius: 14px;
   padding: 5px 10px;
-  background: var(--surface-soft);
+  background: rgba(255, 255, 255, 0.92);
   color: var(--ink);
   display: flex;
   align-items: center;
@@ -1098,7 +1098,7 @@ body[data-theme="stats"] .bg-scene .sc-stats { opacity: 1; }
 }
 .tangram-board {
   position: relative;
-  background: var(--surface-soft);
+  background: rgba(255, 255, 255, 0.25);
   border-radius: 14px;
   overflow: hidden;
   display: flex;
@@ -1159,7 +1159,7 @@ body[data-theme="stats"] .bg-scene .sc-stats { opacity: 1; }
   gap: 8px;
 }
 .solid-canvas-wrap {
-  background: var(--surface-soft);
+  background: rgba(255, 255, 255, 0.34);
   border-radius: 14px;
   position: relative;
   display: flex;
@@ -1403,7 +1403,7 @@ body[data-theme="stats"] .bg-scene .sc-stats { opacity: 1; }
 .single-stage {
   flex: 1;
   min-height: 0;
-  background: var(--surface-soft);
+  background: rgba(255, 255, 255, 0.34);
   border-radius: 14px;
   display: flex;
   align-items: center;
@@ -3026,19 +3026,19 @@ body[data-theme="stats"] .bg-scene .sc-stats { opacity: 1; }
       // Cute geometric faces inside each tangram friend (Reference #1 & #2 vibe!)
       const faces = [
         // 0 big tri (coral) - happy squint smile
-        `<g transform="translate(0,${(6 * sc).toFixed(1)}) scale(${(sc * 1.15).toFixed(2)})" pointer-events="none"><path d="M-18,-2 Q-11,-10 -4,-2" fill="none" stroke="#14171F" stroke-width="3.6" stroke-linecap="round"/><path d="M4,-2 Q11,-10 18,-2" fill="none" stroke="#14171F" stroke-width="3.6" stroke-linecap="round"/><path d="M-10,8 Q0,17 10,8" fill="none" stroke="#14171F" stroke-width="3.4" stroke-linecap="round"/></g>`,
+        `<g transform="translate(0,${(-10 * sc).toFixed(1)}) scale(${(sc * 1.1).toFixed(2)})" pointer-events="none"><path d="M-18,-2 Q-11,-10 -4,-2" fill="none" stroke="#14171F" stroke-width="3.6" stroke-linecap="round"/><path d="M4,-2 Q11,-10 18,-2" fill="none" stroke="#14171F" stroke-width="3.6" stroke-linecap="round"/><path d="M-10,8 Q0,17 10,8" fill="none" stroke="#14171F" stroke-width="3.4" stroke-linecap="round"/></g>`,
         // 1 big tri (blue) - quirky circle+square eyes (Ref #1 lightning buddy!)
-        `<g transform="translate(${(-6 * sc).toFixed(1)},0) scale(${(sc * 1.05).toFixed(2)})" pointer-events="none"><circle cx="-10" cy="-4" r="9.5" fill="#FFFFFF"/><circle cx="-10" cy="-4" r="4.2" fill="#14171F"/><rect x="2" y="-13" width="18" height="18" rx="3" fill="#FFFFFF"/><circle cx="11" cy="-4" r="4.2" fill="#14171F"/></g>`,
+        `<g transform="translate(${(-10 * sc).toFixed(1)},0) scale(${(sc * 1.02).toFixed(2)})" pointer-events="none"><circle cx="-10" cy="-2" r="9.2" fill="#FFFFFF"/><circle cx="-10" cy="-2" r="4.2" fill="#14171F"/><rect x="2" y="-11" width="17" height="17" rx="3" fill="#FFFFFF"/><circle cx="10.5" cy="-2.5" r="4.2" fill="#14171F"/></g>`,
         // 2 med tri (amber) - wink + cheeky grin
-        `<g transform="translate(${(-6 * sc).toFixed(1)},${(6 * sc).toFixed(1)}) scale(${(sc * 0.92).toFixed(2)})" pointer-events="none"><circle cx="-10" cy="-4" r="7.5" fill="#FFFFFF"/><circle cx="-9" cy="-4" r="3.6" fill="#14171F"/><path d="M3,-3 Q9,-10 15,-3" fill="none" stroke="#14171F" stroke-width="3.2" stroke-linecap="round"/><path d="M-8,8 Q2,16 12,8" fill="none" stroke="#14171F" stroke-width="3.2" stroke-linecap="round"/></g>`,
-        // 3 small tri (green) - curious big round eyes
-        `<g transform="translate(${(4 * sc).toFixed(1)},0) scale(${(sc * 0.72).toFixed(2)})" pointer-events="none"><circle cx="-8" cy="-2" r="7.5" fill="#FFFFFF"/><circle cx="-7" cy="-2" r="3.8" fill="#14171F"/><circle cx="8" cy="-2" r="7.5" fill="#FFFFFF"/><circle cx="9" cy="-2" r="3.8" fill="#14171F"/></g>`,
-        // 4 small tri (purple) - sleepy peaceful smile
-        `<g transform="translate(0,${(4 * sc).toFixed(1)}) scale(${(sc * 0.72).toFixed(2)})" pointer-events="none"><path d="M-15,-2 Q-9,5 -3,-2" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/><path d="M3,-2 Q9,5 15,-2" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/><path d="M-7,8 Q0,14 7,8" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/></g>`,
-        // 5 square (pink) - wink + sparkle! (Ref #1 pink arch!)
-        `<g transform="scale(${(sc * 0.92).toFixed(2)})" pointer-events="none"><path d="M-16,-4 Q-10,-12 -4,-4" fill="none" stroke="#14171F" stroke-width="3.5" stroke-linecap="round"/><circle cx="10" cy="-4" r="8" fill="#FFFFFF"/><circle cx="10" cy="-4" r="3.8" fill="#14171F"/><path d="M-9,9 Q0,17 9,9" fill="none" stroke="#14171F" stroke-width="3.2" stroke-linecap="round"/><path d="M18,-18 L20,-13 L25,-11 L20,-9 L18,-4 L16,-9 L11,-11 L16,-13 Z" fill="#FFFFFF"/></g>`,
+        `<g transform="translate(${(10 * sc).toFixed(1)},${(10 * sc).toFixed(1)}) scale(${(sc * 0.85).toFixed(2)})" pointer-events="none"><circle cx="-9" cy="-4" r="7.2" fill="#FFFFFF"/><circle cx="-8" cy="-4" r="3.4" fill="#14171F"/><path d="M3,-3 Q9,-10 15,-3" fill="none" stroke="#14171F" stroke-width="3.2" stroke-linecap="round"/><path d="M-7,7 Q2,15 11,7" fill="none" stroke="#14171F" stroke-width="3.2" stroke-linecap="round"/></g>`,
+        // 3 small tri (green) - centered curious round eyes
+        `<g transform="translate(${(6 * sc).toFixed(1)},0) scale(${(sc * 0.58).toFixed(2)})" pointer-events="none"><circle cx="-8" cy="0" r="7.5" fill="#FFFFFF"/><circle cx="-7" cy="0" r="3.8" fill="#14171F"/><circle cx="8" cy="0" r="7.5" fill="#FFFFFF"/><circle cx="9" cy="0" r="3.8" fill="#14171F"/></g>`,
+        // 4 small tri (purple) - sleepy peaceful smile centered
+        `<g transform="translate(0,${(6 * sc).toFixed(1)}) scale(${(sc * 0.6).toFixed(2)})" pointer-events="none"><path d="M-15,-2 Q-9,5 -3,-2" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><path d="M3,-2 Q9,5 15,-2" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><path d="M-7,8 Q0,14 7,8" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/></g>`,
+        // 5 square (pink) - wink + sparkle off to corner! (Ref #1 pink arch!)
+        `<g transform="scale(${(sc * 0.9).toFixed(2)})" pointer-events="none"><path d="M-16,-3 Q-10,-11 -4,-3" fill="none" stroke="#14171F" stroke-width="3.5" stroke-linecap="round"/><circle cx="9" cy="-3" r="7.8" fill="#FFFFFF"/><circle cx="9" cy="-3" r="3.6" fill="#14171F"/><path d="M-9,10 Q0,18 9,10" fill="none" stroke="#14171F" stroke-width="3.2" stroke-linecap="round"/><path d="M18,-23 L20,-17 L26,-15 L20,-13 L18,-7 L16,-13 L10,-15 L16,-17 Z" fill="#FFFFFF"/></g>`,
         // 6 parallelogram (teal) - cool wide eyes
-        `<g transform="scale(${(sc * 0.88).toFixed(2)})" pointer-events="none"><circle cx="-9" cy="-2" r="7.2" fill="#FFFFFF"/><circle cx="-7" cy="-2" r="3.5" fill="#14171F"/><circle cx="9" cy="-2" r="7.2" fill="#FFFFFF"/><circle cx="11" cy="-2" r="3.5" fill="#14171F"/><rect x="-7" y="9" width="14" height="3.6" rx="1.8" fill="#14171F"/></g>`
+        `<g transform="scale(${(sc * 0.86).toFixed(2)})" pointer-events="none"><circle cx="-9" cy="-2" r="7.2" fill="#FFFFFF"/><circle cx="-7" cy="-2" r="3.5" fill="#14171F"/><circle cx="9" cy="-2" r="7.2" fill="#FFFFFF"/><circle cx="11" cy="-2" r="3.5" fill="#14171F"/><rect x="-7" y="9" width="14" height="3.6" rx="1.8" fill="#14171F"/></g>`
       ];
       const faceWrap = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       faceWrap.setAttribute('pointer-events', 'none');
