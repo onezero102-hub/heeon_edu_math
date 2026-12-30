@@ -183,36 +183,82 @@ html.force-landscape-ccw .stage {
   position: relative;
   overflow: hidden;
   border: none;
-  border-radius: 26px;
+  border-radius: clamp(18px, 3vmin, 26px);
   color: #FFFFFF;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: clamp(14px, 2.4vmin, 22px) clamp(10px, 1.6vmin, 16px) clamp(12px, 2vmin, 18px);
+  padding: clamp(10px, 2vmin, 20px) clamp(8px, 1.5vmin, 16px) clamp(10px, 1.8vmin, 18px);
+  gap: clamp(2px, 0.8vmin, 6px);
   transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1);
   min-width: 0;
   min-height: 0;
   text-align: center;
 }
 .home-card:active { transform: scale(0.96); }
-/* Suntera-style 2-tone playful sky bands + cute rounded character body */
+/* Suntera-style 2-tone playful sky bands + cute rounded character body (aspect-ratio safe!) */
 .home-card.c-num  { background: #FFB3D1; } /* Baby pink top sky */
 .home-card.c-geo  { background: #FFE84D; } /* Lemon yellow top sky */
 .home-card.c-life { background: #C8B6FF; } /* Soft lavender top sky */
 .home-card.c-sci  { background: #FFE0EC; } /* Blush pink top sky */
-.home-card .hc-char {
+.home-card .hc-body {
   position: absolute;
-  inset: 0;
+  left: -14%;
+  right: -14%;
+  bottom: -2%;
+  top: 22%;
+  pointer-events: none;
+  z-index: 0;
+}
+.home-card.c-geo .hc-body  { background: #00A859; border-radius: 52% 52% 0 0 / 48% 48% 0 0; top: 18%; }
+.home-card.c-life .hc-body { background: #F59E0B; border-radius: 52% 52% 0 0 / 56% 56% 0 0; top: 16%; }
+.home-card.c-sci .hc-body  { background: #3D9E99; border-radius: 52% 52% 0 0 / 42% 42% 0 0; top: 20%; }
+.home-card.c-num .hc-body  {
+  left: 0;
+  right: 0;
+  top: 12%;
+  bottom: -2%;
+  display: flex;
+  flex-direction: column;
+}
+.home-card.c-num .hc-cloud-top {
+  width: 100%;
+  height: 28%;
+  min-height: 26px;
+  max-height: 92px;
+  display: block;
+  flex-shrink: 0;
+}
+.home-card.c-num .hc-cloud-fill {
+  flex: 1;
+  background: #FF511C;
+  margin-top: -2px;
+}
+.home-card .hc-face-stage {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.home-card .hc-face {
   width: 100%;
   height: 100%;
-  pointer-events: none;
+  max-width: 210px;
+  max-height: 190px;
   display: block;
+  overflow: visible;
 }
 .home-card .hc-top {
   position: relative;
-  z-index: 2;
+  z-index: 3;
+  flex-shrink: 0;
   width: 100%;
   display: flex;
   align-items: center;
@@ -233,18 +279,19 @@ html.force-landscape-ccw .stage {
 .home-card.c-sci .hc-dot  { background: #3D9E99; }
 .home-card .hc-bottom {
   position: relative;
-  z-index: 2;
+  z-index: 3;
+  flex-shrink: 0;
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: clamp(4px, 1vmin, 8px);
 }
 .home-card .hc-title {
   font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
   font-weight: 900;
   letter-spacing: -0.035em;
-  font-size: clamp(22px, 4.6vmin, 34px);
+  font-size: clamp(18px, 4.4vmin, 34px);
   line-height: 1.05;
   color: #FFFFFF;
 }
@@ -252,17 +299,23 @@ html.force-landscape-ccw .stage {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 4px;
+  gap: 3px;
 }
 .home-card .hc-pill {
   background: rgba(255, 255, 255, 0.28);
   color: #FFFFFF;
-  border-radius: 8px;
-  padding: 3px 8px;
-  font-size: clamp(10px, 1.7vmin, 12px);
+  border-radius: 7px;
+  padding: 2px 7px;
+  font-size: clamp(9px, 1.7vmin, 12px);
   font-weight: 800;
   letter-spacing: -0.01em;
   white-space: nowrap;
+}
+@media (max-height: 460px) {
+  .home-card { padding: 8px 8px 9px; border-radius: 18px; }
+  .home-card .hc-dot { width: 20px; height: 20px; font-size: 11px; }
+  .home-card .hc-pills { gap: 2px; }
+  .home-card .hc-pill { padding: 1px 5px; }
 }
 .home-card .hc-pill.pop {
   background: #FFE84D;
@@ -1333,22 +1386,27 @@ html.force-landscape-ccw .stage {
     </div>
   </header>
 
-  <!-- HOME: Suntera / Headspace inspired 4-card flat character poster! -->
+  <!-- HOME: Suntera / Headspace inspired 4-card flat character poster (aspect-ratio safe!) -->
   <section class="view active" id="view-home">
     <div class="home-grid">
       <button type="button" class="home-card c-num" data-group="num">
-        <svg class="hc-char" viewBox="0 0 220 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-          <path d="M-20,360 L-20,130 C-15,98 18,95 36,108 C46,72 88,65 110,90 C134,64 176,72 186,108 C206,96 238,100 240,132 L240,360 Z" fill="#FF511C"/>
-          <!-- Big joyful eyes -->
-          <path d="M58,154 A22,22 0 0,1 102,154 Z" fill="#FFFFFF"/>
-          <path d="M118,154 A22,22 0 0,1 162,154 Z" fill="#FFFFFF"/>
-          <circle cx="84" cy="148" r="8" fill="#14171F"/>
-          <circle cx="144" cy="148" r="8" fill="#14171F"/>
-          <!-- Happy grin with one tiny tooth -->
-          <path d="M84,168 Q110,206 136,168 Z" fill="#14171F"/>
-          <rect x="103" y="168" width="14" height="10" rx="2" fill="#FFFFFF"/>
-        </svg>
+        <div class="hc-body" aria-hidden="true">
+          <svg class="hc-cloud-top" viewBox="0 0 240 100" preserveAspectRatio="none"><path d="M0,100 L0,58 C12,26 42,24 58,46 C72,6 108,4 120,30 C132,4 168,6 182,46 C198,24 228,26 240,58 L240,100 Z" fill="#FF511C"/></svg>
+          <div class="hc-cloud-fill"></div>
+        </div>
         <div class="hc-top"><span class="hc-brand">01</span><span class="hc-dot">+</span></div>
+        <div class="hc-face-stage" aria-hidden="true">
+          <svg class="hc-face" viewBox="0 0 200 130" preserveAspectRatio="xMidYMid meet">
+            <!-- Big joyful eyes -->
+            <path d="M40,62 A24,24 0 0,1 88,62 Z" fill="#FFFFFF"/>
+            <path d="M112,62 A24,24 0 0,1 160,62 Z" fill="#FFFFFF"/>
+            <circle cx="68" cy="56" r="8.5" fill="#14171F"/>
+            <circle cx="140" cy="56" r="8.5" fill="#14171F"/>
+            <!-- Happy grin with one tiny tooth -->
+            <path d="M72,76 Q100,118 128,76 Z" fill="#14171F"/>
+            <rect x="92" y="76" width="16" height="11" rx="2.5" fill="#FFFFFF"/>
+          </svg>
+        </div>
         <div class="hc-bottom">
           <span class="hc-title">수 놀이</span>
           <div class="hc-pills"><span class="hc-pill pop">더하기</span><span class="hc-pill">빼기</span><span class="hc-pill">구구단</span><span class="hc-pill">나누기</span></div>
@@ -1356,21 +1414,23 @@ html.force-landscape-ccw .stage {
       </button>
 
       <button type="button" class="home-card c-geo" data-group="geo">
-        <svg class="hc-char" viewBox="0 0 220 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-          <path d="M-20,360 L-20,168 C22,62 84,48 110,48 C136,48 198,62 240,168 L240,360 Z" fill="#00A859"/>
-          <!-- Cute sweatband -->
-          <path d="M52,98 Q110,80 168,98 L174,116 Q110,98 46,116 Z" fill="#FFFFFF"/>
-          <path d="M49,106 Q110,88 171,106" stroke="#FF6FAE" stroke-width="5" fill="none"/>
-          <!-- Big round eyes -->
-          <circle cx="84" cy="150" r="20" fill="#FFFFFF"/>
-          <circle cx="136" cy="150" r="20" fill="#FFFFFF"/>
-          <circle cx="84" cy="150" r="11" fill="#14171F"/>
-          <circle cx="136" cy="150" r="11" fill="#14171F"/>
-          <rect x="92" y="180" width="36" height="9" rx="4.5" fill="#14171F"/>
-          <!-- Blue teardrop accent -->
-          <path d="M174,118 C174,118 186,136 186,144 A12,12 0 0,1 162,144 C162,136 174,118 174,118 Z" fill="#1491F2"/>
-        </svg>
+        <div class="hc-body" aria-hidden="true"></div>
         <div class="hc-top"><span class="hc-brand">02</span><span class="hc-dot">▲</span></div>
+        <div class="hc-face-stage" aria-hidden="true">
+          <svg class="hc-face" viewBox="0 0 200 155" preserveAspectRatio="xMidYMid meet">
+            <!-- Cute sweatband -->
+            <path d="M36,24 Q100,4 164,24 L170,44 Q100,24 30,44 Z" fill="#FFFFFF"/>
+            <path d="M33,34 Q100,14 167,34" stroke="#FF6FAE" stroke-width="6" fill="none"/>
+            <!-- Big round eyes -->
+            <circle cx="72" cy="80" r="22" fill="#FFFFFF"/>
+            <circle cx="128" cy="80" r="22" fill="#FFFFFF"/>
+            <circle cx="72" cy="80" r="12" fill="#14171F"/>
+            <circle cx="128" cy="80" r="12" fill="#14171F"/>
+            <rect x="80" y="114" width="40" height="10" rx="5" fill="#14171F"/>
+            <!-- Blue teardrop accent -->
+            <path d="M170,48 C170,48 183,68 183,76 A13,13 0 0,1 157,76 C157,68 170,48 170,48 Z" fill="#1491F2"/>
+          </svg>
+        </div>
         <div class="hc-bottom">
           <span class="hc-title">도형 놀이</span>
           <div class="hc-pills"><span class="hc-pill pop">칠교</span><span class="hc-pill">입체도형</span><span class="hc-pill">규칙 찾기</span></div>
@@ -1378,18 +1438,20 @@ html.force-landscape-ccw .stage {
       </button>
 
       <button type="button" class="home-card c-life" data-group="life">
-        <svg class="hc-char" viewBox="0 0 220 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-          <path d="M-20,360 L-20,164 A130,126 0 0,1 240,164 L240,360 Z" fill="#F59E0B"/>
-          <!-- Playful tilted smile eyes -->
-          <circle cx="82" cy="138" r="19" fill="#FFFFFF"/>
-          <circle cx="138" cy="138" r="19" fill="#FFFFFF"/>
-          <circle cx="87" cy="141" r="10" fill="#14171F"/>
-          <circle cx="133" cy="141" r="10" fill="#14171F"/>
-          <!-- Wide cheeky smile -->
-          <path d="M68,166 Q110,214 152,166 Q110,180 68,166 Z" fill="#FFFFFF"/>
-          <path d="M68,166 Q110,214 152,166" fill="none" stroke="#14171F" stroke-width="5" stroke-linecap="round"/>
-        </svg>
+        <div class="hc-body" aria-hidden="true"></div>
         <div class="hc-top"><span class="hc-brand">03</span><span class="hc-dot">●</span></div>
+        <div class="hc-face-stage" aria-hidden="true">
+          <svg class="hc-face" viewBox="0 0 200 135" preserveAspectRatio="xMidYMid meet">
+            <!-- Playful tilted smile eyes -->
+            <circle cx="70" cy="48" r="22" fill="#FFFFFF"/>
+            <circle cx="130" cy="48" r="22" fill="#FFFFFF"/>
+            <circle cx="76" cy="51" r="11.5" fill="#14171F"/>
+            <circle cx="124" cy="51" r="11.5" fill="#14171F"/>
+            <!-- Wide cheeky smile -->
+            <path d="M54,80 Q100,132 146,80 Q100,96 54,80 Z" fill="#FFFFFF"/>
+            <path d="M54,80 Q100,132 146,80" fill="none" stroke="#14171F" stroke-width="5.5" stroke-linecap="round"/>
+          </svg>
+        </div>
         <div class="hc-bottom">
           <span class="hc-title">생활 수학</span>
           <div class="hc-pills"><span class="hc-pill pop">시계</span><span class="hc-pill">돈</span><span class="hc-pill">길이</span><span class="hc-pill">분수</span></div>
@@ -1397,18 +1459,20 @@ html.force-landscape-ccw .stage {
       </button>
 
       <button type="button" class="home-card c-sci" data-group="stats">
-        <svg class="hc-char" viewBox="0 0 220 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-          <path d="M-20,360 L-20,148 C15,92 64,74 110,74 C156,74 205,92 240,148 L240,360 Z" fill="#3D9E99"/>
-          <!-- Happy winking squint eyes (Headspace chill vibe!) -->
-          <path d="M60,150 Q80,126 100,150" fill="none" stroke="#14171F" stroke-width="9" stroke-linecap="round"/>
-          <circle cx="138" cy="142" r="18" fill="#FFFFFF"/>
-          <circle cx="136" cy="142" r="9.5" fill="#14171F"/>
-          <path d="M74,174 Q110,204 148,174" fill="none" stroke="#14171F" stroke-width="8" stroke-linecap="round"/>
-          <!-- Little pink cheek dots -->
-          <ellipse cx="64" cy="168" rx="10" ry="6" fill="#FF85B3" opacity="0.7"/>
-          <ellipse cx="158" cy="168" rx="10" ry="6" fill="#FF85B3" opacity="0.7"/>
-        </svg>
+        <div class="hc-body" aria-hidden="true"></div>
         <div class="hc-top"><span class="hc-brand">04</span><span class="hc-dot">★</span></div>
+        <div class="hc-face-stage" aria-hidden="true">
+          <svg class="hc-face" viewBox="0 0 200 135" preserveAspectRatio="xMidYMid meet">
+            <!-- Happy winking squint eyes (Headspace chill vibe!) -->
+            <path d="M44,58 Q68,30 92,58" fill="none" stroke="#14171F" stroke-width="10" stroke-linecap="round"/>
+            <circle cx="130" cy="50" r="20" fill="#FFFFFF"/>
+            <circle cx="128" cy="50" r="10.5" fill="#14171F"/>
+            <path d="M60,84 Q100,120 142,84" fill="none" stroke="#14171F" stroke-width="9" stroke-linecap="round"/>
+            <!-- Little pink cheek dots -->
+            <ellipse cx="48" cy="78" rx="12" ry="7" fill="#FF85B3" opacity="0.75"/>
+            <ellipse cx="152" cy="78" rx="12" ry="7" fill="#FF85B3" opacity="0.75"/>
+          </svg>
+        </div>
         <div class="hc-bottom">
           <span class="hc-title">내 기록</span>
           <div class="hc-pills"><span class="hc-pill pop">모은 별</span><span class="hc-pill">연속 정답</span></div>
