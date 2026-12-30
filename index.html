@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="톡톡 수 놀이">
-<meta name="theme-color" content="#0D0F14">
+<meta name="theme-color" content="#FFF6EC">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <meta name="color-scheme" content="light only">
@@ -15,36 +15,46 @@
 <title>톡톡 수 놀이</title>
 <style>
 :root {
-  /* Poster Graphic Theme (User Reference Exact Palette on Matte Black!) */
-  --bg: #0D0F14;
-  --bg-deep: #0D0F14;
+  /* Suntera / Headspace Pastel + Pop Theme (Unified across whole app!) */
+  --bg: #FFF6EC;
+  --bg-deep: #FFF6EC;
   --surface: #FFFFFF;
-  --surface-soft: #F6F7F9;
-  --surface-ledge: #DCE0E6;
+  --surface-soft: #FFF8F2;
+  --surface-ledge: #E8DDD3;
   --ink: #14171F;
-  --ink-muted: #555E6E;
-  --part-a: #E01823;       /* Reference Crimson Red */
-  --part-a-ledge: #9E0E17;
-  --part-a-soft: #FFE6E8;
-  --part-b: #016DB6;       /* Reference Deep Cobalt Blue */
-  --part-b-ledge: #014B7D;
-  --part-b-soft: #E3F2FC;
-  --whole: #FFD602;        /* Reference Lemon Gold */
-  --whole-ledge: #B89800;
-  --whole-soft: #FFF8CE;
-  --ok: #01AF4D;           /* Reference Vivid Green */
-  --ok-ledge: #017534;
-  --ok-soft: #E0F8EA;
-  --group: #4D2F93;        /* Reference Deep Purple */
-  --group-ledge: #351E6B;
-  --group-soft: #EEE9FA;
-  --pink: #F8ADCB;         /* Reference Baby Pink */
-  --orange: #F58017;       /* Reference Tangerine Orange */
-  --frame-line: #CBD2DC;
-  --frame-empty: #F5F7FA;
-  --pill-bg: #1B1F29;
-  --shadow: rgba(0, 0, 0, 0.35);
+  --ink-muted: #5A5F6E;
+  --part-a: #FF511C;       /* Coral Orange (Card 01) */
+  --part-a-ledge: #C93508;
+  --part-a-soft: #FFE8E0;
+  --part-b: #3D9E99;       /* Chill Teal (Card 04) */
+  --part-b-ledge: #26736F;
+  --part-b-soft: #E0F5F3;
+  --whole: #FFE84D;        /* Lemon Yellow (Card 02 sky) */
+  --whole-ledge: #C9AD00;
+  --whole-soft: #FFF9C4;
+  --ok: #00A859;           /* Vivid Green (Card 02) */
+  --ok-ledge: #007D42;
+  --ok-soft: #DCF7EA;
+  --group: #F59E0B;        /* Warm Amber (Card 03) */
+  --group-ledge: #BE7800;
+  --group-soft: #FFF1D6;
+  --pink: #FFB3D1;         /* Baby Pink (Card 01 sky) */
+  --lavender: #C8B6FF;     /* Soft Lavender (Card 03 sky) */
+  --blush: #FFE0EC;        /* Blush Pink (Card 04 sky) */
+  --orange: #FF511C;
+  --accent: #FF511C;
+  --accent-soft: #FFB3D1;
+  --accent-ink: #FFFFFF;
+  --frame-line: #E0D5CC;
+  --frame-empty: #FFF9F4;
+  --pill-bg: #FFFFFF;
+  --shadow: rgba(20, 23, 31, 0.08);
 }
+body[data-theme="home"]  { --bg: #FFF6EC; --accent: #FF511C; --accent-soft: #FFE84D; --accent-ink: #FFFFFF; --surface-soft: #FFF9F3; --surface-ledge: #E8DDD3; }
+body[data-theme="num"]   { --bg: #FFEBF3; --accent: #FF511C; --accent-soft: #FFE84D; --accent-ink: #FFFFFF; --surface-soft: #FFF6FA; --surface-ledge: #F2CADB; }
+body[data-theme="geo"]   { --bg: #FFF9CE; --accent: #00A859; --accent-soft: #FFB3D1; --accent-ink: #FFFFFF; --surface-soft: #FFFDF0; --surface-ledge: #E8DE9B; }
+body[data-theme="life"]  { --bg: #F1ECFF; --accent: #F59E0B; --accent-soft: #C8B6FF; --accent-ink: #14171F; --surface-soft: #FAF7FF; --surface-ledge: #D5C9F7; }
+body[data-theme="stats"] { --bg: #E6F7F5; --accent: #3D9E99; --accent-soft: #FFB3D1; --accent-ink: #FFFFFF; --surface-soft: #F3FBFA; --surface-ledge: #BFE2DE; }
 
 * {
   box-sizing: border-box;
@@ -63,12 +73,13 @@ html, body {
   padding: 0;
   width: 100%;
   height: 100%;
-  background-color: #0D0F14;
+  background-color: var(--bg);
   color: var(--ink);
   font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; letter-spacing: -0.02em;
   overflow: hidden;
   overscroll-behavior: none;
   touch-action: none;
+  transition: background-color 0.22s ease;
 }
 
 .stage {
@@ -139,10 +150,10 @@ html.force-landscape-ccw .stage {
   flex-shrink: 0;
   height: 36px;
   padding: 0 14px;
-  border-radius: 10px;
-  border: 1.5px solid #2A303E;
-  background: #1B1F29;
-  color: #F2F4F8;
+  border-radius: 12px;
+  border: 2px solid var(--surface-ledge);
+  background: #FFFFFF;
+  color: #14171F;
   font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 800; letter-spacing: -0.02em;
   font-size: 13px;
   white-space: nowrap;
@@ -154,9 +165,9 @@ html.force-landscape-ccw .stage {
 }
 .tab-btn:active { transform: scale(0.96); }
 .tab-btn.active {
-  background: #E01823;
-  color: #FFFFFF;
-  border-color: #E01823;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
 }
 
 .top-tools {
@@ -329,10 +340,10 @@ html.force-landscape-ccw .stage {
 .home-title-pill {
   font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 900; letter-spacing: -0.025em;
   font-size: clamp(14px, 2.5vmin, 17px);
-  background: #FFD602;
-  color: #0D0F14;
+  background: #FF511C;
+  color: #FFFFFF;
   padding: 7px 14px;
-  border-radius: 10px;
+  border-radius: 12px;
   border: none;
   white-space: nowrap;
 }
@@ -340,10 +351,10 @@ html.force-landscape-ccw .stage {
   flex-shrink: 0;
   height: 36px;
   padding: 0 13px;
-  border-radius: 10px;
+  border-radius: 12px;
   border: none;
-  background: #FFD602;
-  color: #0D0F14;
+  background: #FFE84D;
+  color: #14171F;
   font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 900; letter-spacing: -0.02em;
   font-size: 13px;
   cursor: pointer;
@@ -351,6 +362,7 @@ html.force-landscape-ccw .stage {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  box-shadow: 0 2px 0 #C9AD00;
 }
 .home-btn:active { transform: scale(0.95); }
 .home-btn.hidden { display: none; }
@@ -359,10 +371,10 @@ html.force-landscape-ccw .stage {
   height: 36px;
   min-width: 36px;
   padding: 0 11px;
-  border-radius: 10px;
-  border: 1.5px solid #2A303E;
-  background: #1B1F29;
-  color: #F2F4F8;
+  border-radius: 12px;
+  border: 2px solid var(--surface-ledge);
+  background: #FFFFFF;
+  color: #14171F;
   font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 800; letter-spacing: -0.02em;
   font-size: 13px;
   cursor: pointer;
@@ -403,10 +415,10 @@ html.force-landscape-ccw .stage {
   flex-shrink: 0;
   height: 32px;
   padding: 0 12px;
-  border-radius: 8px;
-  border: 1.5px solid #2A303E;
-  background: #1B1F29;
-  color: #E8ECF2;
+  border-radius: 10px;
+  border: 2px solid var(--surface-ledge);
+  background: #FFFFFF;
+  color: #14171F;
   font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 800; letter-spacing: -0.02em;
   font-size: 13px;
   white-space: nowrap;
@@ -417,16 +429,17 @@ html.force-landscape-ccw .stage {
 }
 .chip:active { transform: scale(0.95); }
 .chip.active {
-  background: #F8ADCB;
-  color: #0D0F14;
-  border-color: #F8ADCB;
+  background: var(--accent-soft);
+  color: #14171F;
+  border-color: #14171F;
 }
 
 /* Panels */
 .panel {
   background: var(--surface);
-  border-radius: clamp(14px, 2.2vmin, 22px);
-  box-shadow: 0 4px 0 var(--surface-ledge), 0 8px 18px var(--shadow);
+  border-radius: clamp(16px, 2.4vmin, 24px);
+  border: 2px solid var(--surface-ledge);
+  box-shadow: 0 4px 0 var(--surface-ledge), 0 8px 20px var(--shadow);
   padding: clamp(6px, 1.4vmin, 12px);
   min-width: 0;
   min-height: 0;
@@ -1375,7 +1388,7 @@ html.force-landscape-ccw .stage {
 }
 </style>
 </head>
-<body>
+<body data-theme="home">
 <div class="stage" id="stage">
   <header class="topbar">
     <button type="button" class="home-btn hidden" id="homeBtn">홈</button>
@@ -1955,6 +1968,14 @@ html.force-landscape-ccw .stage {
 
   function openView(tabId) {
     activeTab = tabId;
+    const THEME_MAP = {
+      home: 'home',
+      add: 'num', mul: 'num',
+      tangram: 'geo', solid: 'geo', pat: 'geo',
+      clock: 'life', unit: 'life', frac: 'life',
+      stats: 'stats'
+    };
+    document.body.dataset.theme = THEME_MAP[tabId] || 'home';
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tabId));
     const isHome = tabId === 'home';
     homeBtn.classList.toggle('hidden', isHome);
