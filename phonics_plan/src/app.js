@@ -7,6 +7,7 @@ const saveM = () => M ? store.set('mission', M) : store.del('mission');
 const svgOf = (inner, vb = '-56 -56 112 112') => `<svg viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
 const face0 = (id, kind) => svgOf(label(id, kind).innerHTML);
 const PLAYICON = '<svg class="go" viewBox="0 0 40 40" aria-hidden="true"><path d="M13 8l18 12-18 12z" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></svg>';
+const TVPIC = `<rect x="-46" y="-30" width="92" height="64" rx="18" fill="${C.C}"/><path d="M-10 -14v32l28-16z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>`;
 const LOCKPIC = `<path d="M-17 -6v-14a17 17 0 0134 0v14" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><rect x="-30" y="-10" width="60" height="48" rx="16" fill="${C.Y}"/>${faceStr('calm', 0, 13, .34)}`;
 
 /* ---- 첫 화면: 실제 책 표지 ---- */
@@ -17,17 +18,18 @@ function goHome() {
 }
 
 /* ---- 지도 ---- */
+const listBtn = (b) => { const x = btn('song more', `${svgOf(TVPIC)}<b>${b}권 영상</b>`, () => { if (needRest(x)) return; tone(587); tv(bookVideos(b), -1, 'map'); }); x.id = 'allv'; return x; }; // 그 권의 영상 목록: 미션 전에도 언제든
 const nextUnits = () => { if (M && okMission(M, st)) return M.units; const l = lesson[nextMission(st).id]; return l.u ? [l.u] : l.type === 'magic' ? ['3:ape'] : team(l).filter(x => x.u).map(x => x.u); };
 const themeWords = () => { const us = nextUnits(), l = us.length > 1 ? us.map(u => bookWords(u)[0]) : bookWords(us[0]); return l.filter(w => ART[w]).slice(0, us.length > 1 ? 4 : 3); };
 function openMap(b, step) {
   if (locked()) return; show('map'); nowBook = b; $('map').style.setProperty('--c', COVER[b]); const done = doneToday(), hero = el('div', 'hero' + (done ? ' done' : ''));
   if (!done) {
     const us = nextUnits(), begun = M && okMission(M, st) && (M.at > 0 || M.sung), start = btn('mission', `<span class="pics">${us.slice(0, 1).map(u => face0(u, 'up')).join('')}</span><span class="trio">${themeWords().map(w => svgOf(ART[w])).join('')}</span><b>${begun ? '이어서 하기' : '오늘의 미션'}</b>${PLAYICON}`, () => { tone(587); startMission(); }); start.id = 'start';
-    const lk = btn('locked', `${svgOf(LOCKPIC)}<b>놀이</b>`, () => { again(start, 'nod'); tone(330); again(lk, 'nod'); speak(ko('오늘의 미션을 하면 놀이가 열려요.')); note(begun ? '조금만 더 하면 놀이가 열려요' : '미션을 하면 놀이가 열려요', 2600); }); lk.id = 'games'; hero.append(start, lk);
+    const lk = btn('locked', `${svgOf(LOCKPIC)}<b>놀이</b>`, () => { again(start, 'nod'); tone(330); again(lk, 'nod'); speak(ko('오늘의 미션을 하면 놀이가 열려요.')); note(begun ? '조금만 더 하면 놀이가 열려요' : '미션을 하면 놀이가 열려요', 2600); }); lk.id = 'games'; const two = el('div', 'pair'); two.append(lk, listBtn(b)); hero.append(start, two);
   } else {
     const d = st.day, pics = { merge: `<g transform="translate(-26 0) scale(.55)">${friend('', 0, 'grin').innerHTML}</g><g transform="translate(28 0) scale(.55)">${friend('', 3, 'up').innerHTML}</g>`, feed: `<g transform="translate(-8 8) scale(.82)">${friend('', 2, 'yum').innerHTML}</g><g transform="translate(36 -30) scale(.36)">${ART.apple}</g>`, draw: `<g transform="rotate(38) scale(1.02)">${ART.pencil.replace('<g transform="rotate(35)">', '<g>')}</g>`, magic: pal('e', 'wink').innerHTML, choir: [[-26, 14, 0], [26, 14, 2], [0, -22, 3]].map(([x, y, n]) => `<g transform="translate(${x} ${y}) scale(.48)">${friend('', n, 'up').innerHTML}</g>`).join('') };
     const g = el('div', 'games'); d.games.forEach(k => { const x = btn('game', `${svgOf(pics[k])}<b>${GAME[k]}</b>`, () => { tone(587); startGame(k); }); x.dataset.k = k; g.append(x); });
-    const sg = btn('song', `${svgOf(`<rect x="-46" y="-30" width="92" height="64" rx="18" fill="${C.C}"/><path d="M-10 -14v32l28-16z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>`)}<b>오늘의 영상</b>`, () => { if (needRest(sg)) return; tone(587); tv(todayVideos(), 0, 'map'); }); sg.id = 'song'; const all = btn('song more', `<b>${b}권 영상</b>`, () => { if (needRest(all)) return; tone(587); tv(bookVideos(b), -1, 'map'); }); all.id = 'allv'; const two = el('div', 'pair'); two.append(sg, all); if (tired()) two.classList.add('rest');
+    const sg = btn('song', `${svgOf(TVPIC)}<b>오늘의 영상</b>`, () => { if (needRest(sg)) return; tone(587); tv(todayVideos(), 0, 'map'); }); sg.id = 'song'; const all = listBtn(b), two = el('div', 'pair'); two.append(sg, all); if (tired()) two.classList.add('rest');
     hero.append(el('h1', '', '오늘의 게임'), g, two);
   }
   const land = el('div', 'land'); $('map').replaceChildren(hero, land); drawLand(land, b, step);
@@ -71,12 +73,12 @@ function complete() {
   const l = lesson[was.lid]; openMap(l.b, l.id); tada(); later(700, () => speak(ko('오늘의 미션을 다 했어요! 놀이가 열렸어요.')));
 }
 function calmDown() { show('play'); setStage('meet'); const a = area(), me = item(pal(byId[nextUnits()[0]].label, 'calm'), W / 2, a.cy, Math.min(a.h * .56, W * .5, 300)); me.g.firstChild.classList.add('sway'); title('천천히 한 번 더 해 봐요'); later(400, () => speak(ko('천천히 한 번 더 해 봐요.'))); probe.q = null; probe.go = null; later(3400, () => run1()); }
-// 미션의 첫 순서: 오늘 소리의 공식 노래 한 편. 끝나면 저절로 문제로. 영상이 안 되면 건너뛴다
+// 미션의 첫 순서: 오늘 소리의 공식 노래 한 편. 끝나면 저절로 문제로. 오른쪽 위 단추로 언제든 건너뛸 수 있고, 영상이 안 되면 저절로 넘어간다
 function songStep(step, next) {
   if (M.sung || navigator.onLine === false) { M.sung = true; return next(); }
   show('tv'); $('tv').classList.add('solo'); const mine = run, skip = $('skip'); let begun = false, over = false; const go = () => { if (over || mine !== run) return; over = true; if (M) M.sung = true; next(); };
-  skip.onclick = () => { tone(330); go(); }; probe.go = go; video({ id: step.id, more: () => null, onplay() { if (begun) return; begun = true; skip.hidden = true; later(45000, () => { if (M) { M.sung = true; saveM(); } }); }, end: go, fail: () => later(1200, go) });
-  later(12000, () => { if (!begun) skip.hidden = false; }); later(45000, () => { if (!begun) go(); }); // 시작되지 않으면 기다리지 않는다
+  skip.onclick = () => { tone(330); go(); }; probe.go = go; video({ id: step.id, more: () => null, onplay() { if (begun) return; begun = true; later(45000, () => { if (M) { M.sung = true; saveM(); } }); }, end: go, fail: () => later(1200, go) });
+  skip.hidden = false; later(45000, () => { if (!begun) go(); }); // 시작되지 않으면 기다리지 않는다
 }
 
 /* ---- 오늘의 게임과 노래 ---- */
@@ -85,13 +87,13 @@ function startGame(k) {
   // 게임은 오늘 차시의 소리와 단어만
   const us = k === 'magic' ? st.day.units.filter(u => byId[u].b === 3).concat('3:ape') : st.day.units.filter(u => k !== 'merge' || byId[u].b === 1 || byId[u].words.some(w => w !== byId[u].pat)); games[k](us, back);
 }
-// 영상: 이어서 3편을 보면 쉰다. 놀이를 하나 하면 다시 열린다. 부모가 제한을 끌 수 있다
-const vids = () => { if (st.vid.d !== today()) st.vid = { d: today(), run: 0 }; return st.vid; }, tired = () => !st.vfree && vids().run >= RULE.videos;
+// 영상: 기본은 편수 제한 없음(하루 시간에는 들어간다). 부모가 켜면 이어서 3편을 본 뒤 쉬고, 놀이를 하나 하면 다시 열린다
+const vids = () => { if (st.vid.d !== today()) st.vid = { d: today(), run: 0 }; return st.vid; }, tired = () => st.vrest && vids().run >= RULE.videos;
 const needRest = (b) => { if (!tired()) return false; again(b, 'nod'); speak(ko('놀이를 하나 하면 영상이 다시 열려요.')); note('놀이를 하나 하면 다시 열려요', 2600); return true; };
 const unitVideos = (u) => [{ id: SONGS[u][0], t: `${byId[u].pat} 노래` }, { id: SONGS[u][1], t: `${byId[u].pat} 챈트` }], todayVideos = () => st.day.units.flatMap(unitVideos), bookVideos = (b) => [...EXTRA[b].map(([id, t]) => ({ id, t })), ...book(b).flatMap(u => unitVideos(u.id))];
 let tvFrom = ''; // map: 아이, parent: 부모 화면에서 튼 것 (잠금과 편수에 걸리지 않지만 시간은 센다)
 function tv(list, start, from) {
-  tvFrom = from; if (from === 'map' && (locked() || !doneToday())) return; show('tv'); tvFrom = from; let k = Math.max(0, start), played = false; const mine = run, leave = () => from === 'parent' ? goHome() : openMap(nowBook), vl = $('vlist');
+  tvFrom = from; if (from === 'map' && locked()) return; show('tv'); tvFrom = from; let k = Math.max(0, start), played = false; const mine = run, leave = () => from === 'parent' ? goHome() : openMap(nowBook), vl = $('vlist');
   vl.replaceChildren(...list.map((v, i) => { const x = btn('', `<img loading="lazy" src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt=""><span></span>`, () => go(i)); x.lastChild.textContent = v.t; return x; })); vl.scrollTop = 0;
   const lit = () => { [...vl.children].forEach((x, i) => x.classList.toggle('on', i === k)); const e = vl.children[k]; if (e) vl.scrollTop = e.offsetTop - vl.offsetTop - vl.clientHeight / 3; };
   const rested = () => card('눈 쉬는 시간이에요', btn('big', '놀러 가기', leave));
@@ -158,7 +160,7 @@ function openParent() {
   const al = st.alert && gapDays(st.alert.d, today()) < 7 ? para(`${nameOf(lesson[st.alert.id])}에서 여러 번 막혔어요. 며칠은 아는 소리로 쉬어 가요.`, 'hot') : null, m = nextMission(st), pos = lesson[st.pos], after = pos && LESSONS.find(l => l.i > pos.i && !doneLesson(st, l.id));
   sec('지금 위치', para(`지금 ${nameOf(pos)}${after ? `, 그다음은 ${nameOf(after)}` : ''}.`), m.type === 'rest' ? para('5권까지 모두 마쳤어요. 미션은 복습으로 이어져요.') : null, al);
   if (topDay > dayOf(clock.now())) sec('기기 날짜', para(`기기 날짜가 앱이 마지막으로 본 날(${topDay})보다 앞이에요. 기기 날짜가 맞다면 아래를 눌러 주세요.`), row(btn('', '기기 날짜로 맞추기', () => { topDay = ''; seeDay(); M = null; saveM(); save(); redraw(); })));
-  sec('영상', row(...[1, 2, 3, 4, 5].map(b => btn('', `${b}권 영상`, () => tv(bookVideos(b), -1, 'parent')))), row(btn('', st.vfree ? '영상 제한 없음' : '이어서 3편 보면 쉬기', () => { st.vfree = !st.vfree; save(); redraw(); })), para(st.vfree ? '아이가 이어서 계속 볼 수 있어요. 하루 시간 안에서만 열려요.' : '아이는 3편을 이어 보면 쉬고, 놀이를 하나 하면 다시 볼 수 있어요. 영상도 하루 시간에 들어가요.', 'dim'));
+  sec('영상', row(...[1, 2, 3, 4, 5].map(b => btn('', `${b}권 영상`, () => tv(bookVideos(b), -1, 'parent')))), row(btn('', st.vrest ? '이어서 3편 보면 쉬기' : '영상 편수 제한 없음', () => { st.vrest = !st.vrest; save(); redraw(); })), para(!st.vrest ? '아이가 책을 누르면 언제든 영상 목록을 열 수 있어요. 영상도 하루 시간에 들어가요.' : '아이는 3편을 이어 보면 쉬고, 놀이를 하나 하면 다시 볼 수 있어요. 영상도 하루 시간에 들어가요.', 'dim'));
   const mv = el('select'); LESSONS.forEach(l => { const o = el('option'); o.value = l.id; o.textContent = nameOf(l); if (l.id === st.pos) o.selected = true; mv.append(o); }); mv.setAttribute('aria-label', '옮길 위치'); let sure = false; const go = btn('', '여기로 옮기기', () => { if (!sure) { sure = true; go.textContent = '앞은 지나온 길, 여기부터 다시. 옮길까요?'; return; } moveTo(st, mv.value); M = null; saveM(); save(); redraw(); }); mv.onchange = () => { sure = false; go.textContent = '여기로 옮기기'; }; sec('위치 옮기기', row(mv, go), doneToday() ? para('오늘 미션은 끝났어요. 옮긴 곳은 내일부터 시작해요.', 'dim') : null);
   const conf = {}; week.forEach(x => arr(x.conf).filter(Array.isArray).forEach(([a, b]) => { const k = [a, b].map(String).sort().join(', '); conf[k] = (conf[k] || 0) + 1; })); const cf = Object.keys(conf).filter(k => conf[k] > 1).sort((a, b) => conf[b] - conf[a]).slice(0, 2);
   sec('이번 주 모습', para(`소리 듣기: ${word(sum('S'))}`), para(`소리 나누기: ${word(sum('T'))}`), para(`글자 보고 읽기: ${word(sum('R'))}`), cf.length ? para(`헷갈린 것: ${cf.join(' / ')}`) : null, para(speedWord()), week.reduce((n, x) => n + num(x.tap, 0), 0) ? para('글자를 눌러 소리를 들으며 읽었어요. 좋은 방법이에요.') : null);

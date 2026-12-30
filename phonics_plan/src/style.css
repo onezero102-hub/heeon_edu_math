@@ -86,5 +86,5 @@ h1, h2, p { margin: 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .hint { outline: 5px solid #F6CB57; } }
 #tv.solo { grid-template: minmax(0, 1fr) / minmax(0, 1fr); } #tv.solo .vlist { display: none; } #tv.solo .screen { container-type: size; height: 100%; } #tv.solo .frame { width: min(100cqw, 100cqh * 16 / 9); }
-#skip { position: absolute; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); transform: translateX(-50%); }
+#skip { position: absolute; right: max(20px, env(safe-area-inset-right)); top: max(20px, env(safe-area-inset-top)); display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 0 16px 0 20px; border: 0; border-radius: 26px; background: #fff; color: #434870; font: inherit; font-weight: 800; font-size: 18px; } #skip[hidden] { display: none; } #skip svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
 .mission .trio { display: flex; justify-content: center; gap: 4%; width: 78%; } .mission .trio svg { width: 27%; flex: 0 1 auto; }
