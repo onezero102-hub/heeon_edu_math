@@ -30,3 +30,6 @@ button{font:inherit;color:inherit;border:0;border-radius:18px;background:#EEF0FA
 .soon{opacity:.55}
 .breathe{animation:br 3.4s ease-in-out infinite;transform-origin:50% 100%}@keyframes br{50%{transform:scale(1.025,.97)}}
 @media(prefers-reduced-motion:reduce){.breathe{animation:none}}
+
+.lid{animation:blink 4.6s infinite;transform-box:fill-box;transform-origin:center}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@media(prefers-reduced-motion:reduce){.lid{animation:none}}

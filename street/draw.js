@@ -40,16 +40,25 @@
   const fly = (o, dx, dy, ms = 450, delay = 0) => { try { (o.in || o).animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'translate(0,0)' }], { duration: ms, delay, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'backwards' }); } catch {} };
   const goBack = (o, dx, dy, ms = 800) => { try { (o.in || o).animate([{ transform: 'translate(0,0)' }, { transform: `translate(${dx}px,${dy}px)`, offset: .4 }, { transform: `translate(${dx}px,${dy}px)`, offset: .6 }, { transform: 'translate(0,0)' }], { duration: ms, easing: 'ease-in-out' }); } catch {} };
   const box = (w, h, fill, o = {}) => S('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: o.rx === undefined ? Math.min(w, h) * .26 : o.rx, fill, stroke: o.line, 'stroke-width': o.sw || 4, 'stroke-dasharray': o.dash });
+  // "같이 놀자" 친구들의 비율. 작은 눈과 입이 가운데 모여 있다. 몸 폭 100 에 .8 배로 얹으면 원본과 같다
+  const E2 = (x, y = -8) => [S('circle', { cx: x, cy: y, r: 14.4, fill: '#fff' }), S('circle', { cx: x + 2.6, cy: y, r: 7.2, fill: C.ink })], EYES = () => G(E2(-19.5), E2(19.5));
+  const SMILE = () => S('path', { d: 'M-27 15q27 36 54 0q-27 12-54 0z', fill: '#fff', stroke: C.ink, 'stroke-width': 4.4, 'stroke-linejoin': 'round' }), CHEEK = () => [-34, 34].map(x => S('ellipse', { cx: x, cy: 12, rx: 7.5, ry: 4.5, fill: '#FF7E9D', opacity: .65 }));
   const FACES = {
-    look: () => [S('circle', { cx: -24, cy: -6, r: 19, fill: '#fff' }), S('circle', { cx: 24, cy: -6, r: 19, fill: '#fff' }), S('circle', { cx: -18, cy: -3, r: 9, fill: C.ink }), S('circle', { cx: 30, cy: -3, r: 9, fill: C.ink }), S('path', { d: 'M-16 26q16 14 32 0', class: 'ln' })],
-    up: () => [S('circle', { cx: -23, cy: -8, r: 19, fill: '#fff' }), S('circle', { cx: 23, cy: -8, r: 19, fill: '#fff' }), S('circle', { cx: -20, cy: -15, r: 9, fill: C.ink }), S('circle', { cx: 26, cy: -15, r: 9, fill: C.ink }), S('path', { d: 'M-22 20q22 28 44 0z', fill: C.ink })],
-    grin: () => [S('circle', { cx: -28, cy: -10, r: 7, fill: C.ink }), S('circle', { cx: 28, cy: -10, r: 7, fill: C.ink }), S('path', { d: 'M-30 8q30 38 60 0z', fill: C.ink })],
-    wink: () => [S('circle', { cx: 24, cy: -8, r: 18, fill: '#fff' }), S('circle', { cx: 27, cy: -6, r: 9, fill: C.ink }), S('path', { d: 'M-42 -4q15 -18 30 0M-24 22q26 20 48 -3', class: 'ln' })],
-    squint: () => [S('path', { d: 'M-40 -18l22 10-22 10M40 -18l-22 10 22 10M-14 24q14 -10 28 0', class: 'ln' })],
-    calm: () => [S('path', { d: 'M-42 -8q15 16 30 0M12 -8q15 16 30 0M-20 22q20 16 40 0', class: 'ln' })],
-    yum: () => [S('path', { d: 'M-42 -8q15 -18 30 0M12 -8q15 -18 30 0', class: 'ln' }), S('path', { d: 'M-24 14q24 34 48 0z', fill: C.ink })]
+    up: () => [EYES(), S('path', { d: 'M-22 15q22 33 44 0z', fill: C.ink }), S('path', { d: 'M-6 15h12v8.5h-12z', fill: '#fff' })],
+    grin: () => [EYES(), SMILE()],
+    look: () => [EYES(), S('rect', { x: -14, y: 17, width: 28, height: 9, rx: 4.5, fill: C.ink })],
+    wink: () => [G(E2(19.5)), CHEEK(), S('path', { d: 'M-34 -4q13 -17 27 0M-24 16q24 21 48 0', class: 'ln' })].flat(),
+    yum: () => [S('path', { d: 'M-33 -4q13 -17 27 0M6 -4q13 -17 27 0', class: 'ln' }), CHEEK(), SMILE()].flat(),
+    calm: () => [S('path', { d: 'M-32 -8q12 13 25 0M7 -8q12 13 25 0M-14 17q14 11 28 0', class: 'ln' })],
+    squint: () => [G([-19.5, 19.5].map(x => [S('path', { d: `M${x - 15} -6a15 15 0 0130 0z`, fill: '#fff' }), S('circle', { cx: x + 1, cy: -10, r: 5.5, fill: C.ink })])), S('path', { d: 'M-11 22q11 -9 22 0', class: 'ln' })]
   };
-  const face = (k, x, y, s) => { const g = S('g', { transform: `translate(${x} ${y}) scale(${s})`, 'pointer-events': 'none' }, FACES[k]()); g.querySelectorAll('.ln').forEach(p => { for (const [a, b] of [['fill', 'none'], ['stroke', C.ink], ['stroke-width', 7], ['stroke-linecap', 'round'], ['stroke-linejoin', 'round']]) p.setAttribute(a, b); }); return g; };
+  // 몸: 물결 머리, 둥근 머리, 머리띠 두른 키다리
+  const SHAPES = {
+    wave: (f) => S('path', { d: 'M246 252V160c4-26 24-28 32-14 6-22 28-24 34-4 6-20 28-18 34 4 8-14 28-12 32 14v92q0 14-14 14H260q-14 0-14-14z', transform: 'scale(.757) translate(-312 -200)', fill: f }),
+    arch: (f) => S('path', { d: 'M-48 38V-2a48 48 0 0196 0V38q0 11-11 11H-37q-11 0-11-11z', fill: f }),
+    tall: (f) => G(S('path', { d: 'M-36 39V-14a36 36 0 0172 0V39q0 11-11 11H-25q-11 0-11-11z', fill: f }), S('path', { d: 'M-35 -21q35-12 70 0v10q-35-12-70 0z', fill: '#fff' }))
+  };
+  const face = (k, x, y, s) => { const f = FACES[k](), g = S('g', { transform: `translate(${x} ${y}) scale(${s})`, 'pointer-events': 'none' }, f); if (f[0].tagName === 'g') { f[0].setAttribute('class', 'lid'); f[0].style.animationDelay = -Math.random() * 4 + 's'; } g.querySelectorAll('.ln').forEach(p => { for (const [a, b] of [['fill', 'none'], ['stroke', C.ink], ['stroke-width', 7], ['stroke-linecap', 'round'], ['stroke-linejoin', 'round']]) p.setAttribute(a, b); }); return g; };
   const MOODS = ['up', 'grin', 'look', 'yum', 'wink'], SKIN = [C.orange, C.cyan, C.pink, C.violet, '#7FA9E6'];
 
   // 10 은 늘 같은 한 덩어리, 낱개는 늘 같은 동그라미. 둘 다 얼굴이 없다. s = 한 칸
@@ -61,36 +70,23 @@
   // 숫자 친구: 배 주머니에 10 덩어리와 낱개를 넣고 다니는 아이. 얼굴은 하나. 가운데가 (0,0), 폭 1 에 맞춰 돌려줌
   function buddy(n, size, o = {}) {
     const tens = n / 10 | 0, u = n % 10, two = tens > 2, c = two ? 10 : 20, tr = two ? Math.ceil(tens / 2) : tens, bh = (tr * 2 + Math.ceil(u / 5)) * c + 14, H = 66 + bh + 12, W = 140, sk = o.shade || SKIN[n % 5], g = G(), top = -H / 2, k = size / Math.max(H + 26, W);
-    const ear = [() => [S('circle', { cx: -44, cy: top + 6, r: 17, fill: sk }), S('circle', { cx: 44, cy: top + 6, r: 17, fill: sk })], () => [S('path', { d: `M0 ${top + 4}q-2 -18 14 -20`, fill: 'none', stroke: sk, 'stroke-width': 8, 'stroke-linecap': 'round' }), S('circle', { cx: 17, cy: top - 16, r: 8, fill: sk })], () => [S('path', { d: `M-58 ${top + 24}l4 -38 30 18zM58 ${top + 24}l-4 -38 -30 18z`, fill: sk, stroke: sk, 'stroke-width': 6, 'stroke-linejoin': 'round' })], () => [S('path', { d: `M-26 ${top + 6}q4 -26 20 -12q8 -20 20 0q14 -10 16 12z`, fill: sk })]][n % 4]();
-    g.append(...ear, S('path', { d: `M-34 ${H / 2 - 4}v10M34 ${H / 2 - 4}v10`, stroke: sk, 'stroke-width': 22, 'stroke-linecap': 'round' }), S('rect', { x: -W / 2, y: top, width: W, height: H, rx: 46, fill: sk }));
+    g.append(S('rect', { x: -W / 2, y: top, width: W, height: H, rx: 46, fill: sk }));
     if (!o.shade) {
-      g.append(face(o.mood || MOODS[(n * 3) % 5], 0, top + 32, .62), S('rect', { x: -57, y: top + 62, width: 114, height: bh, rx: 15, fill: C.tray }));
+      g.append(face(o.mood || MOODS[(n * 3) % 5], 0, top + 30, .74), S('rect', { x: -57, y: top + 62, width: 114, height: bh, rx: 15, fill: C.tray }));
       for (let t = 0; t < tens; t++) g.append(S('g', { transform: `translate(${two && t % 2 ? 0 : -50} ${top + 69 + (two ? t / 2 | 0 : t) * c * 2})` }, ten(c)));
       for (let i = 0; i < u; i++) { const [x, y] = spot(i, c); g.append(S('g', { transform: `translate(${-50 + x} ${top + 69 + tr * 2 * c + y})` }, bit(c * .42))); }
     }
     return S('g', { transform: `scale(${k})`, 'data-n': n }, g);
   }
-  // 몬스터: 셈과 상관없는 자리에서 반겨 주는 아이들. 폭·높이 약 1 에 맞춰 돌려줌. plate: 배에 적을 것
-  const DARK = { [C.orange]: '#D9652F', [C.cyan]: '#3F9FB6', [C.pink]: '#D15A76', [C.violet]: '#8A6CC4', '#7FA9E6': '#5F8ACB', [C.yellow]: '#DBA92E', [C.green]: '#3F9366' };
+  // 몬스터: 단순한 덩어리에 큰 표정 하나. 팔·다리·귀·무늬를 붙이지 않는다. plate: 몸에 적을 것
+  const BODY = [['wave', -6, .74], ['arch', -3, .8], ['tall', 6, .66]];
   function mon(i, size, o = {}) {
-    const sk = o.skin || [C.cyan, C.pink, C.violet, C.orange, C.green, '#7FA9E6', C.yellow][i % 7], dk = DARK[sk] || C.ink, g = G(), st = (d, w) => S('path', { d, fill: 'none', stroke: sk, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }), p = (d, f = sk) => S('path', { d, fill: f });
-    const top = [ // 머리 모양 일곱 가지
-      () => [p('M-46 -34q-14 -30 -2 -44q20 6 26 28zM46 -34q14 -30 2 -44q-20 6 -26 28z', '#FFF3D6'), p('M-50 -20q0 -34 50 -34t50 34z')],
-      () => [p('M-58 -14l2 -46 32 20 24 -24 24 24 32 -20 2 46z')],
-      () => [st('M-22 -46q-6 -26 -22 -26M22 -46q6 -26 22 -26', 8), S('circle', { cx: -46, cy: -72, r: 10, fill: C.yellow }), S('circle', { cx: 46, cy: -72, r: 10, fill: C.yellow })],
-      () => [p('M-40 -42q-4 -26 12 -26q6 -16 28 -16t28 16q16 0 12 26z', dk)],
-      () => [p('M-30 -44l10 -26 12 22zM-8 -46l12 -30 12 30zM18 -46l14 -22 6 28z', dk)],
-      () => [S('circle', { cx: -46, cy: -44, r: 20, fill: sk }), S('circle', { cx: 46, cy: -44, r: 20, fill: sk }), S('circle', { cx: -46, cy: -44, r: 9, fill: dk }), S('circle', { cx: 46, cy: -44, r: 9, fill: dk })],
-      () => [p('M-6 -48q-24 -34 14 -36q-8 18 18 14q-4 20 -20 24z', dk)]
-    ][i % 7]();
-    const arm = o.wave ? 'M-56 14q-22 4 -20 26M56 6q26 -8 24 -36' : 'M-56 14q-20 6 -18 26M56 14q20 6 18 26';
-    g.append(...top, st(arm, 15), st('M-24 66v14M24 66v14', 20), S('rect', { x: -60, y: -52, width: 120, height: 124, rx: 48, fill: sk }));
-    if (o.plate === undefined) g.append(S('ellipse', { cx: 0, cy: 40, rx: 34, ry: 24, fill: '#fff', opacity: .32 }), [[-46, 22, 6], [-40, 40, 4], [46, 30, 5]].map(([x, y, r]) => S('circle', { cx: x, cy: y, r, fill: dk, opacity: .6 })), face(o.mood || MOODS[i % 5], 0, -10, .74));
-    else g.append(face(o.mood || MOODS[i % 5], 0, -23, .5), S('rect', { x: -48, y: 1, width: 96, height: 60, rx: 22, fill: '#fff' }), T(0, 31, o.plate, String(o.plate).length > 2 ? 40 : 54));
-    return S('g', { transform: `scale(${size / 168})` }, g);
+    const sk = o.skin || [C.cyan, C.pink, C.violet, C.orange, C.green, '#7FA9E6', C.yellow][i % 7], mood = o.mood || MOODS[i % 5], num = o.plate !== undefined;
+    if (num) return S('g', { transform: `scale(${size / 108})` }, SHAPES[i % 2 ? 'arch' : 'wave'](sk), face(mood, 0, -18, .56), T(0, 25, o.plate, String(o.plate).length > 2 ? 38 : 46));
+    const [b, y, z] = BODY[i % 3]; return S('g', { transform: `scale(${size / 108})` }, SHAPES[b](sk), face(mood, 0, y, z));
   }
   // 답을 든 몬스터. 생김새는 답과 상관없다
-  const holder = (n, w, h, i = 0) => mon(i, Math.min(w, h) * 1.04, { plate: n });
+  const holder = (n, w, h, i = 0) => G(S('rect', { x: -w * .54, y: -h * .5, width: w * 1.08, height: h, fill: 'transparent' }), mon(i, Math.min(w, h) * 1.04, { plate: n }));
 
   // 식. ans: undefined 빈칸, {n, ok}
   const wOf = (n, z) => z * (.62 * String(n).length + .42);
