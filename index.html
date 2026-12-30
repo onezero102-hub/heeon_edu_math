@@ -171,38 +171,106 @@ html.force-landscape-ccw .stage {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: clamp(10px, 2vmin, 16px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: 1fr;
+  gap: clamp(8px, 1.5vmin, 14px);
   padding: 2px;
+}
+@media (max-width: 680px) {
+  .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
 }
 .home-card {
   position: relative;
   overflow: hidden;
   border: none;
-  border-radius: 22px;
-  background: var(--surface);
-  color: var(--ink);
+  border-radius: 26px;
+  color: #FFFFFF;
   cursor: pointer;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: clamp(14px, 3vmin, 26px);
-  padding: clamp(12px, 2.2vmin, 22px);
-  transition: transform 0.12s cubic-bezier(0.2, 0.9, 0.3, 1);
+  justify-content: space-between;
+  padding: clamp(14px, 2.4vmin, 22px) clamp(10px, 1.6vmin, 16px) clamp(12px, 2vmin, 18px);
+  transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1);
   min-width: 0;
   min-height: 0;
+  text-align: center;
 }
-.home-card > * { position: relative; z-index: 1; }
-.home-card:active { transform: scale(0.97); }
-.home-card .hc-icon { width: clamp(46px, 11vmin, 74px); height: clamp(46px, 11vmin, 74px); flex-shrink: 0; display: block; }
-.home-card .hc-text { display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-width: 0; }
-.home-card .hc-title { font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 900; letter-spacing: -0.03em; font-size: clamp(24px, 5.4vmin, 38px); line-height: 1.08; }
-.home-card .hc-sub { font-size: clamp(12px, 2.2vmin, 15px); font-weight: 700; opacity: 0.9; margin-top: 6px; line-height: 1.25; letter-spacing: -0.015em; }
-.home-card.c-num  { background: #E01823; color: #FFFFFF; }
-.home-card.c-geo  { background: #016DB6; color: #FFFFFF; }
-.home-card.c-life { background: #FFD602; color: #0D0F14; }
-.home-card.c-sci  { background: #01AF4D; color: #FFFFFF; }
+.home-card:active { transform: scale(0.96); }
+/* Suntera-style 2-tone playful sky bands + cute rounded character body */
+.home-card.c-num  { background: #FFB3D1; } /* Baby pink top sky */
+.home-card.c-geo  { background: #FFE84D; } /* Lemon yellow top sky */
+.home-card.c-life { background: #C8B6FF; } /* Soft lavender top sky */
+.home-card.c-sci  { background: #FFE0EC; } /* Blush pink top sky */
+.home-card .hc-char {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: block;
+}
+.home-card .hc-top {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.home-card .hc-brand { color: rgba(13, 15, 20, 0.72); }
+.home-card .hc-dot {
+  width: 24px; height: 24px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #FFFFFF; font-size: 12px; font-weight: 900;
+}
+.home-card.c-num .hc-dot  { background: #FF511C; }
+.home-card.c-geo .hc-dot  { background: #00A859; }
+.home-card.c-life .hc-dot { background: #F59E0B; }
+.home-card.c-sci .hc-dot  { background: #3D9E99; }
+.home-card .hc-bottom {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.home-card .hc-title {
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  font-size: clamp(22px, 4.6vmin, 34px);
+  line-height: 1.05;
+  color: #FFFFFF;
+}
+.home-card .hc-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.home-card .hc-pill {
+  background: rgba(255, 255, 255, 0.28);
+  color: #FFFFFF;
+  border-radius: 8px;
+  padding: 3px 8px;
+  font-size: clamp(10px, 1.7vmin, 12px);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.home-card .hc-pill.pop {
+  background: #FFE84D;
+  color: #14171F;
+}
+.home-card.c-geo .hc-pill.pop { background: #FFE84D; color: #14171F; }
+.home-card.c-life .hc-pill.pop { background: #FFFFFF; color: #14171F; }
+.home-card.c-sci .hc-pill.pop { background: #FFE84D; color: #14171F; }
 
 .home-title-pill {
   font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 900; letter-spacing: -0.025em;
@@ -849,20 +917,25 @@ html.force-landscape-ccw .stage {
   justify-content: center;
   min-height: 0;
   min-width: 0;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 .tangram-board svg {
   width: 100%;
   height: 100%;
   touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 .tg-piece {
   cursor: grab;
-  transition: filter 0.12s;
+  pointer-events: all;
 }
-.tg-piece.selected {
+.tg-piece.selected > polygon.tg-face {
   stroke: #111827;
   stroke-width: 3.5;
-  filter: drop-shadow(0 0 6px rgba(255, 190, 46, 0.9));
+  filter: drop-shadow(0 0 6px rgba(255, 214, 2, 0.95));
 }
 .tg-controls {
   display: flex;
@@ -1260,49 +1333,86 @@ html.force-landscape-ccw .stage {
     </div>
   </header>
 
-  <!-- HOME: 4 GIANT SIMPLE BUTTONS (2x2 Symmetric Grid, Periodic Table Removed) -->
+  <!-- HOME: Suntera / Headspace inspired 4-card flat character poster! -->
   <section class="view active" id="view-home">
     <div class="home-grid">
       <button type="button" class="home-card c-num" data-group="num">
-        <svg class="hc-icon" viewBox="0 0 64 64" aria-hidden="true">
-          <rect x="4" y="4" width="25" height="25" rx="6" fill="#F8ADCB"/>
-          <rect x="35" y="4" width="25" height="25" rx="6" fill="#FFFFFF"/>
-          <rect x="4" y="35" width="25" height="25" rx="6" fill="#FFFFFF"/>
-          <rect x="35" y="35" width="25" height="25" rx="6" fill="#F8ADCB"/>
-          <rect x="13" y="10" width="7" height="13" rx="2" fill="#E01823"/>
-          <rect x="10" y="13" width="13" height="7" rx="2" fill="#E01823"/>
-          <rect x="41" y="13" width="13" height="7" rx="2" fill="#E01823"/>
-          <circle cx="16.5" cy="47.5" r="5" fill="#E01823"/>
-          <rect x="41" y="44" width="13" height="7" rx="2" transform="rotate(45 47.5 47.5)" fill="#E01823"/>
-          <rect x="41" y="44" width="13" height="7" rx="2" transform="rotate(-45 47.5 47.5)" fill="#E01823"/>
+        <svg class="hc-char" viewBox="0 0 220 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <path d="M-20,360 L-20,130 C-15,98 18,95 36,108 C46,72 88,65 110,90 C134,64 176,72 186,108 C206,96 238,100 240,132 L240,360 Z" fill="#FF511C"/>
+          <!-- Big joyful eyes -->
+          <path d="M58,154 A22,22 0 0,1 102,154 Z" fill="#FFFFFF"/>
+          <path d="M118,154 A22,22 0 0,1 162,154 Z" fill="#FFFFFF"/>
+          <circle cx="84" cy="148" r="8" fill="#14171F"/>
+          <circle cx="144" cy="148" r="8" fill="#14171F"/>
+          <!-- Happy grin with one tiny tooth -->
+          <path d="M84,168 Q110,206 136,168 Z" fill="#14171F"/>
+          <rect x="103" y="168" width="14" height="10" rx="2" fill="#FFFFFF"/>
         </svg>
-        <span class="hc-text"><span class="hc-title">수 놀이</span><span class="hc-sub">더하기 · 빼기 · 구구단 · 나누기</span></span>
+        <div class="hc-top"><span class="hc-brand">01</span><span class="hc-dot">+</span></div>
+        <div class="hc-bottom">
+          <span class="hc-title">수 놀이</span>
+          <div class="hc-pills"><span class="hc-pill pop">더하기</span><span class="hc-pill">빼기</span><span class="hc-pill">구구단</span><span class="hc-pill">나누기</span></div>
+        </div>
       </button>
+
       <button type="button" class="home-card c-geo" data-group="geo">
-        <svg class="hc-icon" viewBox="0 0 64 64" aria-hidden="true">
-          <polygon points="8,10 56,10 32,34" fill="#F8ADCB"/>
-          <polygon points="8,10 32,34 8,54" fill="#3898C2"/>
-          <polygon points="56,10 56,54 32,34" fill="#FFFFFF"/>
-          <polygon points="8,54 32,34 56,54" fill="#F58017"/>
+        <svg class="hc-char" viewBox="0 0 220 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <path d="M-20,360 L-20,168 C22,62 84,48 110,48 C136,48 198,62 240,168 L240,360 Z" fill="#00A859"/>
+          <!-- Cute sweatband -->
+          <path d="M52,98 Q110,80 168,98 L174,116 Q110,98 46,116 Z" fill="#FFFFFF"/>
+          <path d="M49,106 Q110,88 171,106" stroke="#FF6FAE" stroke-width="5" fill="none"/>
+          <!-- Big round eyes -->
+          <circle cx="84" cy="150" r="20" fill="#FFFFFF"/>
+          <circle cx="136" cy="150" r="20" fill="#FFFFFF"/>
+          <circle cx="84" cy="150" r="11" fill="#14171F"/>
+          <circle cx="136" cy="150" r="11" fill="#14171F"/>
+          <rect x="92" y="180" width="36" height="9" rx="4.5" fill="#14171F"/>
+          <!-- Blue teardrop accent -->
+          <path d="M174,118 C174,118 186,136 186,144 A12,12 0 0,1 162,144 C162,136 174,118 174,118 Z" fill="#1491F2"/>
         </svg>
-        <span class="hc-text"><span class="hc-title">도형 놀이</span><span class="hc-sub">칠교 · 입체도형 · 규칙 찾기</span></span>
+        <div class="hc-top"><span class="hc-brand">02</span><span class="hc-dot">▲</span></div>
+        <div class="hc-bottom">
+          <span class="hc-title">도형 놀이</span>
+          <div class="hc-pills"><span class="hc-pill pop">칠교</span><span class="hc-pill">입체도형</span><span class="hc-pill">규칙 찾기</span></div>
+        </div>
       </button>
+
       <button type="button" class="home-card c-life" data-group="life">
-        <svg class="hc-icon" viewBox="0 0 64 64" aria-hidden="true">
-          <circle cx="32" cy="32" r="27" fill="#F58017"/>
-          <circle cx="32" cy="32" r="19" fill="#FFFFFF"/>
-          <rect x="29.5" y="18" width="5" height="16" rx="2.5" fill="#0D0F14"/>
-          <rect x="29.5" y="29.5" width="13" height="5" rx="2.5" fill="#E01823"/>
-          <circle cx="32" cy="32" r="3.5" fill="#0D0F14"/>
+        <svg class="hc-char" viewBox="0 0 220 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <path d="M-20,360 L-20,164 A130,126 0 0,1 240,164 L240,360 Z" fill="#F59E0B"/>
+          <!-- Playful tilted smile eyes -->
+          <circle cx="82" cy="138" r="19" fill="#FFFFFF"/>
+          <circle cx="138" cy="138" r="19" fill="#FFFFFF"/>
+          <circle cx="87" cy="141" r="10" fill="#14171F"/>
+          <circle cx="133" cy="141" r="10" fill="#14171F"/>
+          <!-- Wide cheeky smile -->
+          <path d="M68,166 Q110,214 152,166 Q110,180 68,166 Z" fill="#FFFFFF"/>
+          <path d="M68,166 Q110,214 152,166" fill="none" stroke="#14171F" stroke-width="5" stroke-linecap="round"/>
         </svg>
-        <span class="hc-text"><span class="hc-title">생활 수학</span><span class="hc-sub">시계 · 돈 · 길이 · 분수</span></span>
+        <div class="hc-top"><span class="hc-brand">03</span><span class="hc-dot">●</span></div>
+        <div class="hc-bottom">
+          <span class="hc-title">생활 수학</span>
+          <div class="hc-pills"><span class="hc-pill pop">시계</span><span class="hc-pill">돈</span><span class="hc-pill">길이</span><span class="hc-pill">분수</span></div>
+        </div>
       </button>
+
       <button type="button" class="home-card c-sci" data-group="stats">
-        <svg class="hc-icon" viewBox="0 0 64 64" aria-hidden="true">
-          <rect x="5" y="5" width="54" height="54" rx="14" fill="#4D2F93"/>
-          <polygon points="32,14 37.5,25.5 50,27.2 41,36 43.2,48.5 32,42.5 20.8,48.5 23,36 14,27.2 26.5,25.5" fill="#F8ADCB"/>
+        <svg class="hc-char" viewBox="0 0 220 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <path d="M-20,360 L-20,148 C15,92 64,74 110,74 C156,74 205,92 240,148 L240,360 Z" fill="#3D9E99"/>
+          <!-- Happy winking squint eyes (Headspace chill vibe!) -->
+          <path d="M60,150 Q80,126 100,150" fill="none" stroke="#14171F" stroke-width="9" stroke-linecap="round"/>
+          <circle cx="138" cy="142" r="18" fill="#FFFFFF"/>
+          <circle cx="136" cy="142" r="9.5" fill="#14171F"/>
+          <path d="M74,174 Q110,204 148,174" fill="none" stroke="#14171F" stroke-width="8" stroke-linecap="round"/>
+          <!-- Little pink cheek dots -->
+          <ellipse cx="64" cy="168" rx="10" ry="6" fill="#FF85B3" opacity="0.7"/>
+          <ellipse cx="158" cy="168" rx="10" ry="6" fill="#FF85B3" opacity="0.7"/>
         </svg>
-        <span class="hc-text"><span class="hc-title">내 기록</span><span class="hc-sub">모은 별 · 최고 연속 정답</span></span>
+        <div class="hc-top"><span class="hc-brand">04</span><span class="hc-dot">★</span></div>
+        <div class="hc-bottom">
+          <span class="hc-title">내 기록</span>
+          <div class="hc-pills"><span class="hc-pill pop">모은 별</span><span class="hc-pill">연속 정답</span></div>
+        </div>
       </button>
     </div>
   </section>
@@ -2640,18 +2750,19 @@ html.force-landscape-ccw .stage {
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       g.setAttribute('transform', `translate(${st.x},${st.y}) rotate(${st.r}) scale(${st.f},1)`);
       g.setAttribute('class', 'tg-piece' + (idx === tgSel ? ' selected' : ''));
+      g.setAttribute('data-idx', String(idx));
       g.style.cursor = 'grab';
-      g.dataset.idx = idx;
+      g.style.pointerEvents = 'all';
 
-      // Invisible generous hit target for small kid fingers
       const hit = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
       hit.setAttribute('points', pts);
       hit.setAttribute('fill', 'transparent');
       hit.setAttribute('stroke', 'rgba(0,0,0,0.001)');
-      hit.setAttribute('stroke-width', '20');
+      hit.setAttribute('stroke-width', '16');
       hit.setAttribute('stroke-linejoin', 'round');
 
       const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+      poly.setAttribute('class', 'tg-face');
       poly.setAttribute('points', pts);
       poly.setAttribute('fill', def.color);
       poly.setAttribute('stroke', idx === tgSel ? '#0D0F14' : (tgSnapped.has(idx) ? '#FFF9DB' : '#FFFFFF'));
@@ -2695,69 +2806,113 @@ html.force-landscape-ccw .stage {
   }
 
   let tgDrag = null;
-  function svgPt(e) {
+  function svgPtXY(cx, cy) {
     const ctm = tgSvg.getScreenCTM();
     if (ctm && tgSvg.createSVGPoint) {
       const pt = tgSvg.createSVGPoint();
-      pt.x = e.clientX;
-      pt.y = e.clientY;
+      pt.x = cx; pt.y = cy;
       const p = pt.matrixTransform(ctm.inverse());
-      return { x: p.x, y: p.y };
+      if (Number.isFinite(p.x) && Number.isFinite(p.y)) return { x: p.x, y: p.y };
     }
     const rect = tgSvg.getBoundingClientRect();
     return {
-      x: (e.clientX - rect.left) * (460 / rect.width),
-      y: (e.clientY - rect.top) * (280 / rect.height)
+      x: (cx - rect.left) * (460 / (rect.width || 1)),
+      y: (cy - rect.top) * (280 / (rect.height || 1))
     };
   }
-  tgSvg.addEventListener('pointerdown', (e) => {
-    const el = e.target.closest && e.target.closest('.tg-piece');
-    let idx = el ? parseInt(el.dataset.idx, 10) : -1;
-    // Fallback: if finger tapped slightly outside, pick nearest piece within 28 SVG units
-    const p = svgPt(e);
-    if (idx < 0 || Number.isNaN(idx)) {
-      let best = -1, bestD = 30;
-      tgState.forEach((st, i) => {
-        const d = Math.hypot(st.x - p.x, st.y - p.y);
-        if (d < bestD) { bestD = d; best = i; }
-      });
-      if (best < 0) return;
-      idx = best;
+  function findTgIdx(target, p) {
+    const el = target && target.closest ? target.closest('.tg-piece') : null;
+    if (el) {
+      const i = parseInt(el.getAttribute('data-idx'), 10);
+      if (!Number.isNaN(i)) return i;
     }
-    e.preventDefault();
+    let best = -1, bestD = 36;
+    tgState.forEach((st, i) => {
+      const d = Math.hypot(st.x - p.x, st.y - p.y);
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    return best;
+  }
+  function startTgDrag(cx, cy, target, id) {
+    const p = svgPtXY(cx, cy);
+    const idx = findTgIdx(target, p);
+    if (idx < 0) {
+      if (p.x >= 90 && p.x <= 370 && p.y >= 10 && p.y <= 270 && tgState[tgSel]) {
+        tgSnapped.delete(tgSel);
+        tgState[tgSel].x = Math.max(24, Math.min(436, p.x));
+        tgState[tgSel].y = Math.max(24, Math.min(256, p.y));
+        trySnap(tgSel);
+        renderTgPieces();
+        tone(480, 0.04, 'sine', 0, 0.06);
+      }
+      return false;
+    }
     tgSel = idx; tgSnapped.delete(idx);
     renderTgPieces();
     const activeEl = tgPieces.querySelector(`.tg-piece[data-idx="${idx}"]`);
     if (activeEl) tgPieces.appendChild(activeEl);
-    tgDrag = { idx, pid: e.pointerId, el: activeEl, ox: tgState[idx].x - p.x, oy: tgState[idx].y - p.y };
-    try { tgSvg.setPointerCapture(e.pointerId); } catch {}
+    tgDrag = { idx, id, el: activeEl, ox: tgState[idx].x - p.x, oy: tgState[idx].y - p.y };
     tone(440 + idx * 40, 0.05, 'sine', 0, 0.07);
-  });
-  tgSvg.addEventListener('pointermove', (e) => {
-    if (!tgDrag || e.pointerId !== tgDrag.pid) return;
-    e.preventDefault();
-    const p = svgPt(e);
+    return true;
+  }
+  function moveTgDrag(cx, cy, id) {
+    if (!tgDrag || (id !== null && tgDrag.id !== id)) return;
+    const p = svgPtXY(cx, cy);
     const st = tgState[tgDrag.idx];
     st.x = Math.max(20, Math.min(440, p.x + tgDrag.ox));
     st.y = Math.max(20, Math.min(260, p.y + tgDrag.oy));
     if (tgDrag.el) {
       tgDrag.el.setAttribute('transform', `translate(${st.x},${st.y}) rotate(${st.r}) scale(${st.f},1)`);
     }
-  });
-  function endTgDrag(e) {
-    if (!tgDrag || (e && e.pointerId != null && e.pointerId !== tgDrag.pid)) return;
+  }
+  function finishTgDrag(id) {
+    if (!tgDrag || (id !== null && tgDrag.id !== id)) return;
     const idx = tgDrag.idx;
-    const pid = tgDrag.pid;
     tgDrag = null;
-    try { tgSvg.releasePointerCapture(pid); } catch {}
     if (!trySnap(idx)) {
       tgState[idx].x = Math.round(tgState[idx].x / 2) * 2;
       tgState[idx].y = Math.round(tgState[idx].y / 2) * 2;
     }
     renderTgPieces();
   }
-  tgSvg.addEventListener('pointerup', endTgDrag);
-  tgSvg.addEventListener('pointercancel', endTgDrag);
+  tgSvg.addEventListener('touchstart', (e) => {
+    if (!e.changedTouches || !e.changedTouches.length) return;
+    const t = e.changedTouches[0];
+    e.preventDefault();
+    startTgDrag(t.clientX, t.clientY, t.target, 't' + t.identifier);
+  }, { passive: false });
+  window.addEventListener('touchmove', (e) => {
+    if (!tgDrag || !String(tgDrag.id).startsWith('t')) return;
+    const tid = tgDrag.id.slice(1);
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      const t = e.changedTouches[i];
+      if (String(t.identifier) === tid) {
+        e.preventDefault();
+        moveTgDrag(t.clientX, t.clientY, tgDrag.id);
+        break;
+      }
+    }
+  }, { passive: false });
+  window.addEventListener('touchend', (e) => {
+    if (!tgDrag || !String(tgDrag.id).startsWith('t')) return;
+    const tid = tgDrag.id.slice(1);
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      if (String(e.changedTouches[i].identifier) === tid) { finishTgDrag(tgDrag.id); break; }
+    }
+  });
+  window.addEventListener('touchcancel', () => {
+    if (tgDrag && String(tgDrag.id).startsWith('t')) finishTgDrag(tgDrag.id);
+  });
+  tgSvg.addEventListener('mousedown', (e) => {
+    e.preventDefault();
+    startTgDrag(e.clientX, e.clientY, e.target, 'mouse');
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (tgDrag && tgDrag.id === 'mouse') moveTgDrag(e.clientX, e.clientY, 'mouse');
+  });
+  window.addEventListener('mouseup', () => {
+    if (tgDrag && tgDrag.id === 'mouse') finishTgDrag('mouse');
+  });
   document.getElementById('tgRotBtn').addEventListener('click', () => {
     tgSnapped.delete(tgSel);
     tgState[tgSel].r = (tgState[tgSel].r + 45) % 360;
