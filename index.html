@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="톡톡 수 놀이">
-<meta name="theme-color" content="#FF4747">
+<meta name="theme-color" content="#0D0F14">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <meta name="color-scheme" content="light only">
@@ -15,33 +15,35 @@
 <title>톡톡 수 놀이</title>
 <style>
 :root {
-  /* Modern Bright LEGO Palette (Always bright, fresh & crisp!) */
-  --bg: #F4F5F7;
-  --bg-deep: #ECEEF2;
+  /* Poster Graphic Theme (User Reference Exact Palette on Matte Black!) */
+  --bg: #0D0F14;
+  --bg-deep: #0D0F14;
   --surface: #FFFFFF;
   --surface-soft: #F6F7F9;
   --surface-ledge: #DCE0E6;
-  --ink: #181B22;
-  --ink-muted: #5A6373;
-  --part-a: #FF4747;       /* Modern Bright Red */
-  --part-a-ledge: #C92626;
-  --part-a-soft: #FFEBEB;
-  --part-b: #0092F4;       /* Modern Bright Azure */
-  --part-b-ledge: #006BB5;
-  --part-b-soft: #E5F4FF;
-  --whole: #FFD426;        /* Modern Bright Yellow */
-  --whole-ledge: #CCA000;
-  --whole-soft: #FFF8DB;
-  --ok: #1BC47D;           /* Modern Bright Green */
-  --ok-ledge: #0E8F58;
-  --ok-soft: #E3F9EF;
-  --group: #0092F4;        /* Modern Bright Azure */
-  --group-ledge: #006BB5;
-  --group-soft: #E5F4FF;
+  --ink: #14171F;
+  --ink-muted: #555E6E;
+  --part-a: #E01823;       /* Reference Crimson Red */
+  --part-a-ledge: #9E0E17;
+  --part-a-soft: #FFE6E8;
+  --part-b: #016DB6;       /* Reference Deep Cobalt Blue */
+  --part-b-ledge: #014B7D;
+  --part-b-soft: #E3F2FC;
+  --whole: #FFD602;        /* Reference Lemon Gold */
+  --whole-ledge: #B89800;
+  --whole-soft: #FFF8CE;
+  --ok: #01AF4D;           /* Reference Vivid Green */
+  --ok-ledge: #017534;
+  --ok-soft: #E0F8EA;
+  --group: #4D2F93;        /* Reference Deep Purple */
+  --group-ledge: #351E6B;
+  --group-soft: #EEE9FA;
+  --pink: #F8ADCB;         /* Reference Baby Pink */
+  --orange: #F58017;       /* Reference Tangerine Orange */
   --frame-line: #CBD2DC;
   --frame-empty: #F5F7FA;
-  --pill-bg: #FFFFFF;
-  --shadow: rgba(15, 23, 42, 0.12);
+  --pill-bg: #1B1F29;
+  --shadow: rgba(0, 0, 0, 0.35);
 }
 
 * {
@@ -61,7 +63,7 @@ html, body {
   padding: 0;
   width: 100%;
   height: 100%;
-  background-color: #F2F3F5;
+  background-color: #0D0F14;
   color: var(--ink);
   font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; letter-spacing: -0.02em;
   overflow: hidden;
@@ -136,11 +138,11 @@ html.force-landscape-ccw .stage {
 .tab-btn {
   flex-shrink: 0;
   height: 36px;
-  padding: 0 13px;
+  padding: 0 14px;
   border-radius: 10px;
-  border: 2px solid #D1D6DD;
-  background: #FFFFFF;
-  color: #14171F;
+  border: 1.5px solid #2A303E;
+  background: #1B1F29;
+  color: #F2F4F8;
   font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 800; letter-spacing: -0.02em;
   font-size: 13px;
   white-space: nowrap;
@@ -148,15 +150,13 @@ html.force-landscape-ccw .stage {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  box-shadow: 0 3px 0 #D1D6DD;
   transition: transform 0.1s, background 0.15s;
 }
-.tab-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #D1D6DD; }
+.tab-btn:active { transform: scale(0.96); }
 .tab-btn.active {
-  background: #FF4747;
+  background: #E01823;
   color: #FFFFFF;
-  border-color: #FF4747;
-  box-shadow: 0 3px 0 #C92626;
+  border-color: #E01823;
 }
 
 .top-tools {
@@ -180,43 +180,38 @@ html.force-landscape-ccw .stage {
   position: relative;
   overflow: hidden;
   border: none;
-  border-radius: 16px;
+  border-radius: 22px;
   background: var(--surface);
   color: var(--ink);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(12px, 2.8vmin, 22px);
-  padding: clamp(10px, 2vmin, 18px);
-  transition: transform 0.1s;
+  gap: clamp(14px, 3vmin, 26px);
+  padding: clamp(12px, 2.2vmin, 22px);
+  transition: transform 0.12s cubic-bezier(0.2, 0.9, 0.3, 1);
   min-width: 0;
   min-height: 0;
 }
 .home-card > * { position: relative; z-index: 1; }
-.home-card:active { transform: translateY(5px); }
-.home-card .hc-emoji { font-size: clamp(34px, 8.8vmin, 60px); line-height: 1; flex-shrink: 0; filter: drop-shadow(0 3px 0 rgba(0,0,0,0.16)); }
+.home-card:active { transform: scale(0.97); }
+.home-card .hc-icon { width: clamp(46px, 11vmin, 74px); height: clamp(46px, 11vmin, 74px); flex-shrink: 0; display: block; }
 .home-card .hc-text { display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-width: 0; }
-.home-card .hc-title { font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 900; letter-spacing: -0.025em; font-size: clamp(20px, 4.6vmin, 32px); line-height: 1.05; }
-.home-card .hc-sub { font-size: clamp(11px, 2vmin, 14px); font-weight: 800; opacity: 0.92; margin-top: 5px; line-height: 1.25; }
-.home-card.c-num { background: #FF4747; color: #FFFFFF; box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), 0 7px 0 #C92626, 0 12px 22px var(--shadow); }
-.home-card.c-num:active { box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), 0 2px 0 #C92626; }
-.home-card.c-geo { background: #0092F4; color: #FFFFFF; box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), 0 7px 0 #006BB5, 0 12px 22px var(--shadow); }
-.home-card.c-geo:active { box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), 0 2px 0 #006BB5; }
-.home-card.c-life { background: #FFD426; color: #181B22; box-shadow: inset 0 2px 0 rgba(255,255,255,0.45), 0 7px 0 #CCA000, 0 12px 22px var(--shadow); }
-.home-card.c-life:active { box-shadow: inset 0 2px 0 rgba(255,255,255,0.4), 0 2px 0 #CCA000; }
-.home-card.c-sci { background: #1BC47D; color: #FFFFFF; box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), 0 7px 0 #0E8F58, 0 12px 22px var(--shadow); }
-.home-card.c-sci:active { box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), 0 2px 0 #0E8F58; }
+.home-card .hc-title { font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 900; letter-spacing: -0.03em; font-size: clamp(24px, 5.4vmin, 38px); line-height: 1.08; }
+.home-card .hc-sub { font-size: clamp(12px, 2.2vmin, 15px); font-weight: 700; opacity: 0.9; margin-top: 6px; line-height: 1.25; letter-spacing: -0.015em; }
+.home-card.c-num  { background: #E01823; color: #FFFFFF; }
+.home-card.c-geo  { background: #016DB6; color: #FFFFFF; }
+.home-card.c-life { background: #FFD602; color: #0D0F14; }
+.home-card.c-sci  { background: #01AF4D; color: #FFFFFF; }
 
 .home-title-pill {
-  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 900; letter-spacing: -0.02em;
-  font-size: clamp(14px, 2.5vmin, 18px);
-  background: #FF4747;
-  color: #FFFFFF;
-  padding: 6px 14px;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 900; letter-spacing: -0.025em;
+  font-size: clamp(14px, 2.5vmin, 17px);
+  background: #FFD602;
+  color: #0D0F14;
+  padding: 7px 14px;
   border-radius: 10px;
-  border: 2px solid #FFFFFF;
-  box-shadow: 0 3px 0 #C92626;
+  border: none;
   white-space: nowrap;
 }
 .home-btn {
@@ -225,31 +220,29 @@ html.force-landscape-ccw .stage {
   padding: 0 13px;
   border-radius: 10px;
   border: none;
-  background: #FFD426;
-  color: #181B22;
+  background: #FFD602;
+  color: #0D0F14;
   font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 900; letter-spacing: -0.02em;
   font-size: 13px;
-  box-shadow: 0 3px 0 #CCA000;
   cursor: pointer;
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 4px;
 }
-.home-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #CCA000; }
+.home-btn:active { transform: scale(0.95); }
 .home-btn.hidden { display: none; }
 
 .icon-btn {
   height: 36px;
   min-width: 36px;
-  padding: 0 10px;
+  padding: 0 11px;
   border-radius: 10px;
-  border: 2px solid #D1D6DD;
-  background: #FFFFFF;
-  color: #14171F;
+  border: 1.5px solid #2A303E;
+  background: #1B1F29;
+  color: #F2F4F8;
   font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 800; letter-spacing: -0.02em;
   font-size: 13px;
-  box-shadow: 0 3px 0 #D1D6DD;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -257,7 +250,7 @@ html.force-landscape-ccw .stage {
   gap: 3px;
   white-space: nowrap;
 }
-.icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #D1D6DD; }
+.icon-btn:active { transform: scale(0.95); }
 
 /* Main Tab Views */
 .view {
@@ -289,9 +282,9 @@ html.force-landscape-ccw .stage {
   height: 32px;
   padding: 0 12px;
   border-radius: 8px;
-  border: 2px solid #D1D6DD;
-  background: #FFFFFF;
-  color: #14171F;
+  border: 1.5px solid #2A303E;
+  background: #1B1F29;
+  color: #E8ECF2;
   font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 800; letter-spacing: -0.02em;
   font-size: 13px;
   white-space: nowrap;
@@ -299,14 +292,12 @@ html.force-landscape-ccw .stage {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  box-shadow: 0 2px 0 #D1D6DD;
 }
-.chip:active { transform: translateY(1px); }
+.chip:active { transform: scale(0.95); }
 .chip.active {
-  background: #0092F4;
-  color: #FFFFFF;
-  border-color: #0092F4;
-  box-shadow: 0 2px 0 #006BB5;
+  background: #F8ADCB;
+  color: #0D0F14;
+  border-color: #F8ADCB;
 }
 
 /* Panels */
@@ -1260,8 +1251,8 @@ html.force-landscape-ccw .stage {
 <body>
 <div class="stage" id="stage">
   <header class="topbar">
-    <button type="button" class="home-btn hidden" id="homeBtn">🏠 홈</button>
-    <span class="home-title-pill" id="homeBrand">🧸 톡톡 수 놀이</span>
+    <button type="button" class="home-btn hidden" id="homeBtn">홈</button>
+    <span class="home-title-pill" id="homeBrand">톡톡 수 놀이</span>
     <nav class="tabs-scroll" id="groupTabs" aria-label="세부 놀이" style="display:none;"></nav>
     <div class="top-tools">
       <button type="button" class="icon-btn" id="rotateBtn" aria-label="화면 회전">🔄</button>
@@ -1273,19 +1264,44 @@ html.force-landscape-ccw .stage {
   <section class="view active" id="view-home">
     <div class="home-grid">
       <button type="button" class="home-card c-num" data-group="num">
-        <span class="hc-emoji">🔢</span>
+        <svg class="hc-icon" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="4" y="4" width="25" height="25" rx="6" fill="#F8ADCB"/>
+          <rect x="35" y="4" width="25" height="25" rx="6" fill="#FFFFFF"/>
+          <rect x="4" y="35" width="25" height="25" rx="6" fill="#FFFFFF"/>
+          <rect x="35" y="35" width="25" height="25" rx="6" fill="#F8ADCB"/>
+          <rect x="13" y="10" width="7" height="13" rx="2" fill="#E01823"/>
+          <rect x="10" y="13" width="13" height="7" rx="2" fill="#E01823"/>
+          <rect x="41" y="13" width="13" height="7" rx="2" fill="#E01823"/>
+          <circle cx="16.5" cy="47.5" r="5" fill="#E01823"/>
+          <rect x="41" y="44" width="13" height="7" rx="2" transform="rotate(45 47.5 47.5)" fill="#E01823"/>
+          <rect x="41" y="44" width="13" height="7" rx="2" transform="rotate(-45 47.5 47.5)" fill="#E01823"/>
+        </svg>
         <span class="hc-text"><span class="hc-title">수 놀이</span><span class="hc-sub">더하기 · 빼기 · 구구단 · 나누기</span></span>
       </button>
       <button type="button" class="home-card c-geo" data-group="geo">
-        <span class="hc-emoji">🧩</span>
+        <svg class="hc-icon" viewBox="0 0 64 64" aria-hidden="true">
+          <polygon points="8,10 56,10 32,34" fill="#F8ADCB"/>
+          <polygon points="8,10 32,34 8,54" fill="#3898C2"/>
+          <polygon points="56,10 56,54 32,34" fill="#FFFFFF"/>
+          <polygon points="8,54 32,34 56,54" fill="#F58017"/>
+        </svg>
         <span class="hc-text"><span class="hc-title">도형 놀이</span><span class="hc-sub">칠교 · 입체도형 · 규칙 찾기</span></span>
       </button>
       <button type="button" class="home-card c-life" data-group="life">
-        <span class="hc-emoji">🕐</span>
+        <svg class="hc-icon" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="27" fill="#F58017"/>
+          <circle cx="32" cy="32" r="19" fill="#FFFFFF"/>
+          <rect x="29.5" y="18" width="5" height="16" rx="2.5" fill="#0D0F14"/>
+          <rect x="29.5" y="29.5" width="13" height="5" rx="2.5" fill="#E01823"/>
+          <circle cx="32" cy="32" r="3.5" fill="#0D0F14"/>
+        </svg>
         <span class="hc-text"><span class="hc-title">생활 수학</span><span class="hc-sub">시계 · 돈 · 길이 · 분수</span></span>
       </button>
       <button type="button" class="home-card c-sci" data-group="stats">
-        <span class="hc-emoji">⭐</span>
+        <svg class="hc-icon" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="5" y="5" width="54" height="54" rx="14" fill="#4D2F93"/>
+          <polygon points="32,14 37.5,25.5 50,27.2 41,36 43.2,48.5 32,42.5 20.8,48.5 23,36 14,27.2 26.5,25.5" fill="#F8ADCB"/>
+        </svg>
         <span class="hc-text"><span class="hc-title">내 기록</span><span class="hc-sub">모은 별 · 최고 연속 정답</span></span>
       </button>
     </div>
