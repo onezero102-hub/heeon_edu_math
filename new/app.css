@@ -23,10 +23,10 @@ button, a { font: inherit; color: inherit; touch-action: manipulation; }
 @keyframes sway { 50% { transform: rotate(2.4deg) translateY(-1.5%); } }
 
 /* 놀이 */
-#play { position: absolute; inset: 0; background: var(--c); transition: background .4s; }
+#play { position: absolute; inset: 0; background: var(--c); transition: background .7s; }
 #stage { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 #stage text { font-family: inherit; font-weight: 900; letter-spacing: -.045em; pointer-events: none; text-anchor: middle; }
-#say { position: absolute; left: 90px; right: 90px; top: max(12px, env(safe-area-inset-top)); text-align: center; font-weight: 900; font-size: clamp(34px, 8.5vmin, 84px); letter-spacing: -.045em; line-height: 1; white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
+#say { position: absolute; left: 90px; right: 90px; top: 4.5%; margin-top: env(safe-area-inset-top); text-align: center; font-weight: 900; font-size: clamp(34px, 8.5vmin, 84px); letter-spacing: -.045em; line-height: 1; white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
 #say small { display: block; font-size: clamp(17px, 3.6vmin, 32px); letter-spacing: -.03em; margin-top: 4px; }
 #close { position: absolute; left: max(14px, env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top)); width: 62px; height: 62px; border: 0; border-radius: 50%; background: #fff; display: grid; place-items: center; cursor: pointer; }
 #close svg { width: 30px; fill: none; stroke: #17182E; stroke-width: 3.6; stroke-linecap: round; }
@@ -35,7 +35,7 @@ button, a { font: inherit; color: inherit; touch-action: manipulation; }
 #tools button.on { background: #17182E; color: #fff; }
 #tools button:active { transform: scale(.94); }
 #tools.many button { flex: 1 1 0; max-width: 84px; padding: 0; }
-@media (max-width: 560px) { #tools.many { flex-wrap: wrap; } #tools.many button { flex: 0 0 calc((100% - 25px) / 6); height: 48px; } #say { left: 78px; right: 14px; } #close { width: 52px; height: 52px; } }
+@media (max-width: 560px) { #tools.many { flex-wrap: wrap; } #tools.many button { flex: 0 0 calc((100% - 25px) / 6); height: 48px; } #say { left: 10px; right: 10px; } #close { width: 52px; height: 52px; } }
 
 .mv { transition: transform .42s cubic-bezier(.3, 1.35, .5, 1); }
 .pop { animation: pop .34s cubic-bezier(.3, 1.6, .5, 1); transform-box: fill-box; transform-origin: center; }
