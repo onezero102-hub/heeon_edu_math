@@ -7,50 +7,126 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="톡톡 파닉스">
-<meta name="theme-color" content="#6C4BFF">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" sizes="180x180" href="../icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
 <title>톡톡 파닉스</title>
 <style>
 :root {
-  --bg: #6C4BFF;
-  --bg-deep: #4A2BD9;
-  --surface: #FFFDF8;
-  --surface-soft: #F3EFFA;
-  --surface-ledge: #D5CCE8;
-  --ink: #1F2438;
-  --ink-muted: #5A6280;
+  /* Default: Super Magic Phonics Brand Deep Navy & Yellow */
+  --bg: #0D388C;
+  --bg-deep: #062057;
+  --surface: #FFFDF9;
+  --surface-soft: #F2F5FC;
+  --surface-ledge: #C7D3EE;
+  --ink: #0D1E4D;
+  --ink-muted: #465780;
   --accent: #FF6B4A;
   --accent-ledge: #C74021;
   --accent-soft: #FFE8E1;
-  --blue: #2A8CFF;
-  --blue-ledge: #1562C2;
-  --blue-soft: #E0EFFF;
-  --yellow: #FFBE2E;
-  --yellow-ledge: #C98B00;
-  --yellow-soft: #FFF4CC;
+  --blue: #0B3A99;
+  --blue-ledge: #062261;
+  --blue-soft: #E0EAFF;
+  --yellow: #FCE844;
+  --yellow-ledge: #C8A200;
+  --yellow-soft: #FFF8C9;
   --green: #1DB96E;
   --green-ledge: #0E8A4E;
   --green-soft: #DCF7EA;
-  --pill-bg: rgba(20, 10, 70, 0.3);
-  --shadow: rgba(25, 15, 70, 0.24);
+  --pill-bg: rgba(255, 255, 255, 0.16);
+  --pill-ink: #FFFFFF;
+  --pill-border: rgba(255, 255, 255, 0.34);
+  --tab-active-bg: #FCE844;
+  --tab-active-ink: #082878;
+  --tab-active-border: #FFF6A6;
+  --tab-active-ledge: #C8A200;
+  --chip-bg: rgba(255, 255, 255, 0.16);
+  --chip-ink: #FFFFFF;
+  --chip-border: rgba(255, 255, 255, 0.32);
+  --chip-active-bg: #FFFFFF;
+  --chip-active-ink: #082878;
+  --chip-active-border: #C7D3EE;
+  --shadow: rgba(6, 24, 70, 0.28);
+}
+
+/* Book-specific exact cover color themes (matched to actual Gilbut School covers!) */
+html[data-theme="b1"] {
+  /* 1권 알파벳: Bright Lemon Yellow + Signature Navy */
+  --bg: #FCEB4A; --bg-deep: #F2CD18;
+  --surface: #FFFDF7; --surface-soft: #FFF7D6; --surface-ledge: #E6CB65;
+  --ink: #082878; --ink-muted: #4A5168;
+  --accent: #E2442B; --accent-ledge: #AA2814; --accent-soft: #FFE4DF;
+  --blue: #0A348D; --blue-ledge: #061E56; --blue-soft: #E1EBFF;
+  --yellow: #082878; --yellow-ledge: #051748; --yellow-soft: #FFF3B0;
+  --pill-bg: rgba(8, 40, 120, 0.12); --pill-ink: #082878; --pill-border: rgba(8, 40, 120, 0.3);
+  --tab-active-bg: #082878; --tab-active-ink: #FCEB4A; --tab-active-border: #284C9F; --tab-active-ledge: #04133D;
+  --chip-bg: rgba(8, 40, 120, 0.11); --chip-ink: #082878; --chip-border: rgba(8, 40, 120, 0.28);
+  --chip-active-bg: #082878; --chip-active-ink: #FFFFFF; --chip-active-border: #082878;
+  --shadow: rgba(90, 68, 0, 0.22);
+}
+html[data-theme="b2"] {
+  /* 2권 단모음: Cotton Candy Pink + Signature Navy */
+  --bg: #FCA9CD; --bg-deep: #EE7EB0;
+  --surface: #FFFDFC; --surface-soft: #FFEAF4; --surface-ledge: #E6A9C6;
+  --ink: #082878; --ink-muted: #5C435F;
+  --accent: #D62F78; --accent-ledge: #9E1853; --accent-soft: #FFE0EE;
+  --blue: #0A348D; --blue-ledge: #061E56; --blue-soft: #E1EBFF;
+  --yellow: #082878; --yellow-ledge: #051748; --yellow-soft: #FFD9EC;
+  --pill-bg: rgba(8, 40, 120, 0.12); --pill-ink: #082878; --pill-border: rgba(8, 40, 120, 0.3);
+  --tab-active-bg: #082878; --tab-active-ink: #FFD1E6; --tab-active-border: #284C9F; --tab-active-ledge: #04133D;
+  --chip-bg: rgba(8, 40, 120, 0.11); --chip-ink: #082878; --chip-border: rgba(8, 40, 120, 0.28);
+  --chip-active-bg: #082878; --chip-active-ink: #FFFFFF; --chip-active-border: #082878;
+  --shadow: rgba(110, 20, 64, 0.22);
+}
+html[data-theme="b3"] {
+  /* 3권 장모음: Clear Sky Blue + Signature Navy */
+  --bg: #7FCEFA; --bg-deep: #43A7E8;
+  --surface: #FDFEFF; --surface-soft: #E6F5FF; --surface-ledge: #9DCBEA;
+  --ink: #082878; --ink-muted: #3A5373;
+  --accent: #0A52B8; --accent-ledge: #06347A; --accent-soft: #D9EEFF;
+  --blue: #0A348D; --blue-ledge: #061E56; --blue-soft: #DCEAFF;
+  --yellow: #082878; --yellow-ledge: #051748; --yellow-soft: #D2EFFF;
+  --pill-bg: rgba(8, 40, 120, 0.12); --pill-ink: #082878; --pill-border: rgba(8, 40, 120, 0.3);
+  --tab-active-bg: #082878; --tab-active-ink: #B7E7FF; --tab-active-border: #284C9F; --tab-active-ledge: #04133D;
+  --chip-bg: rgba(8, 40, 120, 0.11); --chip-ink: #082878; --chip-border: rgba(8, 40, 120, 0.28);
+  --chip-active-bg: #082878; --chip-active-ink: #FFFFFF; --chip-active-border: #082878;
+  --shadow: rgba(8, 40, 120, 0.22);
+}
+html[data-theme="b4"] {
+  /* 4권 이중자음: Mango Tangerine + Signature Navy */
+  --bg: #FCBA3C; --bg-deep: #EE9016;
+  --surface: #FFFDF8; --surface-soft: #FFF1D6; --surface-ledge: #E8BA6B;
+  --ink: #082878; --ink-muted: #5F4A2C;
+  --accent: #D65F00; --accent-ledge: #9E4200; --accent-soft: #FFE6CC;
+  --blue: #0A348D; --blue-ledge: #061E56; --blue-soft: #E1EBFF;
+  --yellow: #082878; --yellow-ledge: #051748; --yellow-soft: #FFE7B5;
+  --pill-bg: rgba(8, 40, 120, 0.12); --pill-ink: #082878; --pill-border: rgba(8, 40, 120, 0.3);
+  --tab-active-bg: #082878; --tab-active-ink: #FFD575; --tab-active-border: #284C9F; --tab-active-ledge: #04133D;
+  --chip-bg: rgba(8, 40, 120, 0.11); --chip-ink: #082878; --chip-border: rgba(8, 40, 120, 0.28);
+  --chip-active-bg: #082878; --chip-active-ink: #FFFFFF; --chip-active-border: #082878;
+  --shadow: rgba(110, 56, 0, 0.22);
+}
+html[data-theme="b5"] {
+  /* 5권 특별한 소리: Zesty Lime Green + Signature Navy */
+  --bg: #DBEA3D; --bg-deep: #B0CA1A;
+  --surface: #FEFFF8; --surface-soft: #F3FAD2; --surface-ledge: #C2D46E;
+  --ink: #082878; --ink-muted: #45572A;
+  --accent: #2E7D0E; --accent-ledge: #1D5406; --accent-soft: #E4F5CF;
+  --blue: #0A348D; --blue-ledge: #061E56; --blue-soft: #E1EBFF;
+  --yellow: #082878; --yellow-ledge: #051748; --yellow-soft: #ECF7B2;
+  --pill-bg: rgba(8, 40, 120, 0.12); --pill-ink: #082878; --pill-border: rgba(8, 40, 120, 0.3);
+  --tab-active-bg: #082878; --tab-active-ink: #E8F570; --tab-active-border: #284C9F; --tab-active-ledge: #04133D;
+  --chip-bg: rgba(8, 40, 120, 0.11); --chip-ink: #082878; --chip-border: rgba(8, 40, 120, 0.28);
+  --chip-active-bg: #082878; --chip-active-ink: #FFFFFF; --chip-active-border: #082878;
+  --shadow: rgba(54, 72, 0, 0.22);
 }
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #261C58;
-    --bg-deep: #171038;
-    --surface: #251E4A;
-    --surface-soft: #1B1538;
-    --surface-ledge: #110C26;
-    --ink: #F5F6FC;
-    --ink-muted: #B6BBE0;
-    --accent-soft: #42252A;
-    --blue-soft: #1D3157;
-    --yellow-soft: #3D331B;
-    --green-soft: #173B2D;
+  html:not([data-theme^="b"]) {
+    --bg: #0A2563; --bg-deep: #04133B;
+    --surface: #14224A; --surface-soft: #0F1A3B; --surface-ledge: #08102A;
+    --ink: #F5F7FF; --ink-muted: #B6C3E8;
+    --accent-soft: #42252A; --blue-soft: #1D3157; --yellow-soft: #3D3618; --green-soft: #173B2D;
     --pill-bg: rgba(255,255,255,0.14);
   }
 }
@@ -110,17 +186,17 @@ html.force-landscape-ccw .stage {
 }
 .tabs-scroll::-webkit-scrollbar { display: none; }
 .tab-btn {
-  flex-shrink: 0; height: 36px; padding: 0 11px;
-  border-radius: 999px; border: 2px solid rgba(255,255,255,0.28);
-  background: var(--pill-bg); color: #FFFFFF;
+  flex-shrink: 0; height: 36px; padding: 0 12px;
+  border-radius: 999px; border: 2px solid var(--pill-border);
+  background: var(--pill-bg); color: var(--pill-ink);
   font-family: "Jua", "Pretendard", sans-serif; font-size: 14px;
   white-space: nowrap; cursor: pointer;
 }
-.tab-btn.active { background: var(--yellow); color: #3A2400; border-color: #FFE599; box-shadow: 0 3px 0 var(--yellow-ledge); }
+.tab-btn.active { background: var(--tab-active-bg); color: var(--tab-active-ink); border-color: var(--tab-active-border); box-shadow: 0 3px 0 var(--tab-active-ledge); }
 .icon-btn {
-  flex-shrink: 0; height: 36px; min-width: 36px; padding: 0 9px;
-  border-radius: 999px; border: 2px solid rgba(255,255,255,0.28);
-  background: var(--pill-bg); color: #FFFFFF;
+  flex-shrink: 0; height: 36px; min-width: 36px; padding: 0 10px;
+  border-radius: 999px; border: 2px solid var(--pill-border);
+  background: var(--pill-bg); color: var(--pill-ink);
   font-family: "Jua", "Pretendard", sans-serif; font-size: 13px;
   cursor: pointer; white-space: nowrap;
 }
@@ -135,12 +211,12 @@ html.force-landscape-ccw .stage {
 .subchips::-webkit-scrollbar { display: none; }
 .chip {
   flex-shrink: 0; height: 32px; padding: 0 11px;
-  border-radius: 999px; border: 2px solid rgba(255,255,255,0.28);
-  background: rgba(255,255,255,0.16); color: #FFFFFF;
+  border-radius: 999px; border: 2px solid var(--chip-border);
+  background: var(--chip-bg); color: var(--chip-ink);
   font-family: "Jua", "Pretendard", sans-serif; font-size: 13px;
   white-space: nowrap; cursor: pointer;
 }
-.chip.active { background: var(--surface); color: var(--ink); border-color: var(--surface-ledge); }
+.chip.active { background: var(--chip-active-bg); color: var(--chip-active-ink); border-color: var(--chip-active-border); }
 
 .panel {
   background: var(--surface);
@@ -338,44 +414,69 @@ html.force-landscape-ccw .stage {
 .sp-key.used { opacity: 0.25; pointer-events: none; }
 .sp-key.wrong { background: var(--accent); border-color: var(--accent-ledge); animation: shake 0.3s ease; }
 
-/* 2-Step Bookshelf Home (6 Giant Clean Cards!) */
+/* 2-Step Bookshelf Home (Real Super Magic Phonics Book Covers!) */
 .shelf-grid {
   flex: 1; min-height: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: clamp(10px, 2vmin, 16px);
+  gap: clamp(8px, 1.8vmin, 14px);
   padding: 2px;
+  align-items: stretch;
+  justify-items: center;
 }
 .book-card {
-  border: 3px solid rgba(255,255,255,0.45);
-  border-radius: clamp(18px, 3vmin, 26px);
-  color: #FFFFFF;
-  cursor: pointer;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-  padding: 8px;
-  transition: transform 0.1s;
+  width: 100%; height: 100%;
+  border: none; background: transparent;
+  padding: 0; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
   min-width: 0; min-height: 0;
+  transition: transform 0.12s ease;
 }
-.book-card:active { transform: translateY(4px); }
-.book-card .bc-num { font-family: "Jua", "Pretendard", sans-serif; font-size: clamp(22px, 5vmin, 34px); line-height: 1.05; }
-.book-card .bc-name { font-family: "Jua", "Pretendard", sans-serif; font-size: clamp(15px, 3vmin, 22px); opacity: 0.95; }
-.book-card .bc-sub { font-size: clamp(11px, 1.9vmin, 14px); font-weight: 700; opacity: 0.85; }
-.book-card.b1 { background: linear-gradient(145deg, #FF8A65, #FF6B4A); box-shadow: 0 6px 0 #C84426; border-color: #FFD1C2; }
-.book-card.b2 { background: linear-gradient(145deg, #5AA8FF, #2A8CFF); box-shadow: 0 6px 0 #1B64C8; border-color: #C4E0FF; }
-.book-card.b3 { background: linear-gradient(145deg, #3CD68C, #1DB96E); box-shadow: 0 6px 0 #14854E; border-color: #C2F5DC; }
-.book-card.b4 { background: linear-gradient(145deg, #A38BFF, #7C5CFF); box-shadow: 0 6px 0 #563BC2; border-color: #DDD4FF; }
-.book-card.b5 { background: linear-gradient(145deg, #FF83B8, #EC4899); box-shadow: 0 6px 0 #B62A6E; border-color: #FFD0E6; }
-.book-card.bv { background: linear-gradient(145deg, #FFD45C, #FFBE2E); color: #3A2400; box-shadow: 0 6px 0 #C78C10; border-color: #FFF0B3; }
+.book-card:active { transform: scale(0.96); }
+.cover-frame {
+  position: relative;
+  height: 100%; max-width: 100%;
+  aspect-ratio: 380 / 483;
+  border-radius: clamp(10px, 2vmin, 16px);
+  overflow: hidden;
+  border: 3px solid rgba(255,255,255,0.92);
+  box-shadow: 0 6px 0 rgba(4, 15, 48, 0.45), 0 10px 20px rgba(4, 15, 48, 0.35);
+  background: #FFFFFF;
+  display: flex; align-items: center; justify-content: center;
+}
+.cover-frame img {
+  width: 100%; height: 100%;
+  object-fit: cover; display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.book-card.b1 .cover-frame { border-color: #FCEB4A; }
+.book-card.b2 .cover-frame { border-color: #FCA9CD; }
+.book-card.b3 .cover-frame { border-color: #7FCEFA; }
+.book-card.b4 .cover-frame { border-color: #FCBA3C; }
+.book-card.b5 .cover-frame { border-color: #DBEA3D; }
+.book-card.bv .cover-frame {
+  background: linear-gradient(155deg, #0E41A6 0%, #072059 100%);
+  border-color: #FCEB4A;
+  color: #FFFFFF;
+  flex-direction: column;
+  gap: clamp(4px, 1.2vmin, 10px);
+  padding: 8px;
+  text-align: center;
+}
+.book-card.bv .bc-num { font-size: clamp(32px, 7.5vmin, 56px); line-height: 1; }
+.book-card.bv .bc-name { font-family: "Jua", "Pretendard", sans-serif; font-size: clamp(15px, 3vmin, 22px); color: #FCEB4A; line-height: 1.1; }
+.book-card.bv .bc-sub { font-size: clamp(10px, 1.8vmin, 13px); font-weight: 700; opacity: 0.9; }
 .back-btn {
   flex-shrink: 0; height: 36px; padding: 0 12px;
-  border-radius: 999px; border: 2px solid #FFE599;
-  background: var(--yellow); color: #3A2400;
+  border-radius: 999px; border: 2px solid var(--tab-active-border);
+  background: var(--tab-active-bg); color: var(--tab-active-ink);
   font-family: "Jua", "Pretendard", sans-serif; font-size: 14px;
-  box-shadow: 0 3px 0 var(--yellow-ledge); cursor: pointer; white-space: nowrap;
+  box-shadow: 0 3px 0 var(--tab-active-ledge); cursor: pointer; white-space: nowrap;
 }
-.brand-pill { font-family: "Jua", "Pretendard", sans-serif; font-size: clamp(16px, 3vmin, 22px); color: #FFFFFF; white-space: nowrap; padding: 0 6px; }
-.book-badge { font-family: "Jua", "Pretendard", sans-serif; font-size: 14px; color: #FFFFFF; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+.brand-pill { font-family: "Jua", "Pretendard", sans-serif; font-size: clamp(16px, 3vmin, 22px); color: var(--pill-ink); white-space: nowrap; padding: 0 6px; }
+.book-badge { font-family: "Jua", "Pretendard", sans-serif; font-size: 14px; color: var(--pill-ink); background: var(--pill-bg); border: 1.5px solid var(--pill-border); padding: 4px 10px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
 
 @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
 </style>
@@ -396,38 +497,30 @@ html.force-landscape-ccw .stage {
     <button type="button" class="icon-btn" id="rotateBtn">🔄 회전</button>
   </header>
 
-  <!-- SHELF HOME (2-Step Ultra-Simple!) -->
+  <!-- SHELF HOME (Real Super Magic Phonics Book Covers!) -->
   <section class="view active" id="view-shelf">
     <div class="shelf-grid">
-      <button type="button" class="book-card b1" data-open-book="1">
-        <span class="bc-num">1권</span>
-        <span class="bc-name">알파벳</span>
-        <span class="bc-sub">Aa ~ Zz 소리</span>
+      <button type="button" class="book-card b1" data-open-book="1" aria-label="1권 알파벳">
+        <div class="cover-frame"><img src="covers/book1.jpg" alt="슈퍼 매직 파닉스 1권 알파벳"></div>
       </button>
-      <button type="button" class="book-card b2" data-open-book="2">
-        <span class="bc-num">2권</span>
-        <span class="bc-name">단모음</span>
-        <span class="bc-sub">a · e · i · o · u</span>
+      <button type="button" class="book-card b2" data-open-book="2" aria-label="2권 단모음">
+        <div class="cover-frame"><img src="covers/book2.jpg" alt="슈퍼 매직 파닉스 2권 단모음"></div>
       </button>
-      <button type="button" class="book-card b3" data-open-book="3">
-        <span class="bc-num">3권</span>
-        <span class="bc-name">장모음</span>
-        <span class="bc-sub">Magic e!</span>
+      <button type="button" class="book-card b3" data-open-book="3" aria-label="3권 장모음">
+        <div class="cover-frame"><img src="covers/book3.jpg" alt="슈퍼 매직 파닉스 3권 장모음"></div>
       </button>
-      <button type="button" class="book-card b4" data-open-book="4">
-        <span class="bc-num">4권</span>
-        <span class="bc-name">이중자음</span>
-        <span class="bc-sub">ch · sh · bl · …</span>
+      <button type="button" class="book-card b4" data-open-book="4" aria-label="4권 이중자음">
+        <div class="cover-frame"><img src="covers/book4.jpg" alt="슈퍼 매직 파닉스 4권 이중자음"></div>
       </button>
-      <button type="button" class="book-card b5" data-open-book="5">
-        <span class="bc-num">5권</span>
-        <span class="bc-name">특별소리</span>
-        <span class="bc-sub">ee · oo · ar · …</span>
+      <button type="button" class="book-card b5" data-open-book="5" aria-label="5권 특별한 소리">
+        <div class="cover-frame"><img src="covers/book5.jpg" alt="슈퍼 매직 파닉스 5권 특별한 소리"></div>
       </button>
-      <button type="button" class="book-card bv" data-open-video="1">
-        <span class="bc-num">📺</span>
-        <span class="bc-name">공식 영상</span>
-        <span class="bc-sub">21편 바로 보기</span>
+      <button type="button" class="book-card bv" data-open-video="1" aria-label="공식 영상 21편">
+        <div class="cover-frame">
+          <span class="bc-num">📺</span>
+          <span class="bc-name">공식 영상</span>
+          <span class="bc-sub">21편 바로 보기</span>
+        </div>
       </button>
     </div>
   </section>
@@ -831,7 +924,12 @@ html.force-landscape-ccw .stage {
   function showOnlyView(id) {
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === id));
   }
+  function setTheme(name) {
+    if (!name) document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', name);
+  }
   function goShelf() {
+    setTheme('');
     shelfBtn.style.display = 'none';
     bookBadge.style.display = 'none';
     bookModeTabs.style.display = 'none';
@@ -846,12 +944,14 @@ html.force-landscape-ccw .stage {
     else if (mode === 'quiz') { qBook = curBook; nextQuiz(); }
     else if (mode === 'spell') { spBook = curBook; nextSpell(); }
   }
+  const BOOK_NAMES = { 1: '1권 알파벳', 2: '2권 단모음', 3: '3권 장모음', 4: '4권 이중자음', 5: '5권 특별소리' };
   function openBook(bn) {
     curBook = bn; qBook = bn; spBook = bn;
+    setTheme('b' + bn);
     curUnit = Object.keys(BOOKS[curBook].units)[0];
     shelfBtn.style.display = 'inline-flex';
     shelfTitle.style.display = 'none';
-    bookBadge.textContent = `${bn}권`;
+    bookBadge.textContent = BOOK_NAMES[bn] || `${bn}권`;
     bookBadge.style.display = 'inline-flex';
     bookModeTabs.style.display = 'flex';
     topSpacer.style.display = 'block';
@@ -863,6 +963,7 @@ html.force-landscape-ccw .stage {
   });
   document.querySelectorAll('[data-open-video]').forEach(el => {
     el.addEventListener('click', () => {
+      setTheme('');
       shelfBtn.style.display = 'inline-flex';
       shelfTitle.textContent = '📺 공식 영상';
       shelfTitle.style.display = 'inline';
