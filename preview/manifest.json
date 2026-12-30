@@ -1,0 +1,33 @@
+{
+  "id": "/heeon_edu_math/preview/",
+  "name": "수 놀이 미리보기",
+  "short_name": "수 놀이 미리보기",
+  "description": "깔때기 가르기·모으기, 구구단 2~9단, 백판·1,000 타일로 익히는 18일 수 놀이",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFF6EC",
+  "theme_color": "#FFF6EC",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
