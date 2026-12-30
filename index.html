@@ -7,70 +7,40 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="톡톡 수 놀이">
-<meta name="theme-color" content="#2B96FF">
+<meta name="theme-color" content="#D01012">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <title>톡톡 수 놀이</title>
 <style>
 :root {
-  --bg: #2B96FF;
-  --bg-deep: #1B74D8;
-  --surface: #FFFDF8;
-  --surface-soft: #F2EEE4;
-  --surface-ledge: #D5CCB9;
-  --ink: #1F2636;
-  --ink-muted: #566178;
-  --part-a: #FF6B4A;
-  --part-a-ledge: #CC4425;
-  --part-a-soft: #FFE8E1;
-  --part-b: #2A8CFF;
-  --part-b-ledge: #1362C4;
-  --part-b-soft: #DFEEFF;
-  --whole: #FFBE2E;
-  --whole-ledge: #CC8D00;
-  --whole-soft: #FFF4CC;
-  --ok: #1DB96E;
-  --ok-ledge: #0E8A4E;
-  --ok-soft: #DCF7EA;
-  --group: #7C5CFF;
-  --group-ledge: #5637D1;
-  --group-soft: #ECE7FF;
-  --frame-line: #AEBED4;
-  --frame-empty: #F5F8FC;
-  --pill-bg: rgba(12, 46, 102, 0.3);
-  --shadow: rgba(16, 56, 112, 0.2);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #162340;
-    --bg-deep: #0E172E;
-    --surface: #202E4F;
-    --surface-soft: #18233E;
-    --surface-ledge: #0D1426;
-    --ink: #F4F7FC;
-    --ink-muted: #AEBAD2;
-    --part-a: #FF7B5E;
-    --part-a-ledge: #B84126;
-    --part-a-soft: #3D2423;
-    --part-b: #4DA0FF;
-    --part-b-ledge: #1B5DA8;
-    --part-b-soft: #1B3254;
-    --whole: #FFC947;
-    --whole-ledge: #B87F00;
-    --whole-soft: #3D331B;
-    --ok: #29CE7E;
-    --ok-ledge: #12854D;
-    --ok-soft: #173B2D;
-    --group: #9A82FF;
-    --group-ledge: #5D43D1;
-    --group-soft: #2A2550;
-    --frame-line: #495C84;
-    --frame-empty: #152039;
-    --pill-bg: rgba(255, 255, 255, 0.14);
-    --shadow: rgba(0, 0, 0, 0.42);
-  }
+  /* Official LEGO Brick Studio Theme (Always bright, crisp & tactile!) */
+  --bg: #F2F3F5;
+  --bg-deep: #E5E8EC;
+  --surface: #FFFFFF;
+  --surface-soft: #F5F6F8;
+  --surface-ledge: #D1D6DD;
+  --ink: #14171F;
+  --ink-muted: #525B6B;
+  --part-a: #D01012;       /* LEGO Red */
+  --part-a-ledge: #920B0D;
+  --part-a-soft: #FDE7E7;
+  --part-b: #0055BF;       /* LEGO Blue */
+  --part-b-ledge: #003A82;
+  --part-b-soft: #E5F0FC;
+  --whole: #F5CD2F;        /* LEGO Yellow */
+  --whole-ledge: #C29A08;
+  --whole-soft: #FFF7D6;
+  --ok: #237841;           /* LEGO Green */
+  --ok-ledge: #16502B;
+  --ok-soft: #E3F3E8;
+  --group: #0055BF;        /* LEGO Blue for multiplication */
+  --group-ledge: #003A82;
+  --group-soft: #E5F0FC;
+  --frame-line: #B6BECB;
+  --frame-empty: #F5F7FA;
+  --pill-bg: #FFFFFF;
+  --shadow: rgba(15, 23, 42, 0.14);
 }
 
 * {
@@ -90,7 +60,11 @@ html, body {
   padding: 0;
   width: 100%;
   height: 100%;
-  background: radial-gradient(circle at 18% 12%, var(--bg) 0%, var(--bg-deep) 100%);
+  /* Crisp LEGO Baseplate subtle stud texture */
+  background-color: #EEF0F3;
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(255,255,255,0.85) 0 8px, rgba(0,0,0,0.035) 8.5px 10px, transparent 10.5px);
+  background-size: 32px 32px;
   color: var(--ink);
   font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; letter-spacing: -0.02em;
   overflow: hidden;
@@ -165,26 +139,27 @@ html.force-landscape-ccw .stage {
 .tab-btn {
   flex-shrink: 0;
   height: 36px;
-  padding: 0 11px;
-  border-radius: 999px;
-  border: 2px solid rgba(255,255,255,0.28);
-  background: var(--pill-bg);
-  color: #FFFFFF;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 2px solid #D1D6DD;
+  background: #FFFFFF;
+  color: #14171F;
   font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 800; letter-spacing: -0.02em;
-  font-size: 14px;
+  font-size: 13px;
   white-space: nowrap;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  box-shadow: 0 3px 0 #D1D6DD;
   transition: transform 0.1s, background 0.15s;
 }
-.tab-btn:active { transform: scale(0.94); }
+.tab-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #D1D6DD; }
 .tab-btn.active {
-  background: var(--whole);
-  color: #3A2400;
-  border-color: #FFE499;
-  box-shadow: 0 3px 0 var(--whole-ledge);
+  background: #D01012;
+  color: #FFFFFF;
+  border-color: #D01012;
+  box-shadow: 0 3px 0 #920B0D;
 }
 
 .top-tools {
@@ -205,8 +180,10 @@ html.force-landscape-ccw .stage {
   padding: 2px;
 }
 .home-card {
-  border: 3px solid rgba(255,255,255,0.45);
-  border-radius: clamp(20px, 3.2vmin, 28px);
+  position: relative;
+  overflow: hidden;
+  border: none;
+  border-radius: 16px;
   background: var(--surface);
   color: var(--ink);
   cursor: pointer;
@@ -215,58 +192,79 @@ html.force-landscape-ccw .stage {
   justify-content: center;
   gap: clamp(12px, 2.8vmin, 22px);
   padding: clamp(10px, 2vmin, 18px);
-  box-shadow: 0 7px 0 rgba(0,0,0,0.16), 0 12px 24px var(--shadow);
   transition: transform 0.1s;
   min-width: 0;
   min-height: 0;
 }
-.home-card:active { transform: translateY(5px); box-shadow: 0 2px 0 rgba(0,0,0,0.16); }
-.home-card .hc-emoji { font-size: clamp(38px, 10vmin, 72px); line-height: 1; flex-shrink: 0; }
+/* Subtle LEGO studs embossed on each brick card */
+.home-card::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgba(255,255,255,0.22) 0 13px, rgba(0,0,0,0.08) 13.5px 15px, transparent 15.5px);
+  background-size: 46px 46px;
+  background-position: center;
+  opacity: 0.72;
+}
+.home-card > * { position: relative; z-index: 1; }
+.home-card:active { transform: translateY(5px); }
+.home-card .hc-emoji { font-size: clamp(34px, 8.8vmin, 60px); line-height: 1; flex-shrink: 0; filter: drop-shadow(0 3px 0 rgba(0,0,0,0.16)); }
 .home-card .hc-text { display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-width: 0; }
-.home-card .hc-title { font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 800; letter-spacing: -0.02em; font-size: clamp(20px, 4.6vmin, 32px); line-height: 1.05; }
-.home-card .hc-sub { font-size: clamp(11px, 2vmin, 15px); font-weight: 800; opacity: 0.85; margin-top: 4px; line-height: 1.25; }
-.home-card.c-num { background: linear-gradient(135deg, #FF8A65, #FF6B4A); color: #FFFFFF; border-color: #FFD0C2; box-shadow: 0 7px 0 var(--part-a-ledge); }
-.home-card.c-geo { background: linear-gradient(135deg, #56A8FF, #2A8CFF); color: #FFFFFF; border-color: #C2E0FF; box-shadow: 0 7px 0 var(--part-b-ledge); }
-.home-card.c-life { background: linear-gradient(135deg, #3CD68C, #1DB96E); color: #FFFFFF; border-color: #C3F5DC; box-shadow: 0 7px 0 var(--ok-ledge); }
-.home-card.c-sci { background: linear-gradient(135deg, #A38BFF, #7C5CFF); color: #FFFFFF; border-color: #DCD2FF; box-shadow: 0 7px 0 var(--group-ledge); }
+.home-card .hc-title { font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 900; letter-spacing: -0.025em; font-size: clamp(20px, 4.6vmin, 32px); line-height: 1.05; }
+.home-card .hc-sub { font-size: clamp(11px, 2vmin, 14px); font-weight: 800; opacity: 0.92; margin-top: 5px; line-height: 1.25; }
+.home-card.c-num { background: #D01012; color: #FFFFFF; box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), 0 7px 0 #920B0D, 0 12px 22px var(--shadow); }
+.home-card.c-num:active { box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), 0 2px 0 #920B0D; }
+.home-card.c-geo { background: #0055BF; color: #FFFFFF; box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), 0 7px 0 #003A82, 0 12px 22px var(--shadow); }
+.home-card.c-geo:active { box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), 0 2px 0 #003A82; }
+.home-card.c-life { background: #F5CD2F; color: #14171F; box-shadow: inset 0 2px 0 rgba(255,255,255,0.45), 0 7px 0 #C29A08, 0 12px 22px var(--shadow); }
+.home-card.c-life::before { background-image: radial-gradient(circle, rgba(255,255,255,0.38) 0 13px, rgba(120,90,0,0.12) 13.5px 15px, transparent 15.5px); }
+.home-card.c-life:active { box-shadow: inset 0 2px 0 rgba(255,255,255,0.4), 0 2px 0 #C29A08; }
+.home-card.c-sci { background: #237841; color: #FFFFFF; box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), 0 7px 0 #16502B, 0 12px 22px var(--shadow); }
+.home-card.c-sci:active { box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), 0 2px 0 #16502B; }
 
 .home-title-pill {
-  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 800; letter-spacing: -0.02em;
-  font-size: clamp(16px, 3vmin, 22px);
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 900; letter-spacing: -0.02em;
+  font-size: clamp(14px, 2.5vmin, 18px);
+  background: #D01012;
   color: #FFFFFF;
-  padding: 0 6px;
+  padding: 6px 14px;
+  border-radius: 10px;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 3px 0 #920B0D;
   white-space: nowrap;
 }
 .home-btn {
   flex-shrink: 0;
   height: 36px;
-  padding: 0 12px;
-  border-radius: 999px;
-  border: 2px solid #FFE499;
-  background: var(--whole);
-  color: #3A2400;
-  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 800; letter-spacing: -0.02em;
-  font-size: 14px;
-  box-shadow: 0 3px 0 var(--whole-ledge);
+  padding: 0 13px;
+  border-radius: 10px;
+  border: none;
+  background: #F5CD2F;
+  color: #14171F;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 900; letter-spacing: -0.02em;
+  font-size: 13px;
+  box-shadow: 0 3px 0 #C29A08;
   cursor: pointer;
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 4px;
 }
-.home-btn:active { transform: translateY(2px); }
+.home-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #C29A08; }
 .home-btn.hidden { display: none; }
 
 .icon-btn {
   height: 36px;
   min-width: 36px;
-  padding: 0 9px;
-  border-radius: 999px;
-  border: 2px solid rgba(255,255,255,0.28);
-  background: var(--pill-bg);
-  color: #FFFFFF;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 2px solid #D1D6DD;
+  background: #FFFFFF;
+  color: #14171F;
   font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 800; letter-spacing: -0.02em;
   font-size: 13px;
+  box-shadow: 0 3px 0 #D1D6DD;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -274,7 +272,7 @@ html.force-landscape-ccw .stage {
   gap: 3px;
   white-space: nowrap;
 }
-.icon-btn:active { transform: scale(0.92); }
+.icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #D1D6DD; }
 
 /* Main Tab Views */
 .view {
@@ -304,11 +302,11 @@ html.force-landscape-ccw .stage {
 .chip {
   flex-shrink: 0;
   height: 32px;
-  padding: 0 11px;
-  border-radius: 999px;
-  border: 2px solid rgba(255,255,255,0.26);
-  background: rgba(255,255,255,0.16);
-  color: #FFFFFF;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 2px solid #D1D6DD;
+  background: #FFFFFF;
+  color: #14171F;
   font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 800; letter-spacing: -0.02em;
   font-size: 13px;
   white-space: nowrap;
@@ -316,13 +314,14 @@ html.force-landscape-ccw .stage {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  box-shadow: 0 2px 0 #D1D6DD;
 }
-.chip:active { transform: scale(0.94); }
+.chip:active { transform: translateY(1px); }
 .chip.active {
-  background: var(--surface);
-  color: var(--ink);
-  border-color: var(--surface-ledge);
-  box-shadow: 0 2px 0 var(--surface-ledge);
+  background: #0055BF;
+  color: #FFFFFF;
+  border-color: #0055BF;
+  box-shadow: 0 2px 0 #003A82;
 }
 
 /* Panels */
