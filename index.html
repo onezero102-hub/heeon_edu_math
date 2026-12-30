@@ -10,9 +10,7 @@
 <meta name="theme-color" content="#2B96FF">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <title>톡톡 수 놀이</title>
 <style>
 :root {
@@ -84,6 +82,7 @@
   -webkit-user-select: none;
 }
 
+button, input, select, textarea { font-family: inherit; }
 html, body {
   position: fixed;
   inset: 0;
@@ -93,7 +92,7 @@ html, body {
   height: 100%;
   background: radial-gradient(circle at 18% 12%, var(--bg) 0%, var(--bg-deep) 100%);
   color: var(--ink);
-  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; letter-spacing: -0.02em;
   overflow: hidden;
   overscroll-behavior: none;
   touch-action: none;
@@ -171,7 +170,7 @@ html.force-landscape-ccw .stage {
   border: 2px solid rgba(255,255,255,0.28);
   background: var(--pill-bg);
   color: #FFFFFF;
-  font-family: "Jua", "Pretendard", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em;
   font-size: 14px;
   white-space: nowrap;
   cursor: pointer;
@@ -224,7 +223,7 @@ html.force-landscape-ccw .stage {
 .home-card:active { transform: translateY(5px); box-shadow: 0 2px 0 rgba(0,0,0,0.16); }
 .home-card .hc-emoji { font-size: clamp(38px, 10vmin, 72px); line-height: 1; flex-shrink: 0; }
 .home-card .hc-text { display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-width: 0; }
-.home-card .hc-title { font-family: "Jua", "Pretendard", sans-serif; font-size: clamp(22px, 5.4vmin, 38px); line-height: 1.05; }
+.home-card .hc-title { font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: clamp(22px, 5.4vmin, 38px); line-height: 1.05; }
 .home-card .hc-sub { font-size: clamp(11px, 2vmin, 15px); font-weight: 700; opacity: 0.85; margin-top: 4px; line-height: 1.25; }
 .home-card.c-num { background: linear-gradient(135deg, #FF8A65, #FF6B4A); color: #FFFFFF; border-color: #FFD0C2; box-shadow: 0 7px 0 var(--part-a-ledge); }
 .home-card.c-geo { background: linear-gradient(135deg, #56A8FF, #2A8CFF); color: #FFFFFF; border-color: #C2E0FF; box-shadow: 0 7px 0 var(--part-b-ledge); }
@@ -232,7 +231,7 @@ html.force-landscape-ccw .stage {
 .home-card.c-sci { background: linear-gradient(135deg, #A38BFF, #7C5CFF); color: #FFFFFF; border-color: #DCD2FF; box-shadow: 0 7px 0 var(--group-ledge); }
 
 .home-title-pill {
-  font-family: "Jua", "Pretendard", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em;
   font-size: clamp(16px, 3vmin, 22px);
   color: #FFFFFF;
   padding: 0 6px;
@@ -246,7 +245,7 @@ html.force-landscape-ccw .stage {
   border: 2px solid #FFE499;
   background: var(--whole);
   color: #3A2400;
-  font-family: "Jua", "Pretendard", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em;
   font-size: 14px;
   box-shadow: 0 3px 0 var(--whole-ledge);
   cursor: pointer;
@@ -266,7 +265,7 @@ html.force-landscape-ccw .stage {
   border: 2px solid rgba(255,255,255,0.28);
   background: var(--pill-bg);
   color: #FFFFFF;
-  font-family: "Jua", "Pretendard", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em;
   font-size: 13px;
   cursor: pointer;
   display: inline-flex;
@@ -310,7 +309,7 @@ html.force-landscape-ccw .stage {
   border: 2px solid rgba(255,255,255,0.26);
   background: rgba(255,255,255,0.16);
   color: #FFFFFF;
-  font-family: "Jua", "Pretendard", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em;
   font-size: 13px;
   white-space: nowrap;
   cursor: pointer;
@@ -364,7 +363,7 @@ html.force-landscape-ccw .stage {
   gap: 4px;
   padding: 3px 9px;
   border-radius: 999px;
-  font-family: "Jua", "Pretendard", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em;
   font-size: clamp(12px, 2.1vmin, 16px);
   white-space: nowrap;
   flex-shrink: 0;
@@ -382,7 +381,7 @@ html.force-landscape-ccw .stage {
 
 .prompt-text {
   margin: 0;
-  font-family: "Jua", "Pretendard", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em;
   font-size: clamp(18px, 3.6vmin, 28px);
   color: var(--ink);
   text-align: right;
@@ -457,7 +456,7 @@ html.force-landscape-ccw .stage {
   background: var(--surface);
   border: 3px solid var(--frame-line);
   color: var(--ink);
-  font-family: "Jua", "Pretendard", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em;
   font-size: clamp(20px, 3.8vmin, 28px);
   display: flex;
   align-items: center;
@@ -476,7 +475,7 @@ html.force-landscape-ccw .stage {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-family: "Jua", "Pretendard", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em;
   font-size: clamp(36px, 8.2vmin, 62px);
   line-height: 0.95;
   white-space: nowrap;
@@ -548,7 +547,7 @@ html.force-landscape-ccw .stage {
   border: none;
   background: transparent;
   color: var(--part-b);
-  font-family: "Jua", "Pretendard", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em;
   font-size: 12px;
   cursor: pointer;
   padding: 2px 6px;
@@ -604,7 +603,7 @@ html.force-landscape-ccw .stage {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: "Jua", "Pretendard", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em;
   color: #FFFFFF;
   font-size: clamp(13px, 2.8vmin, 22px);
   line-height: 1;
@@ -698,7 +697,7 @@ html.force-landscape-ccw .stage {
   border: 2px solid var(--frame-line);
   background: var(--frame-empty);
   color: var(--ink-muted);
-  font-family: "Jua", "Pretendard", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em;
   font-size: clamp(11px, 2.2vmin, 16px);
   display: flex;
   align-items: center;
@@ -723,7 +722,7 @@ html.force-landscape-ccw .stage {
   justify-content: center;
   gap: 6px;
   flex-shrink: 0;
-  font-family: "Jua", "Pretendard", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em;
   font-size: clamp(12px, 2vmin, 16px);
 }
 .legend-pill {
@@ -787,7 +786,7 @@ html.force-landscape-ccw .stage {
   background: var(--group);
 }
 .group-label {
-  font-family: "Jua", "Pretendard", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em;
   font-size: clamp(11px, 2vmin, 15px);
   line-height: 1;
 }
@@ -796,7 +795,7 @@ html.force-landscape-ccw .stage {
   top: -8px; right: -6px;
   background: var(--whole);
   color: #3A2400;
-  font-family: "Jua", "Pretendard", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em;
   font-size: 11px;
   padding: 1px 5px;
   border-radius: 999px;
@@ -817,7 +816,7 @@ html.force-landscape-ccw .stage {
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-family: "Jua", "Pretendard", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em;
   font-size: clamp(12px, 2.2vmin, 18px);
   line-height: 1.2;
   flex-shrink: 0;
@@ -842,7 +841,7 @@ html.force-landscape-ccw .stage {
   border-radius: 16px;
   background: var(--surface);
   color: var(--ink);
-  font-family: "Jua", "Pretendard", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em;
   font-size: clamp(28px, 7.6vmin, 62px);
   line-height: 1;
   white-space: nowrap;
@@ -865,7 +864,7 @@ html.force-landscape-ccw .stage {
   border-radius: 14px;
   background: var(--whole);
   color: #3A2400;
-  font-family: "Jua", "Pretendard", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em;
   font-size: clamp(15px, 2.8vmin, 21px);
   box-shadow: 0 4px 0 var(--whole-ledge);
   cursor: pointer;
@@ -919,7 +918,7 @@ html.force-landscape-ccw .stage {
   border: 2px solid var(--surface-ledge);
   background: var(--surface);
   color: var(--ink);
-  font-family: "Jua", "Pretendard", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em;
   font-size: 14px;
   box-shadow: 0 3px 0 var(--surface-ledge);
   cursor: pointer;
@@ -971,7 +970,7 @@ html.force-landscape-ccw .stage {
 }
 .solid-title {
   margin: 0;
-  font-family: "Jua", "Pretendard", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em;
   font-size: clamp(20px, 4.2vmin, 30px);
 }
 .stat-grid {
@@ -986,13 +985,13 @@ html.force-landscape-ccw .stage {
   text-align: center;
 }
 .stat-card small { display: block; font-size: 11px; color: var(--ink-muted); font-weight: 700; }
-.stat-card b { font-family: "Jua", "Pretendard", sans-serif; font-size: clamp(20px, 4vmin, 28px); color: var(--part-b); }
+.stat-card b { font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: clamp(20px, 4vmin, 28px); color: var(--part-b); }
 .example-box {
   background: var(--whole-soft);
   border: 2px solid var(--whole);
   border-radius: 12px;
   padding: 7px 10px;
-  font-family: "Jua", "Pretendard", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em;
   font-size: clamp(13px, 2.2vmin, 17px);
   color: #5C3B00;
 }
@@ -1039,7 +1038,7 @@ html.force-landscape-ccw .stage {
 .el-card:active { transform: translateY(2px); }
 .el-card.selected { outline: 3px solid var(--whole); outline-offset: 1px; }
 .el-card .el-num { font-size: clamp(9px, 1.6vmin, 12px); opacity: 0.92; font-weight: 700; position: absolute; top: 3px; left: 5px; }
-.el-card .el-sym { font-family: "Jua", "Pretendard", sans-serif; font-size: clamp(16px, 3.2vmin, 26px); margin-top: 6px; }
+.el-card .el-sym { font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: clamp(16px, 3.2vmin, 26px); margin-top: 6px; }
   .el-card .el-name { font-size: clamp(8px, 1.4vmin, 11px); font-weight: 700; white-space: nowrap; }
 
 /* Extra elementary styles: subtract X, division plates, clock, money, ruler, fraction, pattern */
@@ -1078,7 +1077,7 @@ html.force-landscape-ccw .stage {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-family: "Jua", "Pretendard", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em;
   color: #FFFFFF;
   border: 2.5px solid rgba(0,0,0,0.2);
   box-shadow: 0 3px 0 rgba(0,0,0,0.18);
@@ -1096,7 +1095,7 @@ html.force-landscape-ccw .stage {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-family: "Jua", "Pretendard", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em;
   line-height: 1;
   box-shadow: 0 3px 0 rgba(0,0,0,0.22), inset 0 2px 3px rgba(255,255,255,0.55);
   border: 2.5px solid #94A3B8;
@@ -1135,7 +1134,7 @@ html.force-landscape-ccw .stage {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: "Jua", "Pretendard", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em;
   font-size: clamp(24px, 5vmin, 38px);
   box-shadow: 0 3px 0 var(--surface-ledge);
 }
@@ -1179,7 +1178,7 @@ html.force-landscape-ccw .stage {
   background: var(--whole-soft);
   border: 1.5px dashed var(--whole-ledge);
   width: 28px; height: 28px;
-  font-family: "Jua", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em;
   font-size: 16px;
   display: flex; align-items: center; justify-content: center;
   color: #7C5100;
@@ -1231,13 +1230,13 @@ html.force-landscape-ccw .stage {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-family: "Jua", "Pretendard", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em;
 }
 .pt-badge small { font-family: "Pretendard", sans-serif; font-size: 11px; font-weight: 800; line-height: 1; }
 .pt-badge span { font-size: 28px; line-height: 1; }
 .pt-desc {
   margin: 0;
-  font-family: "Jua", "Pretendard", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em;
   font-size: clamp(14px, 2.3vmin, 18px);
   line-height: 1.35;
 }
@@ -1264,8 +1263,8 @@ html.force-landscape-ccw .stage {
   text-align: center;
   gap: 4px;
 }
-.rec-card b { font-family: "Jua", "Pretendard", sans-serif; font-size: clamp(28px, 6vmin, 42px); color: var(--part-b); }
-.rec-card span { font-family: "Jua", "Pretendard", sans-serif; font-size: 15px; color: var(--ink); }
+.rec-card b { font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: clamp(28px, 6vmin, 42px); color: var(--part-b); }
+.rec-card span { font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: 15px; color: var(--ink); }
 
 .confirm-bar {
   display: none;
@@ -1510,7 +1509,7 @@ html.force-landscape-ccw .stage {
         </svg>
       </div>
       <div class="panel tg-controls">
-        <div style="font-family:'Jua',sans-serif;font-size:13px;color:var(--ink-muted);text-align:center;" id="tgStatus">조각을 도면 위로<br>끌고 가 찰칵 붙여요!</div>
+        <div style="font-family:Pretendard,sans-serif;font-weight:700;font-size:13px;color:var(--ink-muted);text-align:center;" id="tgStatus">조각을 도면 위로<br>끌고 가 찰칵 붙여요!</div>
         <button type="button" class="tool-btn primary" id="tgRotBtn">↻ 45° 돌리기</button>
         <button type="button" class="tool-btn" id="tgFlipBtn">⇄ 뒤집기</button>
         <button type="button" class="tool-btn" id="tgHintBtn">💡 색깔 힌트</button>
@@ -1897,13 +1896,13 @@ html.force-landscape-ccw .stage {
       const eq = document.createElement('div');
       eq.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;';
       const line = document.createElement('div');
-      line.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-family:"Jua","Pretendard",sans-serif;font-size:clamp(34px,7.8vmin,56px);line-height:1;';
+      line.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-family:Pretendard,sans-serif;font-weight:700;letter-spacing:-0.02em;font-size:clamp(34px,7.8vmin,56px);line-height:1;';
       line.innerHTML = `<span style="color:var(--part-a-ledge);">${q.total}</span><span style="color:var(--ink-muted);">÷</span><span style="color:var(--part-b-ledge);">${q.plates}</span><span style="color:var(--ink-muted);">=</span>`;
       const ansBox = mk('q', '한 접시', '?', slotId);
       ansBox.style.cssText = 'flex:0 0 auto;min-width:clamp(74px,15vmin,112px);height:clamp(60px,13vmin,88px);font-size:clamp(36px,8vmin,58px);';
       line.appendChild(ansBox);
       const sub = document.createElement('div');
-      sub.style.cssText = 'font-family:"Jua","Pretendard",sans-serif;font-size:clamp(14px,2.6vmin,19px);color:var(--ink-muted);';
+      sub.style.cssText = 'font-family:Pretendard,sans-serif;font-weight:700;letter-spacing:-0.02em;font-size:clamp(14px,2.6vmin,19px);color:var(--ink-muted);';
       sub.textContent = `${q.total}개를 ${q.plates}접시에 똑같이!`;
       eq.append(line, sub);
       container.appendChild(eq);
@@ -1913,13 +1912,13 @@ html.force-landscape-ccw .stage {
       const eq = document.createElement('div');
       eq.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;';
       const line = document.createElement('div');
-      line.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-family:"Jua","Pretendard",sans-serif;font-size:clamp(36px,8.2vmin,62px);line-height:1;';
+      line.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-family:Pretendard,sans-serif;font-weight:700;letter-spacing:-0.02em;font-size:clamp(36px,8.2vmin,62px);line-height:1;';
       line.innerHTML = `<span style="color:var(--group-ledge);">${q.perGroup}</span><span style="color:var(--ink-muted);">×</span><span style="color:var(--part-b-ledge);">${q.groupCount}</span><span style="color:var(--ink-muted);">=</span>`;
       const ansBox = mk('q', '정답', '?', slotId);
       ansBox.style.cssText = 'flex:0 0 auto;min-width:clamp(80px,16vmin,120px);height:clamp(62px,13.5vmin,92px);font-size:clamp(38px,8.4vmin,62px);';
       line.appendChild(ansBox);
       const sub = document.createElement('div');
-      sub.style.cssText = 'font-family:"Jua","Pretendard",sans-serif;font-size:clamp(14px,2.6vmin,19px);color:var(--ink-muted);';
+      sub.style.cssText = 'font-family:Pretendard,sans-serif;font-weight:700;letter-spacing:-0.02em;font-size:clamp(14px,2.6vmin,19px);color:var(--ink-muted);';
       sub.textContent = `${q.perGroup}개씩 ${q.groupCount}상자`;
       eq.append(line, sub);
       container.appendChild(eq);
@@ -2282,7 +2281,7 @@ html.force-landscape-ccw .stage {
     let nums = '';
     for (let n = 1; n <= 12; n++) {
       const a = (n * 30 - 90) * Math.PI / 180;
-      nums += `<text x="${(120 + Math.cos(a) * 72).toFixed(1)}" y="${(120 + Math.sin(a) * 72 + 6).toFixed(1)}" text-anchor="middle" font-family="Jua,sans-serif" font-size="18" fill="#1F2636">${n}</text>`;
+      nums += `<text x="${(120 + Math.cos(a) * 72).toFixed(1)}" y="${(120 + Math.sin(a) * 72 + 6).toFixed(1)}" text-anchor="middle" font-family="Pretendard, sans-serif" font-weight="700" font-size="18" fill="#1F2636">${n}</text>`;
     }
     ckStage.innerHTML = `<svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="106" fill="#FFFFFF" stroke="#2A8CFF" stroke-width="8"/>${ticks}${nums}<line x1="120" y1="120" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="#2A8CFF" stroke-width="6" stroke-linecap="round"/><line x1="120" y1="120" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="#FF6B4A" stroke-width="9" stroke-linecap="round"/><circle cx="120" cy="120" r="8" fill="#1F2636"/></svg>`;
   }
@@ -2364,7 +2363,7 @@ html.force-landscape-ccw .stage {
       let ticks = '';
       for (let i = 0; i <= 14; i++) {
         const x = 22 + i * 26;
-        ticks += `<line x1="${x}" y1="90" x2="${x}" y2="112" stroke="#1F2636" stroke-width="2.5"/><text x="${x}" y="132" text-anchor="middle" font-family="Jua,sans-serif" font-size="14" fill="#1F2636">${i}</text>`;
+        ticks += `<line x1="${x}" y1="90" x2="${x}" y2="112" stroke="#1F2636" stroke-width="2.5"/><text x="${x}" y="132" text-anchor="middle" font-family="Pretendard, sans-serif" font-weight="700" font-size="14" fill="#1F2636">${i}</text>`;
         if (i < 14) ticks += `<line x1="${x + 13}" y1="90" x2="${x + 13}" y2="103" stroke="#64748B" stroke-width="1.5"/>`;
       }
       const px1 = 22 + start * 26, pw = len * 26 - 16;
