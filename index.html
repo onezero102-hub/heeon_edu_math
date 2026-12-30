@@ -1483,7 +1483,7 @@ html.force-landscape-ccw .stage {
     </div>
     <div class="tangram-layout">
       <div class="panel tangram-board">
-        <svg id="tgSvg" viewBox="0 0 460 280" preserveAspectRatio="xMidYMid meet">
+        <svg id="tgSvg" viewBox="0 0 460 280" preserveAspectRatio="xMidYMid meet" style="touch-action:none;-webkit-user-select:none;user-select:none;">
           <g id="tgGuide"></g>
           <g id="tgPieces"></g>
         </svg>
@@ -2636,17 +2636,31 @@ html.force-landscape-ccw .stage {
     order.forEach(idx => {
       const def = TG_DEFS[idx];
       const st = tgState[idx];
-      const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
       const pts = def.pts.map(([x, y]) => `${(x * sc).toFixed(1)},${(y * sc).toFixed(1)}`).join(' ');
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('transform', `translate(${st.x},${st.y}) rotate(${st.r}) scale(${st.f},1)`);
+      g.setAttribute('class', 'tg-piece' + (idx === tgSel ? ' selected' : ''));
+      g.style.cursor = 'grab';
+      g.dataset.idx = idx;
+
+      // Invisible generous hit target for small kid fingers
+      const hit = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+      hit.setAttribute('points', pts);
+      hit.setAttribute('fill', 'transparent');
+      hit.setAttribute('stroke', 'rgba(0,0,0,0.001)');
+      hit.setAttribute('stroke-width', '20');
+      hit.setAttribute('stroke-linejoin', 'round');
+
+      const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
       poly.setAttribute('points', pts);
       poly.setAttribute('fill', def.color);
-      poly.setAttribute('stroke', tgSnapped.has(idx) ? '#FFF9DB' : '#FFFFFF');
-      poly.setAttribute('stroke-width', tgSnapped.has(idx) ? '2.4' : '1.6');
+      poly.setAttribute('stroke', idx === tgSel ? '#0D0F14' : (tgSnapped.has(idx) ? '#FFF9DB' : '#FFFFFF'));
+      poly.setAttribute('stroke-width', idx === tgSel ? '3' : (tgSnapped.has(idx) ? '2.4' : '1.6'));
       poly.setAttribute('stroke-linejoin', 'round');
-      poly.setAttribute('transform', `translate(${st.x},${st.y}) rotate(${st.r}) scale(${st.f},1)`);
-      poly.setAttribute('class', 'tg-piece' + (idx === tgSel ? ' selected' : ''));
-      poly.dataset.idx = idx;
-      tgPieces.appendChild(poly);
+
+      g.appendChild(hit);
+      g.appendChild(poly);
+      tgPieces.appendChild(g);
     });
   }
 
@@ -2662,10 +2676,10 @@ html.force-landscape-ccw .stage {
     const da = Math.abs(normAngle(st.r - w.r));
     const angleDiff = Math.min(da, 360 - da);
     // Square is symmetric every 90 deg; Parallelogram every 180 deg; triangles exact
-    const symOk = idx === 5 ? (angleDiff % 90 <= 12 || angleDiff % 90 >= 78) :
-                  idx === 6 ? (st.f === w.f && (angleDiff <= 12 || Math.abs(angleDiff - 180) <= 12)) :
-                  (angleDiff <= 12);
-    if (dist <= 24 && symOk) {
+    const symOk = idx === 5 ? (angleDiff % 90 <= 15 || angleDiff % 90 >= 75) :
+                  idx === 6 ? (st.f === w.f && (angleDiff <= 15 || Math.abs(angleDiff - 180) <= 15)) :
+                  (angleDiff <= 15);
+    if (dist <= 30 && symOk) {
       st.x = w.x; st.y = w.y; st.r = w.r; st.f = w.f;
       tgSnapped.add(idx);
       tone(660, 0.08, 'triangle'); setTimeout(() => tone(880, 0.1, 'triangle'), 70);
@@ -2682,6 +2696,14 @@ html.force-landscape-ccw .stage {
 
   let tgDrag = null;
   function svgPt(e) {
+    const ctm = tgSvg.getScreenCTM();
+    if (ctm && tgSvg.createSVGPoint) {
+      const pt = tgSvg.createSVGPoint();
+      pt.x = e.clientX;
+      pt.y = e.clientY;
+      const p = pt.matrixTransform(ctm.inverse());
+      return { x: p.x, y: p.y };
+    }
     const rect = tgSvg.getBoundingClientRect();
     return {
       x: (e.clientX - rect.left) * (460 / rect.width),
@@ -2689,34 +2711,53 @@ html.force-landscape-ccw .stage {
     };
   }
   tgSvg.addEventListener('pointerdown', (e) => {
-    const el = e.target.closest('.tg-piece');
-    if (!el) return;
-    const idx = parseInt(el.dataset.idx, 10);
-    tgSel = idx; tgSnapped.delete(idx);
+    const el = e.target.closest && e.target.closest('.tg-piece');
+    let idx = el ? parseInt(el.dataset.idx, 10) : -1;
+    // Fallback: if finger tapped slightly outside, pick nearest piece within 28 SVG units
     const p = svgPt(e);
-    tgDrag = { idx, ox: tgState[idx].x - p.x, oy: tgState[idx].y - p.y };
-    el.setPointerCapture(e.pointerId);
+    if (idx < 0 || Number.isNaN(idx)) {
+      let best = -1, bestD = 30;
+      tgState.forEach((st, i) => {
+        const d = Math.hypot(st.x - p.x, st.y - p.y);
+        if (d < bestD) { bestD = d; best = i; }
+      });
+      if (best < 0) return;
+      idx = best;
+    }
+    e.preventDefault();
+    tgSel = idx; tgSnapped.delete(idx);
     renderTgPieces();
+    const activeEl = tgPieces.querySelector(`.tg-piece[data-idx="${idx}"]`);
+    if (activeEl) tgPieces.appendChild(activeEl);
+    tgDrag = { idx, pid: e.pointerId, el: activeEl, ox: tgState[idx].x - p.x, oy: tgState[idx].y - p.y };
+    try { tgSvg.setPointerCapture(e.pointerId); } catch {}
     tone(440 + idx * 40, 0.05, 'sine', 0, 0.07);
   });
   tgSvg.addEventListener('pointermove', (e) => {
-    if (!tgDrag) return;
+    if (!tgDrag || e.pointerId !== tgDrag.pid) return;
+    e.preventDefault();
     const p = svgPt(e);
-    tgState[tgDrag.idx].x = Math.max(20, Math.min(440, p.x + tgDrag.ox));
-    tgState[tgDrag.idx].y = Math.max(20, Math.min(260, p.y + tgDrag.oy));
-    renderTgPieces();
-  });
-  tgSvg.addEventListener('pointerup', () => {
-    if (tgDrag) {
-      const idx = tgDrag.idx;
-      tgDrag = null;
-      if (!trySnap(idx)) {
-        tgState[idx].x = Math.round(tgState[idx].x / 4) * 4;
-        tgState[idx].y = Math.round(tgState[idx].y / 4) * 4;
-      }
-      renderTgPieces();
+    const st = tgState[tgDrag.idx];
+    st.x = Math.max(20, Math.min(440, p.x + tgDrag.ox));
+    st.y = Math.max(20, Math.min(260, p.y + tgDrag.oy));
+    if (tgDrag.el) {
+      tgDrag.el.setAttribute('transform', `translate(${st.x},${st.y}) rotate(${st.r}) scale(${st.f},1)`);
     }
   });
+  function endTgDrag(e) {
+    if (!tgDrag || (e && e.pointerId != null && e.pointerId !== tgDrag.pid)) return;
+    const idx = tgDrag.idx;
+    const pid = tgDrag.pid;
+    tgDrag = null;
+    try { tgSvg.releasePointerCapture(pid); } catch {}
+    if (!trySnap(idx)) {
+      tgState[idx].x = Math.round(tgState[idx].x / 2) * 2;
+      tgState[idx].y = Math.round(tgState[idx].y / 2) * 2;
+    }
+    renderTgPieces();
+  }
+  tgSvg.addEventListener('pointerup', endTgDrag);
+  tgSvg.addEventListener('pointercancel', endTgDrag);
   document.getElementById('tgRotBtn').addEventListener('click', () => {
     tgSnapped.delete(tgSel);
     tgState[tgSel].r = (tgState[tgSel].r + 45) % 360;
