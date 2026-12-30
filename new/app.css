@@ -1,11 +1,11 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
-html, body { position: fixed; inset: 0; margin: 0; overflow: hidden; overscroll-behavior: none; background: #14152B; touch-action: none; font-family: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif; color: #17182E; }
+html, body { position: fixed; inset: 0; margin: 0; overflow: hidden; overscroll-behavior: none; background: #14152B; touch-action: none; font-family: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif; color: #434870; }
 [hidden] { display: none !important; }
 button, a { font: inherit; color: inherit; touch-action: manipulation; }
 
 /* 홈: 화면 전체가 색 블록 친구들 */
 #home { position: absolute; inset: 0; display: grid; }
-.block { position: relative; border: 0; padding: 0; overflow: hidden; cursor: pointer; min-width: 0; min-height: 0; background: var(--c); color: var(--ink, #17182E); }
+.block { position: relative; border: 0; padding: 0; overflow: hidden; cursor: pointer; min-width: 0; min-height: 0; background: var(--c); color: var(--ink, #434870); }
 .block > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .block b { position: absolute; left: 0; right: 0; bottom: max(14px, 4%); text-align: center; font-weight: 900; font-size: clamp(19px, 3.7vmin, 34px); letter-spacing: -.04em; }
 .block.bottom b { bottom: max(20px, env(safe-area-inset-bottom), 4%); }
@@ -15,7 +15,7 @@ button, a { font: inherit; color: inherit; touch-action: manipulation; }
 .block.lift { position: fixed; z-index: 5; }
 .block.lift b { opacity: 0; }
 #gear { position: absolute; right: max(12px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); z-index: 2; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .35); display: grid; place-items: center; }
-#gear i { width: 5px; height: 5px; border-radius: 50%; background: #17182E; box-shadow: -9px 0 #17182E, 9px 0 #17182E; }
+#gear i { width: 5px; height: 5px; border-radius: 50%; background: #434870; box-shadow: -9px 0 #434870, 9px 0 #434870; }
 
 .lid { animation: blink 4.6s infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.08); } }
@@ -29,10 +29,10 @@ button, a { font: inherit; color: inherit; touch-action: manipulation; }
 #say { position: absolute; left: 90px; right: 90px; top: 4.5%; margin-top: env(safe-area-inset-top); text-align: center; font-weight: 900; font-size: clamp(34px, 8.5vmin, 84px); letter-spacing: -.045em; line-height: 1; white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
 #say small { display: block; font-size: clamp(17px, 3.6vmin, 32px); letter-spacing: -.03em; margin-top: 4px; }
 #close { position: absolute; left: max(14px, env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top)); width: 62px; height: 62px; border: 0; border-radius: 50%; background: #fff; display: grid; place-items: center; cursor: pointer; }
-#close svg { width: 30px; fill: none; stroke: #17182E; stroke-width: 3.6; stroke-linecap: round; }
+#close svg { width: 30px; fill: none; stroke: #434870; stroke-width: 3.6; stroke-linecap: round; }
 #tools { position: absolute; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: clamp(5px, 1.1vmin, 12px); pointer-events: none; }
 #tools button { pointer-events: auto; flex: 0 1 auto; min-width: 0; height: clamp(54px, 10vmin, 84px); padding: 0 clamp(9px, 2.6vmin, 28px); border: 0; border-radius: clamp(18px, 3vmin, 28px); background: #fff; font-weight: 900; font-size: clamp(20px, 4.6vmin, 40px); letter-spacing: -.04em; cursor: pointer; white-space: nowrap; }
-#tools button.on { background: #17182E; color: #fff; }
+#tools button.on { background: #434870; color: #fff; }
 #tools button:active { transform: scale(.94); }
 #tools.many button { flex: 1 1 0; max-width: 84px; padding: 0; }
 @media (max-width: 560px) { #tools.many { flex-wrap: wrap; } #tools.many button { flex: 0 0 calc((100% - 25px) / 6); height: 48px; } #say { left: 10px; right: 10px; } #close { width: 52px; height: 52px; } }
@@ -51,6 +51,6 @@ dialog { border: 0; border-radius: 30px; padding: 26px; width: min(88vw, 400px);
 dialog::backdrop { background: rgba(20, 21, 43, .55); }
 dialog h2 { margin: 0 0 16px; font-weight: 900; font-size: 25px; }
 dialog button, dialog a { display: block; width: 100%; min-height: 56px; margin-top: 10px; border: 0; border-radius: 18px; background: #F0EEF6; font-weight: 800; font-size: 18px; text-align: center; line-height: 56px; text-decoration: none; }
-dialog .ok { background: #17182E; color: #fff; }
+dialog .ok { background: #434870; color: #fff; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 @media (max-height: 500px) and (min-aspect-ratio: 1/1) { .block > svg { height: 84%; } .block b { bottom: 5px !important; font-size: 16px; } }

@@ -6,7 +6,7 @@
   const mix = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const fmt = (n) => n.toLocaleString('en-US');
   const store = { get(k) { try { return localStorage.getItem('nf_' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('nf_' + k, String(v)); } catch {} } };
-  const INK = '#17182E', W_ = '#fff';
+  const INK = '#434870', W_ = '#fff';
   const C = { orange: '#F2814F', pink: '#EC7690', cyan: '#5DBBD0', navy: '#5A62AC', cream: '#F6DDB3', yellow: '#F6CB57', green: '#55AD7C', rose: '#F2ACC7', violet: '#A78DDA', blue: '#6293E0' };
   const BG = { tap: '#FFF6DC', table: '#E3F4F7', join: '#FDEBE0', train: '#E2F2E7', dots: '#FCE8ED', clock: '#E7E9F6', money: '#FBF1DF', tan: '#EEE8F9' };
   const ROW = [C.orange, C.yellow, C.green, C.cyan, C.violet, C.pink, C.blue, C.rose, C.cream, C.navy];
@@ -59,15 +59,15 @@
   const later = (ms, f) => { const r = run; timers.push(setTimeout(() => r === run && f(), ms)); };
   const title = (big, small = '') => { line.textContent = big; if (small) { const e = document.createElement('small'); e.textContent = small; line.append(e); } fit(big); };
   // 식은 화면 폭이 허락하는 만큼 크게
-  const fit = (t) => { const m = Math.min(innerWidth, innerHeight), side = innerWidth <= 560 ? 36 : 190, len = [...String(t)].reduce((n, c) => n + (/[가-힣×+=−?…]/.test(c) ? .86 : /[ ,.:!]/.test(c) ? .27 : .62), 0); line.style.fontSize = Math.max(26, Math.min(m * (innerWidth <= 560 ? .2 : .155), (innerWidth - side) / len)) + 'px'; };
+  const fit = (t) => { const m = Math.min(innerWidth, innerHeight), side = innerWidth <= 560 ? 36 : 190, len = [...String(t)].reduce((n, c) => n + (/[가-힣×+=−?…]/.test(c) ? .86 : /[ ,.:!]/.test(c) ? .27 : .62), 0); line.style.fontSize = Math.max(26, Math.min(m * (innerWidth <= 560 ? .19 : .14), (innerWidth - side) / len)) + 'px'; };
   const bar = (items, active, fn, many) => { tools.className = many ? 'many' : ''; tools.replaceChildren(...items.map(([t, v]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.dataset.v = v; b.classList.toggle('on', v === active); b.onclick = () => { [...tools.children].forEach(x => x.classList.toggle('on', x === b && active !== null)); fn(v, b); }; return b; })); };
   const pt = (e) => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   stage.addEventListener('pointerdown', (e) => { e.preventDefault(); if (on.down) { try { stage.setPointerCapture(e.pointerId); } catch {} on.down(...pt(e), e); } });
   stage.addEventListener('pointermove', (e) => on.move && on.move(...pt(e), e));
   ['pointerup', 'pointercancel'].forEach(n => stage.addEventListener(n, (e) => on.up && on.up(...pt(e), e)));
   function party() { tada(); for (let i = 0; i < 34; i++) { const s = S('path', { d: pick(SHAPES), fill: pick([C.yellow, C.orange, C.cyan]) }), g = G(s); g.style.pointerEvents = 'none'; const x = rnd(0, W), z = rnd(12, 26) / 100; put(g, x, -40, z, rnd(0, 360)); g.style.transition = `transform ${rnd(14, 26) / 10}s cubic-bezier(.3,.2,.6,1)`; stage.append(g); void g.getBoundingClientRect(); put(g, x + rnd(-90, 90), H + 60, z, rnd(360, 900)); setTimeout(() => g.remove(), 2800); } }
-  const sayTop = () => W <= 560 ? 76 : Math.max(12, H > W ? H * .06 : H * .045);
-  const area = () => { const top = sayTop() + Math.max(W <= 560 ? 112 : 80, Math.min(W, H) * .2), low = (W <= 560 && tools.className === 'many' ? 124 : Math.max(86, Math.min(W, H) * .13)) + 10; return { x: 16, y: top, w: W - 32, h: H - top - low }; };
+  const sayTop = () => W <= 560 ? 96 : H < 500 ? 16 : H > W ? H * .1 : H * .085;
+  const area = () => { const top = sayTop() + Math.max(W <= 560 ? 112 : 80, Math.min(W, H) * .185), low = (W <= 560 && tools.className === 'many' ? 124 : Math.max(86, Math.min(W, H) * .13)) + 10; return { x: 16, y: top, w: W - 32, h: H - top - low }; };
 
   const GAMES = {
     // 1. 톡톡: 누를 때마다 하나씩. 10이면 한 줄, 100이면 판, 1000이면 상자
