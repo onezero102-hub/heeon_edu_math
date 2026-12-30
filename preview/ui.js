@@ -84,21 +84,14 @@
   }
 
   // ---- 화면 이동 ----
-  let world = 'num', trail = 0, cur = null, solved = 0, clean = 0, missed = false;
+  let world = 'num', trail = 0, cur = null, solved = 0;
   const pills = () => { $('topPills').innerHTML = `<span class="pill">${STAR}<b>${TT.total()}</b></span>${days() ? `<span class="pill">${FLAME}<b>${days()}</b>일째</span>` : ''}`; };
-  const nextLevel = () => {
-    const last = byId(TT.store.get('tk_last'));
-    if (last && !done(last)) return last;
-    const pool = last ? WORLDS[last.world].trails[last.trail].levels : [];
-    return pool.find(l => !done(l)) || ALL.find(l => !done(l)) || last || ALL[0];
-  };
-
   function goHome() {
     cur = null;
-    const n = nextLevel(), started = !!TT.store.get('tk_last');
+    const P = TT.play;
     $('topTitle').textContent = '톡톡 수 놀이';
-    $('hero').innerHTML = `${HERO}<div class="hero-text"><h1>${started ? '이어서 놀까?' : '같이 놀자!'}</h1><p>${WORLDS[n.world].name} · ${n.name}</p><button type="button" class="play-btn" id="heroPlay">시작</button></div>`;
-    $('heroPlay').onclick = () => play(n);
+    $('hero').innerHTML = `${HERO}<div class="hero-text"><h1>같이 놀자!</h1><p>오늘은 ${P.today()}</p><div class="hero-btns"><button type="button" class="play-btn" id="heroPlay">시작</button><button type="button" class="play-btn alt" id="heroPark">놀이터</button></div></div>`;
+    $('heroPlay').onclick = P.startToday; $('heroPark').onclick = P.openPark;
     Object.keys(WORLDS).forEach(w => {
       const ls = ALL.filter(l => l.world === w), d = ls.filter(done).length;
       $('prog-' + w).innerHTML = `<i><u style="width:${d / ls.length * 100}%"></u></i><span>${d}/${ls.length}</span>`;
@@ -147,7 +140,7 @@
       b.type = 'button';
       b.className = 'node' + (done(l) ? ' done' : '') + (i === here ? ' here' : '');
       b.style.cssText = `left:${pts[i][0]}px;top:${pts[i][1]}px;--n:${node}px`;
-      b.innerHTML = `<span class="disc">${icon(l.icon)}${done(l) ? (l.type === 'see' ? '<i class="seen"><svg viewBox="0 0 20 20" aria-label="해 봤어요"><path d="M4 10.500l4 4 8-9"/></svg></i>' : medal(prog[l.id])) : ''}${i === here ? `<i class="buddy">${TT.MASCOT_SVGS[world]}</i>` : ''}</span><span class="nm">${l.name}</span>`;
+      b.innerHTML = `<span class="disc">${icon(l.icon)}${done(l) ? (l.type === 'see' ? '<i class="seen"><svg viewBox="0 0 20 20" aria-label="해 봤어요"><path d="M4 10.500l4 4 8-9"/></svg></i>' : medal(3)) : ''}${i === here ? `<i class="buddy">${TT.MASCOT_SVGS[world]}</i>` : ''}</span><span class="nm">${l.name}</span>`;
       b.onclick = () => play(l);
       cv.appendChild(b);
     });
@@ -161,7 +154,7 @@
   }
 
   function play(l) {
-    cur = l; world = l.world; trail = l.trail; solved = clean = 0; missed = false;
+    cur = l; world = l.world; trail = l.trail; solved = 0;
     TT.store.set('tk_last', l.id);
     $('result').hidden = true;
     $('topTitle').textContent = l.name;
@@ -179,18 +172,17 @@
     cur = l; award(l, 1); TT.store.set('tk_last', l.id); $('topTitle').textContent = l.name;
   }));
 
-  TT.onMiss = () => { missed = true; };
   TT.onStar = () => {
     touchDay();
     if (!cur) return;
-    solved++; if (!missed) clean++; missed = false; bar();
+    solved++; bar();
     const nb = document.querySelector('.view.active .next-btn');
     if (nb) nb.textContent = solved >= ROUND ? '메달 받기' : '다음';
   };
   document.addEventListener('click', (e) => {
     if (cur && cur.type === 'quiz' && solved >= ROUND && e.target.closest('.next-btn')) {
       e.stopImmediatePropagation(); e.preventDefault();
-      finish(clean === ROUND ? 3 : clean >= 3 ? 2 : 1, clean >= 3 ? `${ROUND}문제 중 ${clean}문제를 한 번에 맞혔어요` : `${ROUND}문제를 끝까지 풀었어요`);
+      finish(3, `${ROUND}문제를 끝까지 풀었어요`);
     }
   }, true);
   TT.onTangram = () => { const l = cur; touchDay(); setTimeout(() => { if (cur === l && l) finish(3, '일곱 조각을 모두 맞췄어요'); }, 1300); };
@@ -199,7 +191,7 @@
     const l = cur, ls = WORLDS[l.world].trails[l.trail].levels, nx = ls[ls.indexOf(l) + 1];
     award(l, m);
     const el = $('result');
-    el.innerHTML = `<div class="res-card" role="dialog" aria-modal="true" aria-label="놀이 결과"><div class="res-face">${TT.MASCOT_SVGS[l.world]}</div>${medal(m)}<h2>${MEDAL_NAME[m]}!</h2><p>${text}</p><div class="res-btns"><button type="button" class="sub-btn" data-a="again">한 번 더</button><button type="button" class="sub-btn" data-a="map">지도로</button>${nx ? `<button type="button" class="play-btn" data-a="next">다음: ${nx.name}</button>` : ''}</div></div>`;
+    el.innerHTML = `<div class="res-card" role="dialog" aria-modal="true" aria-label="놀이 결과"><div class="res-face">${TT.MASCOT_SVGS[l.world]}</div>${medal(m)}<h2>해냈다!</h2><p>${text}</p><div class="res-btns"><button type="button" class="sub-btn" data-a="again">한 번 더</button><button type="button" class="sub-btn" data-a="map">지도로</button>${nx ? `<button type="button" class="play-btn" data-a="next">다음: ${nx.name}</button>` : ''}</div></div>`;
     el.hidden = false;
     el.onclick = (e) => {
       const b = e.target.closest('[data-a]'); if (!b) return;
@@ -209,13 +201,13 @@
     TT.burstConfetti(40); TT.playOk();
   }
 
-  $('homeBtn').onclick = () => { $('result').hidden = true; cur ? goMap(world, trail) : goHome(); };
+  $('homeBtn').onclick = () => { $('result').hidden = true; if (TT.play.back()) return; cur ? goMap(world, trail) : goHome(); };
   document.querySelectorAll('.home-card').forEach(c => c.addEventListener('click', () => {
     const g = c.dataset.group;
     if (g !== 'stats') return goMap(g, Math.max(0, WORLDS[g].trails.findIndex(t => t.levels.some(l => !done(l)))));
     $('topTitle').textContent = '내 기록'; pills(); $('stDays').textContent = days(); TT.openView('stats');
   }));
-  TT.onReset = () => { prog = {}; ['tk_lv', 'tk_last', 'tk_day_last', 'tk_day_n'].forEach(TT.store.del); $('stDays').textContent = 0; setTimeout(pills); };
+  TT.onReset = () => { prog = {}; TT.play.reset(); ['tk_lv', 'tk_last', 'tk_day_last', 'tk_day_n'].forEach(TT.store.del); $('stDays').textContent = 0; setTimeout(pills); };
 
   // 화면 크기가 바뀌면 지도·칠교판을 다시 배치
   TT.tall = () => { const r = document.querySelector('.stage'); return r.offsetHeight > r.offsetWidth; };
@@ -223,6 +215,7 @@
   window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => {
     const v = document.body.dataset.view;
     if (v === 'map') drawMap();
+    if (v === 'toy') TT.play.resize();
     if (v === 'solid') TT.resizeSolidCanvas();
     if (TT.tall() !== wasTall) { wasTall = TT.tall(); TT.retray(); }
   }, 120); });
@@ -239,5 +232,5 @@
     <g fill="#fff"><circle cx="236" cy="240" r="4"/><circle cx="244" cy="246" r="4"/><circle cx="228" cy="246" r="4"/><circle cx="236" cy="251" r="4"/></g><circle cx="236" cy="246" r="3.500" fill="#FFC21A"/>
   </svg>`;
 
-  goHome();
+  Object.assign(TT, { goHome, touchDay, refreshPills: pills, clearCur: () => { cur = null; bar(); } }); // play.js가 이어받아 홈을 연다
 })();
