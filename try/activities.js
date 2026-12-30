@@ -126,8 +126,19 @@
     g.append(rr(gx - r * .28, y0 - r * .5, r * .9, 5.196 * r - r * .75, r * .3, INK), put(G(S('path', { d: 'M-15 -6h16v-13l22 19-22 19v-13h-16z', fill: '#fff' })), gx + r * .14, H / 2 - r * .5, r / 74), T(gx + r * .17, H / 2 + r * .3, '출구', r * .38, '#fff'));
     P.cells.forEach((_, i) => { const at = P.path.indexOf(i), past = at >= 0 && at <= k, oi = O.indexOf(i), z = put(G(S('polygon', { points: hex(r * .95), fill: past ? col : oi >= 0 ? '#fff' : '#fff', 'fill-opacity': past || oi >= 0 ? 1 : .4, stroke: oi >= 0 ? col : 'none', 'stroke-width': 4, 'stroke-linejoin': 'round' })), ...pos(i)), inn = z; els[i] = z;
       if (past) { const v = seen[at]; if (at === k) { inn.append(S('circle', { r: r * .78, fill: YEL })); inn.append(v === null ? face('look', 0, 0, r * .0095) : T(0, 0, v, r * (String(v).length > 2 ? .62 : .8))); } else inn.append(v === null ? face('yum', 0, 0, r * .009, '#fff') : T(0, 0, v, r * (String(v).length > 2 ? .62 : .78), '#fff')); }
-      if (oi >= 0) { inn.append(T(0, 0, vals[oi], r * (String(vals[oi]).length > 2 ? .66 : .86))); z.style.cursor = 'pointer'; z.setAttribute('class', 'opt'); z.addEventListener('click', () => pick(vals[oi], z)); }
+      if (oi >= 0) { inn.append(T(0, 0, vals[oi], r * (String(vals[oi]).length > 2 ? .66 : .86))); z.style.cursor = 'pointer'; z.setAttribute('class', 'opt'); }
       g.append(z); });
+    // 누름은 칸 하나하나의 click 대신 판 전체에서 받아 가장 가까운 칸을 찾는다.
+    // 아이패드 Safari 는 CSS transform 으로 옮긴 SVG 칸의 click 을 놓치거나 엉뚱한 칸에 줄 때가 있다
+    const spots = O.map((c, oi) => [c, oi, ...pos(c)]);
+    if (host._tap) host.removeEventListener('pointerdown', host._tap);
+    host._tap = (e) => {
+      if (e.isPrimary === false) return; e.preventDefault();
+      const b = g.getBoundingClientRect(), x = (e.clientX - b.left) * (b.width ? W / b.width : 1), y = (e.clientY - b.top) * (b.height ? H / b.height : 1);
+      let best = null, bd = r * 1.05; spots.forEach((o) => { const d = Math.hypot(o[2] - x, o[3] - y); if (d < bd) { bd = d; best = o; } });
+      if (best) pick(vals[best[1]], els[best[0]]);
+    };
+    host.addEventListener('pointerdown', host._tap);
     return { used: [y0 - r * .87, y0 + r * 4.34], mark: (v) => { const i = P.path[k + 1], z = els[i]; z.querySelector('polygon').setAttribute('fill', YEL); D.again(z.querySelector('text'), 'pop'); void v; } };
   }
   const FIRST_KIND = { frame: 'n', train: 'pair', stairs: 'floor' };

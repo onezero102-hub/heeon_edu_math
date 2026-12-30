@@ -105,7 +105,9 @@
       const ds = P.map((p, i) => { const v = val(i), g = put(G(G(S('circle', { r: R, fill: i < k.k ? C.yellow : W_, stroke: C.blue, 'stroke-width': 4 }), T(0, 0, v, R * (v > 99 ? .86 : 1.1)))), ...p); stage.append(g); return g; }), path = () => ink.setAttribute('points', P.slice(0, k.k).map(p => p.join()).join(' ')); path();
       const ask = () => { title(textOf(q()), '다음 점은 어디?'); say(q()); }; ask();
       const end = () => { over = true; later(700, () => { ds.forEach(d => d.remove()); ink.remove(); art.style.display = ''; art.classList.add('pop'); party(); title(k.nm.replace('#', '숫자 ') + '!', '다 이었어!'); speak('Wow! You did it!', '와! 다 이었어!'); keep = null; round(3600); }); };
-      on.down = (x, y) => { if (over) return; const i = P.map((p, j) => [Math.hypot(p[0] - x, p[1] - y), j]).filter(d => d[0] < Math.max(30, R * 1.25)).sort((p, r) => p[0] - r[0]).map(d => d[1])[0]; if (i === undefined || i < k.k) return; if (i !== k.k) { again(ds[i].firstChild, 'boing'); if (++miss >= 3) ds[k.k].firstChild.classList.add('hint'); else if (miss === 1) speak('Let’s look again.', '다시 볼까?'); else say(q()); return; }
+      // 이미 이은 점은 후보에서 뺀다. 그 점이 손가락에 더 가까우면 다음 점을 눌러도 무시되던 문제를 막는다.
+      // 남은 점 가운데 가장 가까운 점을 고르고, 근처에 아무 점도 없으면 다음 점은 조금 더 넓게 받아 준다
+      on.down = (x, y) => { if (over) return; const dist = (j) => Math.hypot(P[j][0] - x, P[j][1] - y), near = P.map((p, j) => [dist(j), j]).filter(d => d[1] >= k.k && d[0] < Math.max(34, R * 1.35)).sort((p, r) => p[0] - r[0])[0], i = near ? near[1] : dist(k.k) < Math.max(46, R * 1.8) ? k.k : undefined; if (i === undefined) return; if (i !== k.k) { again(ds[i].firstChild, 'boing'); if (++miss >= 3) ds[k.k].firstChild.classList.add('hint'); else if (miss === 1) speak('Let’s look again.', '다시 볼까?'); else say(q()); return; }
         ds[i].firstChild.classList.remove('hint'); ds[i].firstChild.firstChild.setAttribute('fill', C.yellow); again(ds[i].firstChild, 'boing'); const was = q(); title(textOf(was, was.ans)); note(i); miss = 0; k.k++; path(); if (k.k >= n) { say(was, true); return end(); } const at = k.k; later(900, () => { if (at === k.k) ask(); }); };
     } },
 
@@ -180,7 +182,8 @@
     stage = $('stage'); tools = $('tools'); line = $('say'); cur = k; keep = null; const t = E.st.today || { id: E.st.cur, N: null }; cx = { id: t.id, N: t.N, b: null }; $('play').style.background = GAMES[k].bg || BG[k]; $('play').hidden = false; wire(); begin();
   }
   const close = () => { clear(); cur = null; keep = null; const p = $('play'); if (p) p.hidden = true; };
-  const pt = (e) => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  const wire = () => { let id = null; stage.addEventListener('pointerdown', (e) => { e.preventDefault(); if ((id !== null && !e.isPrimary) || !on.down) return; id = e.pointerId; try { stage.setPointerCapture(e.pointerId); } catch {} on.down(...pt(e), e); }); stage.addEventListener('pointermove', (e) => e.pointerId === id && on.move && on.move(...pt(e), e)); ['pointerup', 'pointercancel'].forEach(n => stage.addEventListener(n, (e) => { if (e.pointerId !== id) return; id = null; if (on.up) on.up(...pt(e), e); })); };
+  // 손가락 자리를 놀이판 좌표로. 판이 화면 크기와 조금 달라 늘거나 줄어도 맞게 바꾼다
+  const pt = (e) => { try { const m = stage.getScreenCTM && stage.getScreenCTM(); if (m && typeof DOMPoint === 'function') { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); if (isFinite(p.x) && isFinite(p.y)) return [p.x, p.y]; } } catch {} const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const wire = () => { let id = null; stage.addEventListener('pointerdown', (e) => { e.preventDefault(); if ((id !== null && !e.isPrimary) || !on.down) return; id = e.pointerId; try { stage.setPointerCapture(e.pointerId); } catch {} on.down(...pt(e), e); }); stage.addEventListener('pointermove', (e) => e.pointerId === id && on.move && on.move(...pt(e), e)); ['pointerup', 'pointercancel'].forEach(n => stage.addEventListener(n, (e) => { if (e.pointerId !== id) return; id = null; if (on.up) on.up(...pt(e), e); })); stage.addEventListener('lostpointercapture', (e) => { if (e.pointerId === id) { id = null; if (on.up) on.up(...pt(e), e); } }); };
   NF.G = { GAMES, open, close, resize: () => cur && begin(), get cur() { return cur; }, get keep() { return keep; } };
 })();

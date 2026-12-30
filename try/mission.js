@@ -156,7 +156,8 @@
       const hand = h('button', 'tapme', D.svg('0 0 60 60', '', D.S('circle', { cx: 30, cy: 30, r: 24, fill: 'none', stroke: 'currentColor', 'stroke-width': 6, 'stroke-dasharray': '9 7' }), D.S('circle', { cx: 30, cy: 30, r: 10, fill: 'currentColor' }))); hand.setAttribute('aria-label', '움직이기'); b.append(hand); b.classList.add('touch'); busy = false; say(K.words(q));
       b.onclick = () => { if (busy || at >= steps.length) return; busy = true; const s = move(); hand.classList.toggle('gone', at >= steps.length); say(talk(s)); later(1100, () => { if (at >= steps.length) { b.classList.remove('touch'); end(); } else busy = false; }); };
     } else {
-      busy = true; let wait = false; say(K.words(q)); const run = () => { const s = move(); say(talk(s), () => { if (!wait) { wait = true; at < steps.length ? later(600, () => { wait = false; run(); }) : end(); } }); }; later(1900, run);
+      // 말이 끝나면 다음으로. 말이 끊겨도(다른 소리, 화면 꺼짐) 시간이 되면 넘어가서 멈추지 않는다
+      busy = true; say(K.words(q)); const run = () => { const s = move(); let done = false; const next = () => { if (done) return; done = true; at < steps.length ? later(600, run) : end(); }; say(talk(s), next); later(4500, next); }; later(1900, run);
     }
   }
 
