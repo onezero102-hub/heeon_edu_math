@@ -7,40 +7,41 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="톡톡 수 놀이">
-<meta name="theme-color" content="#D01012">
+<meta name="theme-color" content="#FF4747">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<meta name="color-scheme" content="light only">
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <title>톡톡 수 놀이</title>
 <style>
 :root {
-  /* Official LEGO Brick Studio Theme (Always bright, crisp & tactile!) */
-  --bg: #F2F3F5;
-  --bg-deep: #E5E8EC;
+  /* Modern Bright LEGO Palette (Always bright, fresh & crisp!) */
+  --bg: #F4F5F7;
+  --bg-deep: #ECEEF2;
   --surface: #FFFFFF;
-  --surface-soft: #F5F6F8;
-  --surface-ledge: #D1D6DD;
-  --ink: #14171F;
-  --ink-muted: #525B6B;
-  --part-a: #D01012;       /* LEGO Red */
-  --part-a-ledge: #920B0D;
-  --part-a-soft: #FDE7E7;
-  --part-b: #0055BF;       /* LEGO Blue */
-  --part-b-ledge: #003A82;
-  --part-b-soft: #E5F0FC;
-  --whole: #F5CD2F;        /* LEGO Yellow */
-  --whole-ledge: #C29A08;
-  --whole-soft: #FFF7D6;
-  --ok: #237841;           /* LEGO Green */
-  --ok-ledge: #16502B;
-  --ok-soft: #E3F3E8;
-  --group: #0055BF;        /* LEGO Blue for multiplication */
-  --group-ledge: #003A82;
-  --group-soft: #E5F0FC;
-  --frame-line: #B6BECB;
+  --surface-soft: #F6F7F9;
+  --surface-ledge: #DCE0E6;
+  --ink: #181B22;
+  --ink-muted: #5A6373;
+  --part-a: #FF4747;       /* Modern Bright Red */
+  --part-a-ledge: #C92626;
+  --part-a-soft: #FFEBEB;
+  --part-b: #0092F4;       /* Modern Bright Azure */
+  --part-b-ledge: #006BB5;
+  --part-b-soft: #E5F4FF;
+  --whole: #FFD426;        /* Modern Bright Yellow */
+  --whole-ledge: #CCA000;
+  --whole-soft: #FFF8DB;
+  --ok: #1BC47D;           /* Modern Bright Green */
+  --ok-ledge: #0E8F58;
+  --ok-soft: #E3F9EF;
+  --group: #0092F4;        /* Modern Bright Azure */
+  --group-ledge: #006BB5;
+  --group-soft: #E5F4FF;
+  --frame-line: #CBD2DC;
   --frame-empty: #F5F7FA;
   --pill-bg: #FFFFFF;
-  --shadow: rgba(15, 23, 42, 0.14);
+  --shadow: rgba(15, 23, 42, 0.12);
 }
 
 * {
@@ -60,11 +61,7 @@ html, body {
   padding: 0;
   width: 100%;
   height: 100%;
-  /* Crisp LEGO Baseplate subtle stud texture */
-  background-color: #EEF0F3;
-  background-image:
-    radial-gradient(circle at 50% 42%, rgba(255,255,255,0.85) 0 8px, rgba(0,0,0,0.035) 8.5px 10px, transparent 10.5px);
-  background-size: 32px 32px;
+  background-color: #F2F3F5;
   color: var(--ink);
   font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; letter-spacing: -0.02em;
   overflow: hidden;
@@ -156,10 +153,10 @@ html.force-landscape-ccw .stage {
 }
 .tab-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #D1D6DD; }
 .tab-btn.active {
-  background: #D01012;
+  background: #FF4747;
   color: #FFFFFF;
-  border-color: #D01012;
-  box-shadow: 0 3px 0 #920B0D;
+  border-color: #FF4747;
+  box-shadow: 0 3px 0 #C92626;
 }
 
 .top-tools {
@@ -196,42 +193,30 @@ html.force-landscape-ccw .stage {
   min-width: 0;
   min-height: 0;
 }
-/* Subtle LEGO studs embossed on each brick card */
-.home-card::before {
-  content: "";
-  position: absolute;
-  inset: 10px;
-  pointer-events: none;
-  background-image: radial-gradient(circle, rgba(255,255,255,0.22) 0 13px, rgba(0,0,0,0.08) 13.5px 15px, transparent 15.5px);
-  background-size: 46px 46px;
-  background-position: center;
-  opacity: 0.72;
-}
 .home-card > * { position: relative; z-index: 1; }
 .home-card:active { transform: translateY(5px); }
 .home-card .hc-emoji { font-size: clamp(34px, 8.8vmin, 60px); line-height: 1; flex-shrink: 0; filter: drop-shadow(0 3px 0 rgba(0,0,0,0.16)); }
 .home-card .hc-text { display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-width: 0; }
 .home-card .hc-title { font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 900; letter-spacing: -0.025em; font-size: clamp(20px, 4.6vmin, 32px); line-height: 1.05; }
 .home-card .hc-sub { font-size: clamp(11px, 2vmin, 14px); font-weight: 800; opacity: 0.92; margin-top: 5px; line-height: 1.25; }
-.home-card.c-num { background: #D01012; color: #FFFFFF; box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), 0 7px 0 #920B0D, 0 12px 22px var(--shadow); }
-.home-card.c-num:active { box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), 0 2px 0 #920B0D; }
-.home-card.c-geo { background: #0055BF; color: #FFFFFF; box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), 0 7px 0 #003A82, 0 12px 22px var(--shadow); }
-.home-card.c-geo:active { box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), 0 2px 0 #003A82; }
-.home-card.c-life { background: #F5CD2F; color: #14171F; box-shadow: inset 0 2px 0 rgba(255,255,255,0.45), 0 7px 0 #C29A08, 0 12px 22px var(--shadow); }
-.home-card.c-life::before { background-image: radial-gradient(circle, rgba(255,255,255,0.38) 0 13px, rgba(120,90,0,0.12) 13.5px 15px, transparent 15.5px); }
-.home-card.c-life:active { box-shadow: inset 0 2px 0 rgba(255,255,255,0.4), 0 2px 0 #C29A08; }
-.home-card.c-sci { background: #237841; color: #FFFFFF; box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), 0 7px 0 #16502B, 0 12px 22px var(--shadow); }
-.home-card.c-sci:active { box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), 0 2px 0 #16502B; }
+.home-card.c-num { background: #FF4747; color: #FFFFFF; box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), 0 7px 0 #C92626, 0 12px 22px var(--shadow); }
+.home-card.c-num:active { box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), 0 2px 0 #C92626; }
+.home-card.c-geo { background: #0092F4; color: #FFFFFF; box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), 0 7px 0 #006BB5, 0 12px 22px var(--shadow); }
+.home-card.c-geo:active { box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), 0 2px 0 #006BB5; }
+.home-card.c-life { background: #FFD426; color: #181B22; box-shadow: inset 0 2px 0 rgba(255,255,255,0.45), 0 7px 0 #CCA000, 0 12px 22px var(--shadow); }
+.home-card.c-life:active { box-shadow: inset 0 2px 0 rgba(255,255,255,0.4), 0 2px 0 #CCA000; }
+.home-card.c-sci { background: #1BC47D; color: #FFFFFF; box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), 0 7px 0 #0E8F58, 0 12px 22px var(--shadow); }
+.home-card.c-sci:active { box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), 0 2px 0 #0E8F58; }
 
 .home-title-pill {
   font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 900; letter-spacing: -0.02em;
   font-size: clamp(14px, 2.5vmin, 18px);
-  background: #D01012;
+  background: #FF4747;
   color: #FFFFFF;
   padding: 6px 14px;
   border-radius: 10px;
   border: 2px solid #FFFFFF;
-  box-shadow: 0 3px 0 #920B0D;
+  box-shadow: 0 3px 0 #C92626;
   white-space: nowrap;
 }
 .home-btn {
@@ -240,18 +225,18 @@ html.force-landscape-ccw .stage {
   padding: 0 13px;
   border-radius: 10px;
   border: none;
-  background: #F5CD2F;
-  color: #14171F;
+  background: #FFD426;
+  color: #181B22;
   font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 900; letter-spacing: -0.02em;
   font-size: 13px;
-  box-shadow: 0 3px 0 #C29A08;
+  box-shadow: 0 3px 0 #CCA000;
   cursor: pointer;
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 4px;
 }
-.home-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #C29A08; }
+.home-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #CCA000; }
 .home-btn.hidden { display: none; }
 
 .icon-btn {
@@ -318,10 +303,10 @@ html.force-landscape-ccw .stage {
 }
 .chip:active { transform: translateY(1px); }
 .chip.active {
-  background: #0055BF;
+  background: #0092F4;
   color: #FFFFFF;
-  border-color: #0055BF;
-  box-shadow: 0 2px 0 #003A82;
+  border-color: #0092F4;
+  box-shadow: 0 2px 0 #006BB5;
 }
 
 /* Panels */
@@ -371,12 +356,6 @@ html.force-landscape-ccw .stage {
 .mode-badge.decompose { background: var(--part-b-soft); color: var(--part-b-ledge); }
 .mode-badge.make100 { background: var(--whole-soft); color: #7C5100; }
 .mode-badge.groups { background: var(--group-soft); color: var(--group-ledge); }
-@media (prefers-color-scheme: dark) {
-  .mode-badge.compose { color: #FFC6B8; }
-  .mode-badge.decompose { color: #B8DAFF; }
-  .mode-badge.make100 { color: #FFE494; }
-  .mode-badge.groups { color: #D7CBFF; }
-}
 
 .prompt-text {
   margin: 0;
@@ -503,13 +482,6 @@ html.force-landscape-ccw .stage {
   color: var(--ok-ledge);
   border: 2.5px solid var(--ok);
   animation: popIn 0.28s ease;
-}
-@media (prefers-color-scheme: dark) {
-  .nb-node.a { color: #FFD0C4; }
-  .nb-node.b { color: #B8DAFF; }
-  .nb-node.w { color: #FFE8A3; }
-  .nb-node.g { color: #DACFFF; }
-  .nb-node.q.solved { color: #A6F7CC; }
 }
 
 .visual-stage {
@@ -822,10 +794,6 @@ html.force-landscape-ccw .stage {
 }
 .feedback-box.ok { background: var(--ok-soft); color: var(--ok-ledge); }
 .feedback-box.try { background: var(--part-a-soft); color: var(--part-a-ledge); }
-@media (prefers-color-scheme: dark) {
-  .feedback-box.ok { color: #A6F7CC; }
-  .feedback-box.try { color: #FFC6B8; }
-}
 
 .choices {
   flex: 1;
@@ -993,9 +961,6 @@ html.force-landscape-ccw .stage {
   font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 800; letter-spacing: -0.02em;
   font-size: clamp(13px, 2.2vmin, 17px);
   color: #5C3B00;
-}
-@media (prefers-color-scheme: dark) {
-  .example-box { color: #FFE8A3; }
 }
 
 /* PERIODIC TABLE TAB */
