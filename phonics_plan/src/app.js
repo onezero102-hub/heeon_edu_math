@@ -1,7 +1,7 @@
 /* 화면과 하루의 흐름: 표지 → 지도 → 오늘의 미션 → 발자국 → 오늘의 게임과 노래 → 잠금. 부모 화면 */
 const PAGES = ['home', 'map', 'play', 'tv', 'lock', 'parent', 'pin']; let page = '', nowBook = 2, M = null, game = null, warnT, pinned = null;
 const COVER = { 1: '#FCF3D2', 2: '#FBE9F0', 3: '#E7F4F9', 4: '#FCEEE0', 5: '#EEF5E0' }, HUE = { 1: C.Y, 2: C.R, 3: C.C, 4: C.O, 5: C.G };
-const show = (id) => { run++; hush(); stopVideo(); page = id; tvFrom = ''; probe.q = null; probe.go = null; if (id !== 'play') { game = null; } PAGES.forEach(q => { $(q).hidden = q !== id; }); $('close').hidden = !['map', 'play', 'tv'].includes(id); $('gear').hidden = !['home', 'map'].includes(id); $('note').hidden = true; };
+const show = (id) => { run++; hush(); stopVideo(); page = id; tvFrom = ''; probe.q = null; probe.go = null; if (id !== 'play') { game = null; } PAGES.forEach(q => { $(q).hidden = q !== id; }); $('close').hidden = !['map', 'play', 'tv'].includes(id); $('gear').hidden = !['home', 'map'].includes(id); $('note').hidden = true; $('skip').hidden = true; $('tv').classList.remove('solo'); };
 const doneToday = () => !!(st.day && st.day.d === today());
 const saveM = () => M ? store.set('mission', M) : store.del('mission');
 const svgOf = (inner, vb = '-56 -56 112 112') => `<svg viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
@@ -17,12 +17,13 @@ function goHome() {
 }
 
 /* ---- 지도 ---- */
-const nextUnits = () => { const m = nextMission(st), l = lesson[m.id]; if (M && okMission(M, st)) return M.units; return m.type === 'check' ? ['1:b'] : m.type === 'more' ? st.ses.units.length ? st.ses.units : ['2:am'] : m.type === 'catch' ? dueList(st).slice(0, 3) : l ? l.units || [l.u] : ['2:am']; };
+const nextUnits = () => { if (M && okMission(M, st)) return M.units; const l = lesson[nextMission(st).id]; return l.u ? [l.u] : l.type === 'magic' ? ['3:ape'] : team(l).filter(x => x.u).map(x => x.u); };
+const themeWords = () => { const us = nextUnits(), l = us.length > 1 ? us.map(u => bookWords(u)[0]) : bookWords(us[0]); return l.filter(w => ART[w]).slice(0, us.length > 1 ? 4 : 3); };
 function openMap(b, step) {
   if (locked()) return; show('map'); nowBook = b; $('map').style.setProperty('--c', COVER[b]); const done = doneToday(), hero = el('div', 'hero' + (done ? ' done' : ''));
   if (!done) {
-    const us = nextUnits(), isCheck = nextMission(st).type === 'check', start = btn('mission', `<span class="pics">${isCheck ? svgOf(HOUSE) : us.slice(0, 1).map(u => face0(u, 'up')).join('')}</span><b>오늘의 미션</b>${PLAYICON}`, () => { tone(587); startMission(); }); start.id = 'start';
-    const lk = btn('locked', `${svgOf(LOCKPIC)}<b>놀이</b>`, () => { again(start, 'nod'); tone(330); again(lk, 'nod'); speak(ko('오늘의 미션을 하면 놀이가 열려요.')); note('미션을 하면 놀이가 열려요', 2600); }); lk.id = 'games'; hero.append(start, lk);
+    const us = nextUnits(), begun = M && okMission(M, st) && (M.at > 0 || M.sung), start = btn('mission', `<span class="pics">${us.slice(0, 1).map(u => face0(u, 'up')).join('')}</span><span class="trio">${themeWords().map(w => svgOf(ART[w])).join('')}</span><b>${begun ? '이어서 하기' : '오늘의 미션'}</b>${PLAYICON}`, () => { tone(587); startMission(); }); start.id = 'start';
+    const lk = btn('locked', `${svgOf(LOCKPIC)}<b>놀이</b>`, () => { again(start, 'nod'); tone(330); again(lk, 'nod'); speak(ko('오늘의 미션을 하면 놀이가 열려요.')); note(begun ? '조금만 더 하면 놀이가 열려요' : '미션을 하면 놀이가 열려요', 2600); }); lk.id = 'games'; hero.append(start, lk);
   } else {
     const d = st.day, pics = { merge: `<g transform="translate(-26 0) scale(.55)">${friend('', 0, 'grin').innerHTML}</g><g transform="translate(28 0) scale(.55)">${friend('', 3, 'up').innerHTML}</g>`, feed: `<g transform="translate(-8 8) scale(.82)">${friend('', 2, 'yum').innerHTML}</g><g transform="translate(36 -30) scale(.36)">${ART.apple}</g>`, draw: `<g transform="rotate(38) scale(1.02)">${ART.pencil.replace('<g transform="rotate(35)">', '<g>')}</g>`, magic: pal('e', 'wink').innerHTML, choir: [[-26, 14, 0], [26, 14, 2], [0, -22, 3]].map(([x, y, n]) => `<g transform="translate(${x} ${y}) scale(.48)">${friend('', n, 'up').innerHTML}</g>`).join('') };
     const g = el('div', 'games'); d.games.forEach(k => { const x = btn('game', `${svgOf(pics[k])}<b>${GAME[k]}</b>`, () => { tone(587); startGame(k); }); x.dataset.k = k; g.append(x); });
@@ -52,25 +53,31 @@ function startMission() {
 }
 function run1(intro) {
   if (M && M.at >= M.steps.length) return complete(); // 다 푼 미션은 시간이 끝났어도 먼저 적는다
-  if (locked()) return; if (page !== 'play') show('play'); if (!M) return openMap(herePos().b);
-  if (!intro) { pace(st, M); saveM(); if (M.at >= M.steps.length) return complete(); }
+  if (locked()) return; if (!M) return openMap(herePos().b); if (M.steps[M.at].a !== 'song' && page !== 'play') show('play'); $('play').dataset.mode = 'mission';
+  if (!intro) saveM();
   const i = M.at, step = M.steps[i], id = M.id, mine = () => M && M.id === id && M.at === i, next = () => { if (!mine()) return; M.at++; M.cur = null; saveM(); run1(); }, before = M.steps[i - 1], first = !before || before.a !== step.a || before.q && before.q.k !== step.q.k;
-  if (step.a !== 'q') { ({ meet, merge, magic: magicE, tell })[step.a](step, next); return trail(step.p); }
-  const q = step.q; M.cur = M.cur || { tries: 0, wrong: [], miss: [] };
-  ask(q, { check: !!q.check, tries: M.cur.tries, intro: first, wrong(v, miss) { if (!mine()) return; M.cur.tries++; if (v) M.cur.wrong.push(v); if (miss) M.cur.miss.push(miss); saveM(); },
-    solved(r) { if (!mine()) return; const c0 = M.cur || { tries: 0, wrong: [], miss: [] }; answered(st, M, { s: r.s !== undefined ? r.s : c0.tries ? 1 : 0, wrong: r.wrong || c0.wrong, miss: c0.miss, ms: qSeen ? Math.round(r.ms || 0) : 0, tap: r.tap ? 1 : 0 }); saveM(); if (q.check) goInHouse(); const me = run; if (r.then) return r.then(() => { if (me === run) run1(); }); later(q.check ? 1300 : 2100 + (r.long || 0), () => { if (me === run) run1(); }); } });
-  qSeen = true; q.check ? trail(null, true) : trail(step.p);
+  if (step.a === 'song') return songStep(step, next);
+  if (step.a !== 'q') { ({ meet, merge, magic: magicE, tell })[step.a](step, next); return trail(); }
+  const q = step.q, t0 = clock.now(), kept = !!M.cur; M.cur = M.cur || { tries: 0, wrong: [], miss: [] };
+  ask(q, { check: !!q.check, tries: M.cur.tries, intro: first, wrong(v, miss) { if (!mine()) return; M.cur.tries++; if (!kept && M.cur.tries === 1) M.cur.ft = Math.max(1, clock.now() - t0); if (v) M.cur.wrong.push(v); if (miss) M.cur.miss.push(miss); saveM(); },
+    solved(r) { if (!mine()) return; const c0 = M.cur || { tries: 0, wrong: [], miss: [] }; answered(st, M, { s: r.s !== undefined ? r.s : c0.tries ? 1 : 0, wrong: r.wrong || c0.wrong, miss: c0.miss, ft: c0.ft || 0, ms: qSeen ? Math.round(r.ms || 0) : 0, tap: r.tap ? 1 : 0 }); saveM(); const me = run; if (r.then) return r.then(() => { if (me === run) run1(); }); later(q.check ? 1300 : 2100 + (r.long || 0), () => { if (me === run) run1(); }); } });
+  qSeen = true; trail();
 }
 let qSeen = true; // 화면이 숨겨졌던 문항의 시간은 세지 않는다
-function trail(p, check) { const d = el('div', 'trail'); if (check) d.innerHTML = svgOf(HOUSE); else for (let i = 0; i < 6; i++) d.append(el('i', i < p ? 'ok' : i === p ? 'on' : '')); tools.prepend(d); }
-const goInHouse = () => { const h = tools.querySelector('.trail'); if (!h) return; again(h, 'nod'); const g = G(S('g', {}, ...friend('', M.at, 'up').childNodes)); g.classList.add('mv'); g.style.pointerEvents = 'none'; put(g, W / 2, H * .5, .7); stage.append(g); void g.getBoundingClientRect(); const r = h.getBoundingClientRect(); later(60, () => put(g, r.left + r.width / 2, r.top + r.height / 2, .12)); tone(587); };
+function trail() { const d = el('div', 'trail'), n = M.steps.length - 1; for (let i = 1; i <= n; i++) d.append(el('i', i < M.at ? 'ok' : i === M.at ? 'on' : '')); tools.prepend(d); }
 function complete() {
-  const was = M; finish(st, M); M = null; saveM(); save(); store.set('backup', st);
-  if (st.ses) { if (locked()) return; M = buildMission(st); saveM(); return between(); } // 아직 8분이 안 됐으면 저절로 이어서
-  if (locked()) return; const first = st.day && lesson[st.day.first], b = first ? first.b : herePos().b; openMap(first && st.pos && lesson[st.pos].b !== b ? herePos().b : b, first ? first.id : null); tada(); if (doneToday()) later(700, () => speak(ko('오늘의 미션을 다 했어요! 놀이가 열렸어요.')));
+  const was = M, out = finish(st, M); M = null; saveM(); save(); store.set('backup', st); if (locked()) return;
+  if (out === 'rush') { M = buildMission(st); M.sung = true; saveM(); return calmDown(); }
+  const l = lesson[was.lid]; openMap(l.b, l.id); tada(); later(700, () => speak(ko('오늘의 미션을 다 했어요! 놀이가 열렸어요.')));
 }
-// 이어지는 사이: 짧은 축하 한 번
-function between() { setStage('meet'); const a = area(), me = item(pal(byId[nextUnits()[0]].label, 'grin'), W / 2, a.cy, Math.min(a.h * .56, W * .5, 300)); me.g.firstChild.classList.add('dance'); title('잘했어요!'); party(); later(500, () => speak(ko('잘했어요! 이어서 해 봐요.'))); probe.q = null; probe.go = null; later(2600, () => run1()); }
+function calmDown() { show('play'); setStage('meet'); const a = area(), me = item(pal(byId[nextUnits()[0]].label, 'calm'), W / 2, a.cy, Math.min(a.h * .56, W * .5, 300)); me.g.firstChild.classList.add('sway'); title('천천히 한 번 더 해 봐요'); later(400, () => speak(ko('천천히 한 번 더 해 봐요.'))); probe.q = null; probe.go = null; later(3400, () => run1()); }
+// 미션의 첫 순서: 오늘 소리의 공식 노래 한 편. 끝나면 저절로 문제로. 영상이 안 되면 건너뛴다
+function songStep(step, next) {
+  if (M.sung || navigator.onLine === false) { M.sung = true; return next(); }
+  show('tv'); $('tv').classList.add('solo'); const mine = run, skip = $('skip'); let begun = false, over = false; const go = () => { if (over || mine !== run) return; over = true; if (M) M.sung = true; next(); };
+  skip.onclick = () => { tone(330); go(); }; probe.go = go; video({ id: step.id, more: () => null, onplay() { if (begun) return; begun = true; skip.hidden = true; later(45000, () => { if (M) { M.sung = true; saveM(); } }); }, end: go, fail: () => later(1200, go) });
+  later(12000, () => { if (!begun) skip.hidden = false; }); later(45000, () => { if (!begun) go(); }); // 시작되지 않으면 기다리지 않는다
+}
 
 /* ---- 오늘의 게임과 노래 ---- */
 function startGame(k) {
@@ -100,9 +107,9 @@ function video(o, from = 0) {
   const me = run, box = $('frame'), tok = box.tok = {}; card('노래를 가져오는 중이에요'); const live = () => me === run && box.tok === tok;
   api().then(() => { if (!live()) return; const f = document.createElement('iframe'); let id = o.id; f.title = '슈퍼 매직 파닉스 영상'; f.allow = 'autoplay; encrypted-media'; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
     f.src = `https://www.youtube-nocookie.com/embed/${id}?enablejsapi=1&origin=${encodeURIComponent(location.origin)}&autoplay=1&playsinline=1&controls=0&disablekb=1&fs=0&rel=0&iv_load_policy=3&start=${Math.floor(from)}`; stopVideo(); box.replaceChildren(f);
-    const pl = yt = new YT.Player(f, { events: { onStateChange(ev) { if (yt !== pl || !live()) return; if (ev.data === 1 && o.onplay) o.onplay(); const end = () => { const n = o.more(); if (n) { id = n; pl.loadVideoById(n); } else { stopVideo(); o.end(); } }; if (ev.data === 0) return end(); if (ev.data === 2) { const t = pl.getCurrentTime(), D = pl.getDuration(); if (D && t > D - 1.5) return end(); setTimeout(() => { if (yt === pl && pl.getPlayerState() === 2) card('잠깐 멈췄어요', btn('big', '이어 보기', () => video({ ...o, id }, t))); }, 250); } }, onError() { if (yt === pl) card('이 영상은 지금 볼 수 없어요'); } } });
+    const pl = yt = new YT.Player(f, { events: { onStateChange(ev) { if (yt !== pl || !live()) return; if (ev.data === 1 && o.onplay) o.onplay(); const end = () => { const n = o.more(); if (n) { id = n; pl.loadVideoById(n); } else { stopVideo(); o.end(); } }; if (ev.data === 0) return end(); if (ev.data === 2) { const t = pl.getCurrentTime(), D = pl.getDuration(); if (D && t > D - 1.5) return end(); setTimeout(() => { if (yt === pl && pl.getPlayerState() === 2) card('잠깐 멈췄어요', btn('big', '이어 보기', () => video({ ...o, id }, t))); }, 250); } }, onError() { if (yt === pl) { card('이 영상은 지금 볼 수 없어요'); if (o.fail) o.fail(); } } } });
     guard = setInterval(() => { try { const v = pl.getVideoData().video_id; if (v && v !== id) pl.loadVideoById(id); } catch {} }, 700);
-  }).catch(() => { if (live()) card('인터넷을 확인해 주세요', btn('big', '다시', () => video(o, from))); });
+  }).catch(() => { if (!live()) return; if (o.fail) { card('노래는 다음에 들어요'); return o.fail(); } card('인터넷을 확인해 주세요', btn('big', '다시', () => video(o, from))); });
 }
 
 /* ---- 시간: 화면에 떠 있는 동안만 센다. 부모 화면과 잠금 화면은 세지 않는다 ---- */
@@ -111,7 +118,7 @@ const counting = () => ['home', 'map', 'play', 'tv'].includes(page) && document.
 let lastT = 0, dayNow = today();
 function tick() {
   seeDay(); const t = clock.now(), dt = lastT ? Math.max(0, Math.min(2.5, (t - lastT) / 1000)) : 0; lastT = t;
-  if (today() !== dayNow) { dayNow = today(); if (M && page !== 'play') { M = null; saveM(); } if (['home', 'map', 'lock'].includes(page)) return goHome(); }
+  if (today() !== dayNow) { dayNow = today(); if (M && page !== 'play' && page !== 'tv') { M = null; saveM(); } if (['home', 'map', 'lock'].includes(page)) return goHome(); }
   if (!counting()) return; Time.tick(dt); if (page === 'play' && !game && M) { M.sec += dt; if (Math.floor(M.sec) % 5 === 0) saveM(); }
   const left = Time.left(st), T0 = Time.now(), lim = Time.allowed(st);
   if (left <= RULE.warn && left > 0 && T0.warned !== lim) { T0.warned = lim; Time.save(); note('조금 뒤에 쉬어요', 6000); if (page === 'home' || page === 'map') speak(ko('조금 있으면 쉬는 시간이에요.')); }
@@ -149,8 +156,8 @@ function openParent() {
   const row = (...k) => { const r0 = el('div', 'row'); r0.append(...k); return r0; };
   sec('오늘 시간', para(`${usedMin}분 썼고 ${leftMin}분 남았어요. 하루 ${st.limit}분이에요.`), row(btn('', '+10분', () => { Time.more(st, 10); redraw(); }), btn('', '+20분', () => { Time.more(st, 20); redraw(); }), btn('', '오늘은 끝', () => { Time.stop(st); redraw(); })), row(btn('', '하루 5분 줄이기', () => { st.limit = Math.max(5, st.limit - 5); save(); redraw(); }), btn('', '하루 5분 늘리기', () => { st.limit = Math.min(120, st.limit + 5); save(); redraw(); })));
   const al = st.alert && gapDays(st.alert.d, today()) < 7 ? para(`${nameOf(lesson[st.alert.id])}에서 여러 번 막혔어요. 며칠은 아는 소리로 쉬어 가요.`, 'hot') : null, m = nextMission(st), pos = lesson[st.pos], after = pos && LESSONS.find(l => l.i > pos.i && !doneLesson(st, l.id));
-  sec('지금 위치', para(!st.checked ? '첫날 확인 놀이를 할 차례예요. 끝나면 2권 am부터 시작해요.' : `지금 ${nameOf(pos)}${after ? `, 그다음은 ${nameOf(after)}` : ''}.`), st.checked && m.type !== 'main' ? para(m.type === 'more' ? '오늘 남은 미션은 아는 소리를 복습해요.' : m.type === 'catch' ? '다음 미션은 밀린 소리를 모아 복습해요.' : m.type === 'again' ? '오래 쉬어서 다음 미션은 아는 차시로 시작해요.' : m.id === 'bridge' ? '다음 미션은 소리 이어 듣기로 다져요.' : `다음 미션은 ${nameOf(lesson[m.id])}이에요.`) : null, al);
-  if (topDay > dayOf(clock.now())) sec('기기 날짜', para(`기기 날짜가 앱이 마지막으로 본 날(${topDay})보다 앞이에요. 기기 날짜가 맞다면 아래를 눌러 주세요.`), row(btn('', '기기 날짜로 맞추기', () => { topDay = ''; seeDay(); st.ses = null; M = null; saveM(); save(); redraw(); })));
+  sec('지금 위치', para(`지금 ${nameOf(pos)}${after ? `, 그다음은 ${nameOf(after)}` : ''}.`), m.type === 'rest' ? para('5권까지 모두 마쳤어요. 미션은 복습으로 이어져요.') : null, al);
+  if (topDay > dayOf(clock.now())) sec('기기 날짜', para(`기기 날짜가 앱이 마지막으로 본 날(${topDay})보다 앞이에요. 기기 날짜가 맞다면 아래를 눌러 주세요.`), row(btn('', '기기 날짜로 맞추기', () => { topDay = ''; seeDay(); M = null; saveM(); save(); redraw(); })));
   sec('영상', row(...[1, 2, 3, 4, 5].map(b => btn('', `${b}권 영상`, () => tv(bookVideos(b), -1, 'parent')))), row(btn('', st.vfree ? '영상 제한 없음' : '이어서 3편 보면 쉬기', () => { st.vfree = !st.vfree; save(); redraw(); })), para(st.vfree ? '아이가 이어서 계속 볼 수 있어요. 하루 시간 안에서만 열려요.' : '아이는 3편을 이어 보면 쉬고, 놀이를 하나 하면 다시 볼 수 있어요. 영상도 하루 시간에 들어가요.', 'dim'));
   const mv = el('select'); LESSONS.forEach(l => { const o = el('option'); o.value = l.id; o.textContent = nameOf(l); if (l.id === st.pos) o.selected = true; mv.append(o); }); mv.setAttribute('aria-label', '옮길 위치'); let sure = false; const go = btn('', '여기로 옮기기', () => { if (!sure) { sure = true; go.textContent = '앞은 지나온 길, 여기부터 다시. 옮길까요?'; return; } moveTo(st, mv.value); M = null; saveM(); save(); redraw(); }); mv.onchange = () => { sure = false; go.textContent = '여기로 옮기기'; }; sec('위치 옮기기', row(mv, go), doneToday() ? para('오늘 미션은 끝났어요. 옮긴 곳은 내일부터 시작해요.', 'dim') : null);
   const conf = {}; week.forEach(x => arr(x.conf).filter(Array.isArray).forEach(([a, b]) => { const k = [a, b].map(String).sort().join(', '); conf[k] = (conf[k] || 0) + 1; })); const cf = Object.keys(conf).filter(k => conf[k] > 1).sort((a, b) => conf[b] - conf[a]).slice(0, 2);
@@ -181,6 +188,6 @@ addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(redraw, 220
 document.addEventListener('visibilitychange', () => { lastT = 0; if (document.visibilityState !== 'visible') { qSeen = false; hush(); Time.save(); if (M) saveM(); } else tick(); }); addEventListener('pagehide', () => { Time.save(); if (M) saveM(); });
 ['contextmenu', 'gesturestart', 'dblclick'].forEach(n => document.addEventListener(n, v => v.preventDefault())); if (synth) synth.getVoices();
 setInterval(tick, 1000);
-function boot() { M = store.get('mission'); carryOld(st, M); if (!okMission(M, st)) { M = null; saveM(); } if (st.day && st.day.d === today() && st.day.games.length < 1) st.day.games = chooseGames(st.day.units, st.day.review, st.day.magic); save(); if (!st.intro && !Time.over(st)) { const skip = () => btn('text', '나중에 정하기', () => { st.intro = true; save(); goHome(); }); return newPin(() => goHome(), skip); } goHome(); }
+function boot() { M = store.get('mission'); if (!okMission(M, st)) { M = null; saveM(); } if (st.day && st.day.d === today() && st.day.games.length < 1) st.day.games = chooseGames(st.day.units, st.day.review, st.day.magic); save(); if (!st.intro && !Time.over(st)) { const skip = () => btn('text', '나중에 정하기', () => { st.intro = true; save(); goHome(); }); return newPin(() => goHome(), skip); } goHome(); }
 boot();
-window.SF = { st, clock, Time, store, LESSONS, lesson, UNITS, byId, READ, NEU, ART, MAGIC, TABLE, SAME, RULE, WORDS, LISTEN, SENT, SWAP, AVOID, SONGS, EXTRA, probe, heard, core: { nextMission, buildMission, buildLesson, buildReview, buildMagic, buildBridge, buildCheck, finish, answered, moveTo, dueList, clean, contains, chunks, bits, okMission, wrapUp, pace, total, today, colorOf, shapeOf, numOf, resetTop: () => { topDay = ''; seeDay(); }, topDay: () => topDay, feedQ, readQ, buildQ, swapQ, tilesOf, tileSnd, wordBits, FORM, schedule, rec0, plus, gapDays, today, sameSnd, vowelOf, learned, chooseGames }, ui: { goHome, openMap, startMission, startGame, tv, todayVideos, bookVideos, tired, openParent, showLock, tick, run1, items: () => items, page: () => page, M: () => M, setM: (x) => { M = x; saveM(); }, game: () => game, save, clean, gate, ask, games, load } };
+window.SF = { st, clock, Time, store, LESSONS, lesson, UNITS, byId, READ, NEU, ART, MAGIC, TABLE, SAME, RULE, WORDS, LISTEN, SENT, BASE, VMATE, XTRA, AVOID, SONGS, EXTRA, probe, heard, core: { nextMission, buildMission, buildLesson, buildReview, buildMagic, finish, answered, moveTo, dueList, clean, contains, chunks, bits, okMission, rushed, oneStep, family, teamUnits, today, colorOf, shapeOf, numOf, resetTop: () => { topDay = ''; seeDay(); }, topDay: () => topDay, feedQ, readQ, buildQ, swapQ, tilesOf, tileSnd, wordBits, FORM, schedule, rec0, plus, gapDays, sameSnd, vowelOf, learned, chooseGames }, ui: { goHome, openMap, startMission, startGame, tv, todayVideos, bookVideos, tired, openParent, showLock, tick, run1, items: () => items, page: () => page, M: () => M, setM: (x) => { M = x; saveM(); }, game: () => game, save, clean, gate, ask, games, load } };

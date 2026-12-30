@@ -85,3 +85,6 @@ h1, h2, p { margin: 0; }
   .pad { width: min(94vw, 640px); display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; } .pad .keys { grid-column: 2; grid-row: 1 / span 6; gap: 7px; } .keys button { height: 58px; border-radius: 16px; } .pad h1 { font-size: 23px; } .pad p { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .hint { outline: 5px solid #F6CB57; } }
+#tv.solo { grid-template: minmax(0, 1fr) / minmax(0, 1fr); } #tv.solo .vlist { display: none; } #tv.solo .screen { container-type: size; height: 100%; } #tv.solo .frame { width: min(100cqw, 100cqh * 16 / 9); }
+#skip { position: absolute; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); transform: translateX(-50%); }
+.mission .trio { display: flex; justify-content: center; gap: 4%; width: 78%; } .mission .trio svg { width: 27%; flex: 0 1 auto; }

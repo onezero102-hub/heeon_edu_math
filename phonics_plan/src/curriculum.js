@@ -107,7 +107,7 @@ const TWIN = { '5:ay': '5:ai', '5:ea': '5:ee', '5:ow': '5:oa', '5:ui': '5:ue' },
 /* 첫날 확인 놀이 (모두 10문항 이하) */
 const CHECK = { letters: ['b', 'd', 'e', 'i'], later: ['u', 'y', 'q', 'x'], words: [['a', 'ham'], ['a', 'cat'], ['a', 'map'], ['a', 'pan'], ['e', 'bed'], ['e', 'hen']], max: 10 };
 /* 규칙의 숫자 */
-const RULE = { mission: 600, enough: 480, floor: 300, news: 2, lockWrong: 1200, lockHelp: 2000, limit: 30, warn: 120, grace: 60, early: 4, backlog: 5, away: 7, videos: 3, pass: [1, 3, 14], soft: [1, 3, 7, 14], idle: 10000 };
+const RULE = { lockWrong: 1200, lockHelp: 2000, limit: 30, warn: 120, grace: 60, videos: 3, pass: [1, 3], soft: [1, 3, 7], idle: 10000, rushPart: .6, rushMs: 1800 };
 
 /* ===== 표를 차시 목록으로 ===== */
 const UNITS = [], byId = {}, LESSONS = [], lesson = {}, READ = {}, UNIT_OF = {};
