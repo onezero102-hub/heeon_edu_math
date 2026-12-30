@@ -45,6 +45,7 @@
     up: () => [S('circle', { cx: -23, cy: -8, r: 19, fill: '#fff' }), S('circle', { cx: 23, cy: -8, r: 19, fill: '#fff' }), S('circle', { cx: -20, cy: -15, r: 9, fill: C.ink }), S('circle', { cx: 26, cy: -15, r: 9, fill: C.ink }), S('path', { d: 'M-22 20q22 28 44 0z', fill: C.ink })],
     grin: () => [S('circle', { cx: -28, cy: -10, r: 7, fill: C.ink }), S('circle', { cx: 28, cy: -10, r: 7, fill: C.ink }), S('path', { d: 'M-30 8q30 38 60 0z', fill: C.ink })],
     wink: () => [S('circle', { cx: 24, cy: -8, r: 18, fill: '#fff' }), S('circle', { cx: 27, cy: -6, r: 9, fill: C.ink }), S('path', { d: 'M-42 -4q15 -18 30 0M-24 22q26 20 48 -3', class: 'ln' })],
+    squint: () => [S('path', { d: 'M-40 -18l22 10-22 10M40 -18l-22 10 22 10M-14 24q14 -10 28 0', class: 'ln' })],
     calm: () => [S('path', { d: 'M-42 -8q15 16 30 0M12 -8q15 16 30 0M-20 22q20 16 40 0', class: 'ln' })],
     yum: () => [S('path', { d: 'M-42 -8q15 -18 30 0M12 -8q15 -18 30 0', class: 'ln' }), S('path', { d: 'M-24 14q24 34 48 0z', fill: C.ink })]
   };
@@ -69,8 +70,27 @@
     }
     return S('g', { transform: `scale(${k})`, 'data-n': n }, g);
   }
-  // 답을 든 흰 친구. 셋이 똑같이 생겼다
-  const holder = (n, w, h) => { const r = h * .2, y = -h * .29; return G(S('path', { d: `M${-r * 1.7} ${y}a${r * 1.7} ${r * 1.15} 0 01${r * 3.4} 0z`, fill: '#C9D3F2', stroke: C.ten, 'stroke-width': 3 }), S('circle', { cx: -r * .62, cy: y - r * .42, r: h * .042, fill: C.ink }), S('circle', { cx: r * .62, cy: y - r * .42, r: h * .042, fill: C.ink }), S('rect', { x: -w * .5, y, width: w, height: h * .79, rx: h * .24, fill: '#fff', stroke: C.ten, 'stroke-width': 3 }), T(0, h * .105, n, Math.min(h * .64, w * .7))); };
+  // 몬스터: 셈과 상관없는 자리에서 반겨 주는 아이들. 폭·높이 약 1 에 맞춰 돌려줌. plate: 배에 적을 것
+  const DARK = { [C.orange]: '#D9652F', [C.cyan]: '#3F9FB6', [C.pink]: '#D15A76', [C.violet]: '#8A6CC4', '#7FA9E6': '#5F8ACB', [C.yellow]: '#DBA92E', [C.green]: '#3F9366' };
+  function mon(i, size, o = {}) {
+    const sk = o.skin || [C.cyan, C.pink, C.violet, C.orange, C.green, '#7FA9E6', C.yellow][i % 7], dk = DARK[sk] || C.ink, g = G(), st = (d, w) => S('path', { d, fill: 'none', stroke: sk, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }), p = (d, f = sk) => S('path', { d, fill: f });
+    const top = [ // 머리 모양 일곱 가지
+      () => [p('M-46 -34q-14 -30 -2 -44q20 6 26 28zM46 -34q14 -30 2 -44q-20 6 -26 28z', '#FFF3D6'), p('M-50 -20q0 -34 50 -34t50 34z')],
+      () => [p('M-58 -14l2 -46 32 20 24 -24 24 24 32 -20 2 46z')],
+      () => [st('M-22 -46q-6 -26 -22 -26M22 -46q6 -26 22 -26', 8), S('circle', { cx: -46, cy: -72, r: 10, fill: C.yellow }), S('circle', { cx: 46, cy: -72, r: 10, fill: C.yellow })],
+      () => [p('M-40 -42q-4 -26 12 -26q6 -16 28 -16t28 16q16 0 12 26z', dk)],
+      () => [p('M-30 -44l10 -26 12 22zM-8 -46l12 -30 12 30zM18 -46l14 -22 6 28z', dk)],
+      () => [S('circle', { cx: -46, cy: -44, r: 20, fill: sk }), S('circle', { cx: 46, cy: -44, r: 20, fill: sk }), S('circle', { cx: -46, cy: -44, r: 9, fill: dk }), S('circle', { cx: 46, cy: -44, r: 9, fill: dk })],
+      () => [p('M-6 -48q-24 -34 14 -36q-8 18 18 14q-4 20 -20 24z', dk)]
+    ][i % 7]();
+    const arm = o.wave ? 'M-56 14q-22 4 -20 26M56 6q26 -8 24 -36' : 'M-56 14q-20 6 -18 26M56 14q20 6 18 26';
+    g.append(...top, st(arm, 15), st('M-24 66v14M24 66v14', 20), S('rect', { x: -60, y: -52, width: 120, height: 124, rx: 48, fill: sk }));
+    if (o.plate === undefined) g.append(S('ellipse', { cx: 0, cy: 40, rx: 34, ry: 24, fill: '#fff', opacity: .32 }), [[-46, 22, 6], [-40, 40, 4], [46, 30, 5]].map(([x, y, r]) => S('circle', { cx: x, cy: y, r, fill: dk, opacity: .6 })), face(o.mood || MOODS[i % 5], 0, -10, .74));
+    else g.append(face(o.mood || MOODS[i % 5], 0, -23, .5), S('rect', { x: -48, y: 1, width: 96, height: 60, rx: 22, fill: '#fff' }), T(0, 31, o.plate, String(o.plate).length > 2 ? 40 : 54));
+    return S('g', { transform: `scale(${size / 168})` }, g);
+  }
+  // 답을 든 몬스터. 생김새는 답과 상관없다
+  const holder = (n, w, h, i = 0) => mon(i, Math.min(w, h) * 1.04, { plate: n });
 
   // 식. ans: undefined 빈칸, {n, ok}
   const wOf = (n, z) => z * (.62 * String(n).length + .42);
@@ -94,7 +114,7 @@
   const ICON = { go: 'M8 5l9 7-9 7z', ok: 'M5 13l4.5 4.5L19 7', del: 'M9 6h11v12H9l-6-6zM12.5 9.5l5 5M17.5 9.5l-5 5', home: 'M4 12l8-8 8 8M6.5 10.5V20h11v-9.5', lock: 'M7 11V8a5 5 0 0110 0v3M6 11h12v9H6z' };
   const icon = (k, x, y, z, c = C.ink) => S('g', { transform: `translate(${x - z / 2} ${y - z / 2}) scale(${z / 24})` }, S('path', { d: ICON[k], fill: k === 'go' ? c : 'none', stroke: c, 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
   const h = (t, c = '', ...k) => { const e = document.createElement(t); if (c) e.className = c; if (t === 'button') e.type = 'button'; k.flat().forEach(x => x !== null && x !== undefined && e.append(x)); return e; };
-  Object.assign(NS, { C, tone, good, bad, tick, tada, say, hush, V, both, S, G, T, at, key, grab, cls, fly, goBack, box, face, MOODS, ten, bit, hole, spot, buddy, holder, equation, eqEm, fit, tray, picture, icon, h });
+  Object.assign(NS, { C, tone, good, bad, tick, tada, say, hush, V, both, S, G, T, at, key, grab, cls, fly, goBack, box, face, MOODS, ten, bit, hole, spot, buddy, mon, holder, equation, eqEm, fit, tray, picture, icon, h });
   // Object.assign 는 get/set 을 옮기지 못하므로 따로 단다
   Object.defineProperties(NS, Object.getOwnPropertyDescriptors({ get sound() { return sound; }, set sound(v) { sound = v; store.set('sound', v ? 1 : 0); if (!v) hush(); }, get lang() { return lang; }, set lang(v) { lang = v; store.set('lang', v); } }));
 })();

@@ -1,7 +1,7 @@
 /* 한 묶음의 다섯 판: 딱 맞게 떼기, 선 잇기, 떼어 내기, 가로세로 셈(끝 두 문제는 숫자판), 같은 답 잇기 */
 (() => {
   'use strict';
-  const NS = window.NS, { C, S, G, T, at, key, grab, cls, fly, goBack, box, ten, bit, hole, spot, buddy, holder, equation, eqEm, fit, tray, picture, icon, V, say, good, bad, tick, both } = NS;
+  const NS = window.NS, { C, S, G, T, at, key, grab, cls, fly, goBack, box, ten, bit, hole, spot, buddy, mon, holder, equation, eqEm, fit, tray, picture, icon, V, say, good, bad, tick, both } = NS;
   const BG = ['#E0F1F6', '#E6EDFB', '#EEE9F9', '#E0F1F6', '#E6EDFB'];
   let cur, sc, IT, t; // t: 지금 문제의 상태
 
@@ -31,14 +31,16 @@
   }
 
   // ---- 떼기 판이 함께 쓰는 자리. n = 열 칸 판이 몇 개 놓이나 ----
-  const spaces = (L, q, n, now = n) => { const cy = L.H * (L.small && L.wide ? .265 : .27), z = Math.min((L.W - 36) / Math.max(5.6, eqEm(q)), L.H * .165), hh = L.H * (L.wide ? .18 : .15), hy = L.H * .86, f0 = cy + z * .66, f1 = hy - hh / 2 - L.H * .02, w = L.W - 30, h = f1 - f0, f = fit(Math.max(2, n), w, h), cx = L.W / 2, my = (f0 + f1) / 2; return { cy, z, hh, hy, s: f.s, w, h, cx, my, pos: (i) => { const [x, y] = f.now(Math.max(1, now))(i); return [cx + x, my + y]; } }; };
+  const spaces = (L, q, n, now = n) => { const cy = L.H * (L.small && L.wide ? .265 : .27), z = Math.min((L.W - 36) / Math.max(5.6, eqEm(q)), L.H * .165), hh = L.H * (L.wide ? .235 : .17), hy = L.H * (L.wide ? .845 : .86), f0 = cy + z * .66, f1 = hy - hh / 2 - L.H * .02, w = L.W - 30, h = f1 - f0, f = fit(Math.max(2, n), w, h), cx = L.W / 2, my = (f0 + f1) / 2; return { cy, z, hh, hy, s: f.s, w, h, cx, my, pos: (i) => { const [x, y] = f.now(Math.max(1, now))(i); return [cx + x, my + y]; } }; };
   const cell = (p, b, i) => { const [x, y] = p.pos(b), [u, v] = spot(i, p.s); return [x + u, y + v]; };
   const closed = (p, b) => { const [x, y] = p.pos(b), o = S('g', { transform: `translate(${x} ${y})` }, S('g', { class: 'a' }, ten(p.s))); o.in = o.firstChild; return o; };
   const trayAt = (g, p, b) => { const [x, y] = p.pos(b); g.append(S('g', { transform: `translate(${x} ${y})` }, tray(p.s))); };
   // 손 자리: 10 덩어리 n10 개와 낱개 n1 개를 한 줄로
   const handRow = (L, p, n10, n1) => { const s = Math.min(p.s, p.hh * .92, (L.W - 40) / (n1 + n10 * 2.4)), w = s * (n1 + n10 * 2.4), x0 = L.W / 2 - w / 2; return { s, w, x0, y: p.hy, one: (i) => [x0 + s * (n10 * 2.4 + i + .5), p.hy], big: (i) => [x0 + s * 2.4 * i, p.hy - s * .45] }; };
-  const speakEq = (L, g, p, q, ans) => { const e = key(equation(q, L.W / 2, p.cy, p.z, ans), 'eq'); g.append(e); return e; };
-  const options = (L, g, p, opts) => { const w = Math.min((L.W - 30) / 3.25, p.hh * 1.35), gap = w * 1.12, row = S('g', { class: 'a' }); opts.forEach((n, i) => { row.append(key(at(L.W / 2 + (i - 1) * gap, p.hy, holder(n, w, p.hh)), 'n' + n)); t.pos = t.pos || {}; t.pos[n] = [L.W / 2 + (i - 1) * gap, p.hy]; }); g.append(row); return row; };
+  // 곁에서 지켜보는 몬스터 한 명. 셈의 자리를 가리지 않는 넓은 화면에서만
+  const mate = (L, g, p) => { if (!L.wide || L.small || (t.stage === 1 && !t.ok)) return; const z = Math.min(L.H * .25, L.W * .19), sad = t.ans && !t.ans.ok || t.back; g.append(at(L.l + z * .56, L.H * .84, mon(cur.no * 2 + 1, z, { mood: t.ok ? 'yum' : sad ? 'squint' : 'look', wave: t.ok }))); };
+  const speakEq = (L, g, p, q, ans) => { mate(L, g, p); const e = key(equation(q, L.W / 2, p.cy, p.z, ans), 'eq'); g.append(e); return e; };
+  const options = (L, g, p, opts) => { const w = Math.min((L.W - 30) / 3.25, p.hh * 1.35), gap = w * 1.12, row = S('g', { class: 'a' }); opts.forEach((n, i) => { row.append(key(at(L.W / 2 + (i - 1) * gap, p.hy, holder(n, w, p.hh, (cur.i + i * 2) % 7)), 'n' + n)); t.pos = t.pos || {}; t.pos[n] = [L.W / 2 + (i - 1) * gap, p.hy]; }); g.append(row); return row; };
   function choose(k) { const q = t.it.q; if (k === 'eq') return say(V.ask(q)); if (k[0] !== 'n' || t.stage !== 1) return; const n = +k.slice(1); if (n === q.v) { t.ans = { n, ok: true }; return right([q], ...t.pos[n]); } t.ans = { n, ok: false }; wrong(V.no(n)); if (t.miss >= 2) { t.help = true; helped(q); } NS.paint(); hold(900, () => { t.ans = null; NS.paint(); }); }
 
   // 떼어 채우기: 노란 덩어리에서 몇 개를 뗄지 한 번에 정해 판의 빈자리에 딱 맞춘다. 더하는 수에 10 이 있으면 그 10 은 통째로
