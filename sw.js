@@ -1,4 +1,4 @@
-const CACHE_NAME = "toktok-math-v21";
+const CACHE_NAME = "toktok-math-v22";
 const ASSETS = ["./manifest.json", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => {
   self.skipWaiting();
