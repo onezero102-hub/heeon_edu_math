@@ -127,10 +127,11 @@ body[data-theme="life"] .node.done .disc, body[data-theme="life"] .node.here .di
 .pat-row { gap: 1.600cqw; flex-wrap: nowrap; padding: 0; }
 .pat-cell { min-width: 0; width: min(14.500cqw, 132px); height: auto; aspect-ratio: 1; padding: 0; border-radius: 22%; font-size: min(7.400cqw, 66px); }
 
-.nb-node.wide { font-size: clamp(32px, 8.4vmin, 68px); }
+.nb-node { font-size: clamp(30px, 8.6vmin, 76px); }
+.nb-node.wide { font-size: clamp(34px, 10vmin, 86px); }
 #view-mul .question-head { display: none; }
-#addChoices .choice-btn { font-size: clamp(28px, 6.6vmin, 58px) !important; }
-#patChoices .choice-btn { font-size: clamp(34px, 7.4vmin, 64px) !important; }
+#addChoices .choice-btn { font-size: clamp(32px, 8vmin, 80px) !important; }
+#patChoices .choice-btn { font-size: clamp(36px, 8vmin, 76px) !important; }
 
 /* 답 고르기: 아래 한 줄 */
 .answer-panel { background: none; padding: 0; overflow: visible; display: grid; grid-template: "bar next" auto "choices choices" auto / minmax(0, 1fr) auto; gap: 12px; }
@@ -141,9 +142,9 @@ body[data-theme="life"] .node.done .disc, body[data-theme="life"] .node.here .di
 .next-btn { grid-area: next; min-height: 58px; padding: 0 34px; border-radius: 20px; font-weight: 900; font-size: 22px; box-shadow: 0 5px 0 #D3B400; background: #FFE84D; animation: popIn .28s ease; }
 .choices { grid-area: choices; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: clamp(92px, 16.500vmin, 146px); gap: 14px; padding-bottom: 6px; }
 .choice-btn, .choice-btn:nth-child(n):not(.correct):not(.wrong) { border: 0; border-radius: var(--r); background: #fff; box-shadow: 0 6px 0 rgba(20, 23, 31, .14); font-weight: 900; }
-.choice-btn { font-size: clamp(32px, 7.400vmin, 64px); }
-#ckChoices .choice-btn, #unChoices .choice-btn { font-size: clamp(21px, 4.200vmin, 38px) !important; }
-#frChoices .choice-btn { font-size: clamp(25px, 4.800vmin, 42px) !important; }
+.choice-btn { font-size: clamp(34px, 10vmin, 96px); }
+#ckChoices .choice-btn, #unChoices .choice-btn { font-size: clamp(23px, 5vmin, 48px) !important; }
+#frChoices .choice-btn { font-size: clamp(26px, 5.6vmin, 50px) !important; }
 .choice-btn:nth-child(n):active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(20, 23, 31, .14); }
 .choice-btn.correct { background: var(--ok); box-shadow: 0 6px 0 var(--ok-ledge); }
 .choice-btn.wrong { background: #FFD3C7; box-shadow: 0 6px 0 #F0A18B; }
@@ -220,7 +221,8 @@ html.force-landscape-ccw .result { inset: auto; top: 0; left: 0; width: 100dvh; 
     .hero h1 { font-size: 29px; }
     .hero p { margin-bottom: 12px; }
     .choices { grid-template: repeat(2, 80px) / repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .choice-btn { font-size: 38px; }
+    .choice-btn { font-size: 46px; }
+    #addChoices .choice-btn { font-size: 42px !important; }
     .mascot-avatar { width: 52px; height: 52px; }
     .next-btn { padding: 0 20px; font-size: 19px; }
     .feedback-box { padding: 8px 14px; }
@@ -278,3 +280,37 @@ html.force-landscape-ccw .result { inset: auto; top: 0; left: 0; width: 100dvh; 
   .b2 { animation-delay: -1.100s; } .b3 { animation-delay: -2.100s; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ==== 안내는 맨 위, 답은 또렷하게, 맞히면 다음 버튼이 답 자리에 크게 ==== */
+.quiz-layout { grid-template: "bar bar" auto "stage stage" minmax(0, 1fr) "choices next" auto / minmax(0, 1fr) auto; }
+.quiz-layout > .panel:first-child { grid-area: stage; }
+.quiz-layout > .answer-panel { display: contents; }
+.quiz-layout .mascot-bar { grid-area: bar; }
+.quiz-layout .choices { grid-area: choices; }
+.quiz-layout .next-btn { grid-area: next; }
+.mascot-bar .feedback-box { min-height: 62px; font-size: clamp(20px, 3.8vmin, 34px); font-weight: 900; }
+.tap-hint { display: none; }
+.choice-btn, .choice-btn:nth-child(n):not(.correct):not(.wrong) { background: #FFE84D; box-shadow: 0 7px 0 #D3B400; }
+.choice-btn.correct { box-shadow: 0 7px 0 var(--ok-ledge); }
+.choice-btn.dimmed { display: none; }
+.quiz-layout:has(.next-btn:not(.hidden)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+.quiz-layout:has(.next-btn:not(.hidden)) .choices { grid-template-columns: minmax(0, 1fr); }
+.quiz-layout .next-btn { margin-bottom: 6px; background: #2A6FE8; color: #fff; box-shadow: 0 7px 0 #174AA8; border-radius: var(--r); font-size: clamp(26px, 5.4vmin, 48px); animation: nudge 1.1s ease-in-out infinite; }
+@keyframes nudge { 50% { transform: scale(1.035); } }
+.group-dot { width: clamp(6px, min((100cqh - 150px) / 14, (100cqw - 100px) / 20), 24px); }
+@media (max-width: 560px) {
+  html:not(.force-landscape):not(.force-landscape-ccw) {
+    .quiz-layout:has(.next-btn:not(.hidden)) .choices { grid-template: 172px / minmax(0, 1fr); }
+    .groups-wrap { gap: 6px; } .group-box { padding: 4px 5px; min-width: 40px; }
+    .mascot-bar .feedback-box { min-height: 52px; }
+  }
+}
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  .quiz-layout, .quiz-layout:has(.next-btn:not(.hidden)) { grid-template: "bar bar" auto "stage choices" minmax(0, 1fr) "stage next" auto / minmax(0, 1.75fr) minmax(250px, 1fr); }
+  .quiz-layout:has(.next-btn:not(.hidden)) .choices { grid-template-rows: minmax(0, 1fr); }
+  .mascot-bar .feedback-box { min-height: 40px; font-size: 18px; }
+  .quiz-layout .next-btn { min-height: 64px; font-size: 26px; }
+  .question-head { margin: 0; } .groups-wrap { gap: 5px; } .group-box { padding: 3px 5px; min-width: 38px; } .group-label { font-size: 13px; }
+}
+@media (min-height: 501px), (max-aspect-ratio: 1/1) { .quiz-layout:not(:has(.next-btn:not(.hidden))) { column-gap: 0; } }
+@keyframes nudge { 50% { transform: scale(.965); } }

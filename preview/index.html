@@ -831,6 +831,7 @@ html.force-landscape-ccw .hundred-board {
 }
 .hb-cell.a { background: var(--part-a); }
 .hb-cell.b { background: var(--part-b); }
+.hb-cell.gone, .legend-swatch.gone { background: #E9E4DF; }
 .hb-cell.mystery { background: var(--part-b-soft); border: 1px dashed var(--part-b); }
 .hb-cell.mystery.revealed { background: var(--ok); border: 1px solid var(--ok-ledge); }
 
@@ -1532,8 +1533,8 @@ html.force-landscape-ccw .hundred-board {
   100% { transform: translateY(105vh) rotate(600deg); opacity: 0; }
 }
 </style>
-<link rel="stylesheet" href="ui.css?v=2">
-<link rel="stylesheet" href="play.css?v=2">
+<link rel="stylesheet" href="ui.css?v=3">
+<link rel="stylesheet" href="play.css?v=3">
 </head>
 <body data-theme="home">
 <div class="bg-scene" aria-hidden="true">
@@ -1736,6 +1737,9 @@ html.force-landscape-ccw .hundred-board {
       <button type="button" class="chip" data-dan="7">7단</button>
       <button type="button" class="chip" data-dan="8">8단</button>
       <button type="button" class="chip" data-dan="9">9단</button>
+      <button type="button" class="chip" data-dan="10">10단</button>
+      <button type="button" class="chip" data-dan="11">11단</button>
+      <button type="button" class="chip" data-dan="12">12단</button>
       <button type="button" class="chip" data-dan="div">÷ 똑같이 나누기</button>
     </div>
     <div class="quiz-layout">
@@ -2163,6 +2167,22 @@ html.force-landscape-ccw .hundred-board {
     tone(520, 0.06, 'sine', 0, 0.07);
   }
 
+  // Avoid recently shown questions; remembered across launches.
+  function fresh(kind, gen, keyOf) {
+    let seen = [];
+    try { seen = JSON.parse(store.get('tk_seen_' + kind) || '[]'); } catch {}
+    if (!Array.isArray(seen)) seen = [];
+    let best = null, bestAge = -1;
+    for (let i = 0; i < 80; i++) {
+      const q = gen(), k = keyOf(q), at = seen.lastIndexOf(k), age = at < 0 ? Infinity : seen.length - at;
+      if (age > bestAge) { best = q; bestAge = age; }
+      if (age === Infinity) break;
+    }
+    seen.push(keyOf(best));
+    store.set('tk_seen_' + kind, JSON.stringify(seen.slice(-30)));
+    return best;
+  }
+
   // Fixed choice generator (clean step-aligned distractors!)
   function makeChoices(answer, step = 1, minVal = 1, maxVal = 1000) {
     const set = new Set([answer]);
@@ -2211,7 +2231,7 @@ html.force-landscape-ccw .hundred-board {
       const top = document.createElement('div'); top.className = 'funnel-row single';
       top.append(mk('w wide', '전체', q.whole));
       const bot = document.createElement('div'); bot.className = 'funnel-row';
-      bot.append(mk('a', '가른 수', q.a), mk('q', '나머지', '?', slotId));
+      bot.append(q.isSub ? mk('a', '뺀 수', q.b) : mk('a', '가른 수', q.a), mk('q', q.isSub ? '남은 수' : '나머지', '?', slotId));
       f.append(top, pipe('split', '−'), bot);
     } else if (q.kind === 'div') {
       // Straight big division equation (NOT a compose/decompose funnel!)
@@ -2308,8 +2328,10 @@ html.force-landscape-ccw .hundred-board {
       const wrap = document.createElement('div');
       wrap.className = 'ten-frames-wrap' + (q.visual === 'double-ten' ? ' double' : '');
       const tapFn = (tok) => {
+        if (tok.classList.contains('crossed')) { playPitch(1); return; } // 뺀 것은 세지 않는다
         if (tok.classList.contains('mystery') && !tok.classList.contains('revealed')) { playPitch(5); return; }
-        count++; tok.classList.add('counted');
+        if (tok.dataset.n) { playPitch(+tok.dataset.n); return; } // 이미 센 도형은 다시 세지 않는다
+        count++; tok.dataset.n = count; tok.classList.add('counted');
         const numEl = tok.querySelector('.tf-num');
         if (numEl) numEl.textContent = count; else tok.textContent = count;
         playPitch(count);
@@ -2317,14 +2339,14 @@ html.force-landscape-ccw .hundred-board {
       wrap.appendChild(buildTenFrame(slots.slice(0, 10), tapFn));
       if (q.visual === 'double-ten') wrap.appendChild(buildTenFrame(slots.slice(10, 20), tapFn));
       stage.appendChild(wrap);
-      hintEl.textContent = q.kind === 'decompose' ? '점선 네모(?)가 몇 개인지 세어 봐요!' : '도형을 톡톡 누르면 1, 2, 3… 같이 세어 줘요!';
+      hintEl.textContent = q.isSub ? '흐린 것은 뺐어요. 남은 것만 세어 봐요!' : q.kind === 'decompose' ? '점선 네모(?)가 몇 개인지 세어 봐요!' : '도형을 톡톡 누르면 1, 2, 3… 같이 세어 줘요!';
     } else if (q.visual === 'hundred') {
       const wrap = document.createElement('div'); wrap.className = 'hundred-wrap';
       const board = document.createElement('div'); board.className = 'hundred-board';
       for (let i = 0; i < 100; i++) {
         const c = document.createElement('button'); c.type = 'button'; c.className = 'hb-cell';
         if (i < q.a) c.classList.add('a');
-        else if (i < q.a + q.b) c.classList.add(q.kind === 'decompose' ? 'mystery' : 'b');
+        else if (i < q.a + q.b) c.classList.add(q.isSub ? 'gone' : q.kind === 'decompose' ? 'mystery' : 'b');
         c.addEventListener('click', () => playPitch(Math.floor(i / 10) + 1));
         board.appendChild(c);
       }
@@ -2333,10 +2355,12 @@ html.force-landscape-ccw .hundred-board {
       leg.style.flexDirection = 'row';
       leg.style.flexShrink = '0';
       leg.style.gap = '10px';
-      leg.innerHTML = `<span class="legend-pill"><span class="legend-swatch a"></span>${q.a}</span><span class="legend-pill"><span class="legend-swatch ${q.kind === 'decompose' ? 'm' : 'b'}"></span><span id="addLegB">${q.kind === 'decompose' ? '?' : q.b}</span></span>`;
+      leg.innerHTML = q.isSub
+        ? `<span class="legend-pill"><span class="legend-swatch a"></span>남은 수 <span id="addLegB">?</span></span><span class="legend-pill"><span class="legend-swatch gone"></span>뺀 수 ${q.b}</span>`
+        : `<span class="legend-pill"><span class="legend-swatch a"></span>${q.a}</span><span class="legend-pill"><span class="legend-swatch ${q.kind === 'decompose' ? 'm' : 'b'}"></span><span id="addLegB">${q.kind === 'decompose' ? '?' : q.b}</span></span>`;
       wrap.appendChild(leg);
       stage.appendChild(wrap);
-      hintEl.textContent = '가로 한 줄이 10이에요! 10, 20, 30… 묶어 세어 봐요!';
+      hintEl.textContent = q.isSub ? '한 줄이 10이에요! 남은 주황색 줄을 세어 봐요!' : '가로 한 줄이 10이에요! 10, 20, 30… 묶어 세어 봐요!';
     } else {
       const wrap = document.createElement('div'); wrap.className = 'thousand-wrap';
       const grid = document.createElement('div'); grid.className = 'th-grid';
@@ -2427,7 +2451,7 @@ html.force-landscape-ccw .hundred-board {
   }
 
   function showAddQ() {
-    addQ = genAddQ(addMode);
+    addQ = fresh('add' + addMode, () => genAddQ(addMode), q => `${q.kind[0]}${q.a},${q.b}`);
     addSolved = false;
     addBadge.className = 'mode-badge ' + addQ.bCls;
     addBadge.textContent = addQ.badge;
@@ -2524,8 +2548,7 @@ html.force-landscape-ccw .hundred-board {
   function showMulQ() {
     if (mulDan === -1) {
       // Division equal sharing mode
-      const plates = randInt(2, 5);
-      const each = randInt(2, 6);
+      const [plates, each] = fresh('div', () => [randInt(2, 5), randInt(2, 6)], String);
       const total = plates * each;
       mulQ = { kind: 'div', total, plates, answer: each, choices: makeChoices(each, 1, 1, 9) };
       mulSolved = false;
@@ -2563,10 +2586,9 @@ html.force-landscape-ccw .hundred-board {
       });
       return;
     }
-    const per = mulDan === 0 ? randInt(2, 9) : mulDan;
-    const cnt = randInt(2, 9);
+    const [per, cnt] = fresh('mul' + mulDan, () => [mulDan === 0 ? randInt(2, 12) : mulDan, randInt(1, 12)], String);
     const ans = per * cnt;
-    mulQ = { kind: 'groups', perGroup: per, groupCount: cnt, answer: ans, choices: makeChoices(ans, per, per, per * 11) };
+    mulQ = { kind: 'groups', perGroup: per, groupCount: cnt, answer: ans, choices: makeChoices(ans, per, per, per * 14) };
     mulSolved = false;
     mulBadge.textContent = `${per}단`;
     mulPrompt.textContent = `${per} × ${cnt} = ?`;
@@ -2640,8 +2662,7 @@ html.force-landscape-ccw .hundred-board {
   }
   function showClockQ() {
     ckSolved = false;
-    const h = randInt(1, 12);
-    const m = ckMode === 'hour' ? 0 : (ckMode === 'half' ? 30 : pick([5,10,15,20,25,35,40,45,50,55]));
+    const [h, m] = fresh('ck' + ckMode, () => [randInt(1, 12), ckMode === 'hour' ? 0 : (ckMode === 'half' ? 30 : pick([5,10,15,20,25,35,40,45,50,55]))], String);
     const ans = fmtTime(h, m);
     renderClockSVG(h, m);
     ckFeedback.className = 'feedback-box'; ckFeedback.textContent = '시계 바늘을 읽어 보세요!';
@@ -2693,11 +2714,7 @@ html.force-landscape-ccw .hundred-board {
     if (unMode === 'money') {
       unBadge.textContent = '💰 돈 계산'; unPrompt.textContent = '모두 얼마일까요?'; unHint.textContent = '큰 돈부터 차례대로 더해 봐요!';
       const items = [];
-      const b1000 = randInt(0, 2);
-      const b5000 = Math.random() < 0.35 ? 1 : 0;
-      const c500 = randInt(0, 2);
-      const c100 = randInt(1, 3);
-      const c50 = Math.random() < 0.4 ? 1 : 0;
+      const [b1000, b5000, c500, c100, c50] = fresh('money', () => [randInt(0, 2), Math.random() < 0.35 ? 1 : 0, randInt(0, 2), randInt(1, 3), Math.random() < 0.4 ? 1 : 0], String);
       if (b5000) items.push({ t: 'bill', cls: 'b5000', v: 5000, lbl: '오천원' });
       for (let i = 0; i < b1000; i++) items.push({ t: 'bill', cls: 'b1000', v: 1000, lbl: '천원' });
       for (let i = 0; i < c500; i++) items.push({ t: 'coin', cls: 'c500', v: 500, lbl: '500' });
@@ -2709,8 +2726,7 @@ html.force-landscape-ccw .hundred-board {
       fmt = (v) => `${v.toLocaleString()}원`;
     } else {
       unBadge.textContent = '📏 길이 재기'; unPrompt.textContent = '연필은 몇 cm일까요?'; unHint.textContent = '0에서 시작하지 않을 때는 끝 − 시작!';
-      const start = Math.random() < 0.5 ? 0 : randInt(1, 4);
-      const len = randInt(3, 9);
+      const [start, len] = fresh('ruler', () => [Math.random() < 0.5 ? 0 : randInt(1, 4), randInt(3, 9)], String);
       const end = start + len;
       ans = len;
       let ticks = '';
@@ -2758,8 +2774,7 @@ html.force-landscape-ccw .hundred-board {
   function showFracQ() {
     frSolved = false; frNextBtn.classList.add('hidden');
     frFeedback.className = 'feedback-box'; frFeedback.textContent = '알맞은 분수를 골라 보세요!';
-    const den = pick([2, 3, 4, 5, 6, 8]);
-    const num = randInt(1, den - 1);
+    const [num, den] = fresh('fr' + frMode, () => { const d = pick([2, 3, 4, 5, 6, 8]); return [randInt(1, d - 1), d]; }, String);
     const ansKey = `${num}/${den}`;
     if (frMode === 'pie') {
       let slices = '';
@@ -2826,7 +2841,7 @@ html.force-landscape-ccw .hundred-board {
     let seq = [], ans = '', opts = [];
     if (patMode === 'shape') {
       const shapes = ['🔴','🟦','🔺','⭐','💚','🟡'];
-      const unit = shuffle(shapes).slice(0, Math.random() < 0.5 ? 2 : 3);
+      const unit = fresh('patS', () => shuffle(shapes).slice(0, Math.random() < 0.5 ? 2 : 3), String);
       const len = 6;
       const qIdx = randInt(3, len - 1);
       for (let i = 0; i < len; i++) seq.push(unit[i % unit.length]);
@@ -2834,13 +2849,12 @@ html.force-landscape-ccw .hundred-board {
       patStage.innerHTML = `<div class="pat-row">${seq.map((s, i) => `<span class="pat-cell ${i === qIdx ? 'qmark' : ''}">${i === qIdx ? '?' : s}</span>`).join('')}</div>`;
       opts = shuffle([ans, ...shuffle(shapes.filter(x => x !== ans)).slice(0, 3)]);
     } else {
-      const step = pick([2, 3, 4, 5, 10]);
-      const start = step === 10 ? randInt(1, 4) * 10 : randInt(1, 15);
+      const [step, start] = fresh('patN', () => { const st = randInt(2, 12); return [st, st * randInt(1, 5)]; }, String);
       const qIdx = randInt(2, 4);
       for (let i = 0; i < 5; i++) seq.push(start + i * step);
       ans = String(seq[qIdx]);
       patStage.innerHTML = `<div class="pat-row">${seq.map((s, i) => `<span class="pat-cell ${i === qIdx ? 'qmark' : ''}">${i === qIdx ? '?' : s}</span>`).join('')}</div>`;
-      opts = makeChoices(seq[qIdx], step, 1, 120).map(String);
+      opts = makeChoices(seq[qIdx], step, 1, 240).map(String);
     }
     patChoices.innerHTML = '';
     opts.forEach(txt => {
@@ -3529,7 +3543,7 @@ html.force-landscape-ccw .hundred-board {
   document.addEventListener('touchstart', (e) => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
   document.addEventListener('touchmove', (e) => {
     if (e.touches && e.touches.length > 1) { e.preventDefault(); return; }
-    if (e.target.closest && e.target.closest('.map-scroll,.view-home-scroll,.subchips,.pt-grid,.stats-layout,#tgSvg,#solidCanvas')) return;
+    if (e.target.closest && e.target.closest('.map-scroll,.toy-levels,.subchips,.pt-grid,.stats-layout,#tgSvg,#solidCanvas')) return;
     e.preventDefault();
   }, { passive: false });
   document.addEventListener('dblclick', blk, { passive: false });
@@ -3650,13 +3664,13 @@ html.force-landscape-ccw .hundred-board {
 
   renderStats();
   Object.assign(TT, {
-    openView, tone, playOk, burstConfetti, store, MASCOT_SVGS, resizeSolidCanvas,
+    openView, fresh, tone, playOk, burstConfetti, store, MASCOT_SVGS, resizeSolidCanvas,
     total: () => stAdd + stMul + stClock + stUnit + stFrac + stPat,
     retray: () => { resetTgTray(tgMode !== 'free'); renderTgGuide(); renderTgPieces(); }
   });
 })();
 </script>
-<script src="ui.js?v=2"></script>
-<script src="play.js?v=2"></script>
+<script src="ui.js?v=3"></script>
+<script src="play.js?v=3"></script>
 </body>
 </html>

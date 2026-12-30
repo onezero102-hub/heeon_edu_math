@@ -3,7 +3,7 @@
 .town { position: relative; flex: 0 1 24%; min-height: 84px; border-radius: 28px; overflow: hidden; background: #8FD8FF; }
 .town svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .town b { position: absolute; left: 20px; top: 14px; font-size: 20px; font-weight: 900; }
-.park-grid { flex: 1 1 0; min-height: 0; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); gap: 12px; }
+.park-grid { flex: 1 1 0; min-height: 0; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr)); gap: 12px; }
 .park-card { border: 0; border-radius: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 12px 8px; min-width: 0; min-height: 0; cursor: pointer; color: #14171F; box-shadow: 0 6px 0 rgba(20, 23, 31, .13); }
 .park-card:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(20, 23, 31, .13); }
 .park-card svg { flex: 1 1 0; min-height: 0; max-height: 150px; width: 80%; }
@@ -52,7 +52,7 @@ svg.toy { width: 100%; height: 100%; display: block; overflow: visible; }
 
 @media (max-aspect-ratio: 1/1) {
   html:not(.force-landscape):not(.force-landscape-ccw) {
-    .park-grid { grid-template: repeat(4, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); }
+    .park-grid { grid-template: repeat(5, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); }
     .town { flex-basis: 16%; }
     .toy-bar { flex-direction: column; align-items: stretch; gap: 8px; }
     .toy-levels { justify-content: center; }
@@ -75,3 +75,17 @@ svg.toy { width: 100%; height: 100%; display: block; overflow: visible; }
 }
 body[data-theme="toy"] .bg-scene .sc-toy { opacity: 1; }
 @media (max-aspect-ratio: 1/1) and (min-width: 561px) { .hero-btns { flex-direction: column; } .hero p { margin-bottom: 12px; } }
+
+/* 안내를 크게, 단계 번호는 작게 */
+.toy-say .bubble { font-size: clamp(18px, 3.4vmin, 30px); }
+.toy-say .bubble.eq { font-size: clamp(26px, 5vmin, 44px); font-weight: 900; padding: 4px 22px; white-space: nowrap; }
+.toy-levels { flex-wrap: wrap; justify-content: flex-end; flex: 0 1 auto; }
+.toy-levels button { min-width: 44px; height: 42px; padding: 0 10px; font-size: 17px; }
+.toy-say { flex: 1 0 auto; max-width: 62%; }
+@media (max-aspect-ratio: 1/1) { .toy-say { max-width: none; flex: none; } .toy-levels { justify-content: center; } }
+@media (max-width: 560px) { .toy-levels button { min-width: 40px; height: 38px; padding: 0 8px; } }
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) { .toy-say .bubble { font-size: 16px; } .toy-say .bubble.eq { font-size: 24px; } .toy-levels { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; } .toy-levels, .toy-levels * { touch-action: pan-x; } .toy-levels button { flex: none; min-width: 38px; height: 38px; padding: 0 8px; } }
+.toy-levels .now { box-shadow: inset 0 0 0 3px #14171F; }
+.toy .goal > g > .hex { stroke: #FF511C; stroke-width: 9; }
+.park-card.any { background: #14171F; color: #fff; }
+@media (max-aspect-ratio: 1/1) { .park-card svg { max-height: 110px; } .town { flex-basis: 12% !important; } }

@@ -16,7 +16,7 @@
         L('add', 'add=sub100', '−00', '두 자리 빼기'), L('add', 'add=1000', '1000', '1,000 짝꿍')
       ] },
       { name: '구구단·나누기', levels: [
-        ...[2, 5, 3, 4, 6, 7, 8, 9].map(n => L('mul', 'dan=' + n, '×' + n, n + '단')),
+        ...[2, 5, 10, 3, 4, 6, 7, 8, 9, 11, 12].map(n => L('mul', 'dan=' + n, '×' + n, n + '단')),
         L('mul', 'dan=0', '×?', '모두 섞기'), L('mul', 'dan=div', '÷', '똑같이 나누기')
       ] }
     ] },
@@ -177,7 +177,7 @@
     if (!cur) return;
     solved++; bar();
     const nb = document.querySelector('.view.active .next-btn');
-    if (nb) nb.textContent = solved >= ROUND ? '메달 받기' : '다음';
+    if (nb) nb.textContent = solved >= ROUND ? '메달 받기 ▶' : '다음 문제 ▶';
   };
   document.addEventListener('click', (e) => {
     if (cur && cur.type === 'quiz' && solved >= ROUND && e.target.closest('.next-btn')) {
