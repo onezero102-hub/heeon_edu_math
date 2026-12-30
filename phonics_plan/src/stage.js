@@ -1,0 +1,85 @@
+/* 소리와 무대: 낱소리 녹음, 기기 음성, 끌고 누르는 친구들 */
+const st = load(); Time.load(); { const d = store.get('top'); topDay = isDay(d) ? d : ''; } const seeDay = () => { const d = dayOf(clock.now()); if (d > topDay) { topDay = d; store.set('top', d); } }; seeDay(); const save = () => store.set('state', st);
+let ac, turn = 0, src; const bufs = {}, synth = window.speechSynthesis;
+const audio = () => { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume().catch(() => {}); return ac; };
+const buffer = (id) => { const i = SOUND.map[id]; return bufs[i] = bufs[i] || audio().decodeAudioData(Uint8Array.from(atob(SOUND.data[i]), z => z.charCodeAt(0)).buffer); };
+const tone = (f, d = .13, v = .11, at = 0) => { if (!st.sound) return; try { const a = audio(), t = a.currentTime + at, o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02); } catch {} };
+const SC = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880], tada = () => [0, 2, 4, 5, 7].forEach((n, i) => tone(SC[n], .2, .1, i * .09)), ding = () => { tone(660); tone(880, .13, .11, .08); };
+const hush = () => { turn++; if (synth) synth.cancel(); if (src) { try { src.stop(); } catch {} src = null; } };
+const voice = (ko) => { const vs = synth.getVoices(), names = ko ? ['Yuna', '유나', 'Google 한국의'] : ['Samantha', 'Ava', 'Google US English']; return names.map(n => vs.find(v => v.name.startsWith(n))).find(Boolean) || vs.find(v => v.lang.replace('_', '-') === (ko ? 'ko-KR' : 'en-US')); };
+const ko = (t) => ({ ko: t }), snd = (id) => ({ id }), rest = (ms) => ({ wait: ms });
+const heard = []; // 검사용: 방금 낸 소리들
+// snd('2:am') → 녹음, 'ham' → 영어, ko('다시 볼까?') → 한국어. 한 덩어리는 한 언어
+function speak(...seq) {
+  hush(); const list = seq.flat().filter(Boolean); heard.push(...list); heard.splice(0, heard.length - 40); if (!st.sound) return; const me = turn;
+  const next = (i) => { if (me !== turn || i >= list.length) return; const q = list[i]; let went = false; const go = () => { if (!went) { went = true; next(i + 1); } };
+    if (q.wait) return void setTimeout(go, q.wait);
+    if (q.id) return void Promise.resolve().then(() => buffer(q.id)).then(b => { if (me !== turn) return; src = ac.createBufferSource(); src.buffer = b; src.connect(ac.destination); src.onended = go; src.start(); setTimeout(go, b.duration * 1000 + 600); }).catch(go);
+    if (!synth) return go(); const t = new SpeechSynthesisUtterance(q.ko || q); t.lang = q.ko ? 'ko-KR' : 'en-US'; t.rate = q.ko ? .95 : .8; t.pitch = 1.1; const v = voice(q.ko); if (v) t.voice = v; t.onend = t.onerror = go; synth.speak(t); };
+  next(0);
+}
+// 글자 덩어리를 녹음된 소리로: am → am, tr → tr, ane → ai + n, ock → o + k
+const soundCache = {};
+function bits(t) {
+  if (soundCache[t]) return soundCache[t]; const whole = (k) => k.length === 1 ? byId['1:' + k] : UNITS.find(u => u.b > 1 && u.key === k); let out = [];
+  if (whole(t)) out = [snd(whole(t).id)]; else { const m = t.match(/^(.*?)([aou])([^aeiou])e(s?)$/), m2 = !m && t.match(/^(.*?)i([^aeiou])e$/);
+    if (m) out = [...(m[1] ? bits(m[1]) : []), snd({ a: '5:ai', o: '5:oa', u: '5:ue' }[m[2]]), ...bits(m[3]), ...(m[4] ? bits('s') : [])]; else if (m2) out = [...(m2[1] ? bits(m2[1]) : []), 'i' + m2[2] + 'e'];
+    else for (let i = 0; i < t.length;) { const two = t.slice(i, i + 2), d = { ck: '1:k', ss: '1:s', ll: '1:l' }[two], w = two.length === 2 && UNITS.find(u => u.b > 3 && u.pat === two && (u.key[0] !== '-')); if (d) { out.push(snd(d)); i += 2; } else if (w) { out.push(snd(w.id)); i += 2; } else { if (byId['1:' + t[i]]) out.push(snd('1:' + t[i])); i++; } } }
+  return soundCache[t] = out;
+}
+const partsOf = (w, u) => chunks(w, u).flatMap(bits);
+
+/* ---- 무대 ---- */
+const stage = $('stage'), cap = $('cap'), tools = $('tools'); let W = 0, H = 0, run = 0, items = [], held = null, on = {}, stir = () => {};
+const later = (ms, f) => { const me = run; setTimeout(() => me === run && f(), ms); };
+const title = (t = '') => { cap.textContent = t; };
+const pt = (v) => { const q = stage.getBoundingClientRect(); return [v.clientX - q.left, v.clientY - q.top]; };
+// 친구 하나: {g, x, y, r | hw,hh, s, drop(), tap()}
+const item = (g, x, y, z, o = {}) => { const it = Object.assign({ g, x, y, hx: x, hy: y, s: z / 100, z, r: z * .56 }, o); g.classList.add('mv'); put(g, x, y, it.s); stage.append(g); items.push(it); return it; };
+const move = (it, x, y, s = it.s) => { it.x = x; it.y = y; it.s = s; put(it.g, x, y, s); }, home = (it) => move(it, it.hx, it.hy), gone = (it) => { items = items.filter(q => q !== it); it.g.remove(); };
+const inside = (q, x, y) => q.hw ? Math.abs(q.x - x) < q.hw && Math.abs(q.y - y) < q.hh : Math.hypot(q.x - x, q.y - y) < q.r;
+const hit = (x, y) => items.filter(q => !q.off && inside(q, x, y)).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
+stage.addEventListener('pointerdown', (v) => { v.preventDefault(); if (held || v.isPrimary === false) return; stir(); const [x, y] = pt(v); try { stage.setPointerCapture(v.pointerId); } catch {} if (on.down) return on.down(x, y); const it = hit(x, y); if (!it) return; if (it.drop) { held = { it, dx: it.x - x, dy: it.y - y, far: 0 }; it.g.classList.remove('mv'); stage.append(it.g); if (it.lift) it.lift(); } else if (it.tap) it.tap(); });
+stage.addEventListener('pointermove', (v) => { if (v.isPrimary === false) return; const [x, y] = pt(v); if (on.move) return on.move(x, y); if (!held) return; const { it, dx, dy } = held; held.far = Math.max(held.far, Math.hypot(x + dx - it.hx, y + dy - it.hy)); move(it, x + dx, y + dy); });
+['pointerup', 'pointercancel'].forEach(n => stage.addEventListener(n, (v) => { if (v.isPrimary === false) return; if (on.up) return on.up(); if (!held) return; const { it, far } = held; held = null; it.g.classList.add('mv'); if (!items.includes(it) || it.off) return; if (far < 12 && it.tap) { home(it); return it.tap(); } if (n === 'pointercancel') return home(it); it.drop(); }));
+const near = (a, b, k = 1) => Math.hypot(a.x - b.x, a.y - b.y) < (a.r + b.r) * k;
+const buzz = (it, c0 = 'boing') => again(it.g.firstChild, c0);
+function party() { tada(); for (let i = 0; i < 22; i++) { const g = G(S('path', { d: pick(SHAPES), fill: pick([C.Y, C.O, C.C]) })); g.style.pointerEvents = 'none'; const x = rnd(0, W), z = rnd(12, 24) / 100; put(g, x, -40, z, rnd(0, 360)); g.style.transition = `transform ${rnd(14, 26) / 10}s cubic-bezier(.3,.2,.6,1)`; stage.append(g); void g.getBoundingClientRect(); put(g, x + rnd(-90, 90), H + 60, z, rnd(360, 900)); setTimeout(() => g.remove(), 2800); } }
+const scenery = () => { const g = G(), h = H * .74; g.innerHTML = `<path d="M0 ${h + 40}Q${W * .25} ${h - 50} ${W * .55} ${h + 20}T${W} ${h - 10}V${H}H0z" fill="#fff" opacity=".4"/><path d="M0 ${h + 90}Q${W * .35} ${h + 30} ${W * .65} ${h + 90}T${W} ${h + 60}V${H}H0z" fill="#fff" opacity=".4"/>`; g.style.pointerEvents = 'none'; return g; };
+const area = () => { const low = H < 500, top = low ? 62 : W <= 560 ? 124 : Math.max(96, H * .12), bot = H - (low ? 62 : 100); return { top, bot, h: bot - top, cy: (top + bot) / 2 }; };
+const BG = { merge: '#FEF3EB', magic: '#F4F0FB', meet: '#FFFAEA', hear: '#EEF8FA', feed: '#EDF7F0', train: '#EFF3FC', read: '#FFFAEA', new: '#FEF3EB', first: '#FFFAEA', blend: '#EEF8FA', build: '#EFF3FC', swap: '#EFF3FC', sent: '#FDF7EA', story: '#FDF7EA', choir: '#FFFAEA', draw: '#FDF1F4' };
+// 같은 글자 친구는 어디서나 같은 색과 모양. 글자가 곧 이름표다
+const numOf = (t) => { const u = t.length === 1 ? byId['1:' + t] : UNITS.find(x => x.b > 1 && x.pat === t); return u ? u.n : [...t].reduce((s, k) => s * 7 + k.charCodeAt(0), 3) % 32; };
+const pal = (t, kind) => friend(t, numOf(t), kind), label = (id, kind) => pal(byId[id].label, kind);
+const setStage = (bg) => { run++; hush(); items = []; held = null; on = {}; stir = () => {}; W = innerWidth; H = innerHeight; $('play').style.setProperty('--c', BG[bg]); stage.replaceChildren(scenery()); document.querySelectorAll('#play .line').forEach(e => e.remove()); tools.replaceChildren(); title(''); };
+const still = (g, x, y, s) => { g.style.pointerEvents = 'none'; stage.append(put(g, x, y, s / 100)); return g; };
+const EAR = () => G(G(S('circle', { r: 50, fill: '#fff' }), S('path', { d: 'M-26 -10v20h13l19 16v-52l-19 16zM16 -14q12 14 0 28M27 -24q20 24 0 48', fill: 'none', stroke: INK, 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })));
+const textW = (t) => { if (!t) return 0; // 글자 크기 1일 때의 폭. 화면에 그려 재고, 못 재면 어림한다
+  const e0 = T(0, 0, t, 100); e0.style.visibility = 'hidden'; stage.append(e0); let n = 0; try { n = e0.getComputedTextLength() / 100; } catch {} e0.remove(); if (n > 0) return n - .045 * t.length; // 자간 -.045em 은 잰 값에 들어 있지 않다
+  for (const k of t) n += 'mw'.includes(k) ? .86 : 'ijl'.includes(k) ? .29 : 'frt'.includes(k) ? .4 : .57; return n;
+};
+
+// 단어 하나를 소리로 나누기 (매직 e 는 묶음 녹음을 쓴다)
+const wordBits = (w) => { const r0 = UNITS.find(u => u.b === 3 && w.endsWith(u.pat)); return r0 ? [...bits(w.slice(0, -3)), snd(r0.id)] : /[aeiou][^aeiou]es?$/.test(w) ? bits(w) : tilesOf(w).flatMap(bits); };
+const tileSounds = (w, tiles) => tiles.some((_, i) => isSilent(tiles, i)) || /[aiou][^aeiou]e$/.test(w) ? wordBits(w) : tiles.flatMap(bits);
+
+/* ---- 문장 줄과 장면 ---- */
+function sentLine(x, top, height, gap) { // 무대 위 글줄. 단어를 누르면 그 단어만 읽는다
+  document.querySelectorAll('#play .line').forEach(e => e.remove()); const box = el('div', 'line', '<b></b><small></small>'), b = box.firstChild; box.style.cssText = `top:${top}px;height:${height}px`; box.spans = [];
+  const word = (w, blank) => { const e = el('span', blank ? 'gap' : 'w'); e.textContent = blank ? '' : w; e.word = w; e.addEventListener('pointerdown', (v) => { v.stopPropagation(); v.preventDefault(); if (!e.classList.contains('gap')) speak(e.word.replace(/[^A-Za-z]/g, '')); }); box.spans.push(e); return e; };
+  let i = 0; x.t.split(' ').forEach((w) => { if (i++) b.append(' '); const bare = w.replace(/[^A-Za-z]/g, ''), here = gap && !box.gap && bare === x.blank && x.t.split(' ').slice(0, i - 1).join(' ').length === x.cut[0].trim().length; const e = word(w, here); if (here) { box.gap = e; e.tail = w.slice(bare.length); b.append(e); if (e.tail) { const t = el('i'); t.textContent = e.tail; b.append(t); } } else b.append(e); });
+  $('play').append(box); box.ko = () => { box.lastChild.textContent = x.ko; }; box.fill = () => { const g = box.gap; g.className = 'w mine'; g.textContent = x.blank; }; return box;
+}
+// 천천히 읽으며 읽는 단어를 짚는다. 기기가 단어 신호를 주면 따르고, 없으면 글자 수로 시간을 나눈다
+function readAloud(box, text, then, rate = .62) {
+  hush(); const me = run, sp = box.spans, ws = text.split(' '), len = ws.map(w => (230 + 62 * w.replace(/[^A-Za-z]/g, '').length + (/[.!?,]$/.test(w) ? 240 : 0)) * .62 / rate), all = len.reduce((a, b) => a + b, 0); let over = false, begun = false, sync = false; heard.push(text);
+  const lit = (i) => sp.forEach((e, k) => e.classList.toggle('lit', k === i)), end = () => { if (over || me !== run) return; over = true; lit(-1); then(); };
+  const go = () => { if (begun || me !== run) return; begun = true; let t = 0; len.forEach((d, i) => { later(t, () => { if (!over && !sync) lit(i); }); t += d; }); };
+  if (!st.sound || !synth) { go(); return later(all + 500, end); }
+  const mine = turn, u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = rate; u.pitch = 1.1; const v = voice(); if (v) u.voice = v; u.onstart = go; u.onboundary = (e) => { if (e.name && e.name !== 'word' || me !== run || over) return; sync = true; lit(text.slice(0, e.charIndex + 1).split(' ').length - 1); }; u.onend = () => { if (mine === turn) later(250, end); }; u.onerror = () => later(600, end); synth.speak(u); later(900, go); later(all * 1.9 + 3500, end);
+}
+// 장면: a b 나란히, a>b 위에, a<b 안에. apart 면 모두 떼어 놓고 answer 에 고리를 두른다
+function scene(list, cy, h, answer) {
+  const parts = answer ? [...new Set(list.flatMap(t => t.split(/[<>]/)))] : list, z = Math.min(W / (parts.length + .3) * .9, h, 300), out = [], add = (w, x, y, q) => { const it = item(art(w), x, y, q, { tap() { buzz(it); speak(w); } }); out.push(it); return it; };
+  parts.forEach((t, i) => { const x = W / 2 + (i - (parts.length - 1) / 2) * z * 1.14, [a, b] = t.split(/[<>]/); if (!b) { if (t === answer) stage.append(S('circle', { cx: x, cy, r: z * .56, fill: '#fff', stroke: C.S, 'stroke-width': 4, 'stroke-dasharray': '3 11', 'stroke-linecap': 'round' })); add(t, x, cy, z * (answer && t !== answer ? .8 : .86)); } else if (t.includes('>')) { add(b, x, cy + z * .22, z * .82); add(a, x, cy - z * .3, z * .56); } else { add(b, x, cy + z * .06, z); add(a, x, cy - z * .2, z * .5); } }); return out;
+}

@@ -1,0 +1,157 @@
+cd /Users/one10zero/Documents/test/phonics_plan/src
+python3 -I - <<'E'
+s=open('core.js',encoding='utf-8').read()
+i=s.index("/* ---- 문항 만들기 ----"); j=s.index("/* ---- 한 문항이 끝났을 때 ----")
+mid=s[i:j]
+def grab(a,b):
+    k=mid.index(a); return mid[k:mid.index(b,k)]
+keep_letter=grab("function trainQ(","// 단어를 글자 타일로").replace("function trainQ(","function trainQ(")
+tiles=grab("// 단어를 글자 타일로","// 이 자리에 견줄 타일")
+tiles=tiles.replace("const BLENDS = 'bl cl gl pl cr dr gr tr sm st sw sn'.split(' '), DIGV = ['ai', 'ay', 'ee', 'ea', 'oa', 'ow', 'ue', 'ui'];\n","")
+look=grab("const LOOK =","const lookAlike")
+plan='''/* 하루 한 주제: 문항 만들기와 오늘의 미션 짜기.
+   하루는 한 묶음의 소리 하나, 잘되면 둘. 맨 앞 몸풀기만 예전 소리이고 그 뒤로는 오늘 소리의 단어만 나온다. */
+const confused = (a, b) => CONFUSE.some(g => g.includes(a) && g.includes(b)), sameSnd = (a, b) => (SAME[a] || a) === (SAME[b] || b);
+// 단어의 긴 모음 소리: 글자가 달라도 소리가 같으면 (beach 와 ee) 함께 묻지 않는다
+'''+grab("const vowelOf =","const learned =")+'''const learned = (st) => UNITS.filter(u => u.b > 1 && doneLesson(st, UNIT_OF[u.id])).map(u => u.id);
+const lessonOf = (u) => lesson[UNIT_OF[u]], teamKey = (l) => l.b + '-' + l.team, teamUnits = (u) => team(lessonOf(u)).filter(l => l.u).map(l => l.u);
+const inBook1 = (st) => !!st.pos && lesson[st.pos].b === 1; // 부모가 1권으로 옮겼을 때만 1권이 나온다
+const wordsOf = (u) => byId[u].words, bookWords = (u) => byId[u].b === 1 ? wordsOf(u) : lessonOf(u).read;
+// 소리 하나의 단어 식구: 책 단어, 새 단어, 만들기용
+const family = (u) => [...new Set([...bookWords(u), ...(lessonOf(u).neu || []), ...(XTRA[u] || [])])];
+const fewer = (ans, opts, n) => n ? mix([ans, ...opts.filter(x => x !== ans).slice(0, n - 1)]) : mix([...new Set([ans, ...opts])]);
+'''+grab("// 단어를 뜻이 있는 덩어리로","const isLong")+look+'''const lookAlike = (a, b) => LOOK.some(g => g.includes(a) && g.includes(b));
+const vowelPair = (a, b) => { if (!a || !b || a.length !== b.length || a.length > 4) return null; const d = [...a].map((k, i) => k === b[i] ? -1 : i).filter(i => i >= 0); return d.length === 1 && /[aeiou]/.test(a[d[0]]) && /[aeiou]/.test(b[d[0]]) ? { at: d[0], key: [a[d[0]], b[d[0]]].sort().join('-') } : null; };
+
+/* ---- 문항 하나 ---- 보기는 모두 같은 묶음 안에서, 또는 모음만 다른 짝 */
+function rivals(st, id, n, o = {}) { const u = byId[id], out = []; for (const x of mix(teamUnits(id)).map(y => byId[y]).sort((a, b) => doneLesson(st, UNIT_OF[b.id]) - doneLesson(st, UNIT_OF[a.id]))) { if (out.length >= n) break; if (x.id === id || x.key === 'x' || [u, ...out.map(y => byId[y])].some(y => y.snd === x.snd || !o.review && u.b === 1 && confused(y.key, x.key)) || o.ok && !o.ok(x)) continue; out.push(x.id); } return out; }
+const hearQ = (st, u, o = {}) => ({ k: 'hear', u, a: u, o: fewer(u, rivals(st, u, 2, o), o.n) });
+function feedQ(st, w, u) { const x = byId[u], r = rivals(st, u, 1, { ok: y => !contains(w, y) && y.words.some(z => !contains(z, x)) })[0]; return r && contains(w, x) ? { k: 'feed', u, w, a: u, o: mix([u, r]) } : null; }
+const SHORT = Object.fromEntries(MAGIC.map(([a, b]) => [b, a]));
+function readQ(st, w, u, o = {}) { // 책 단어: 글자만 보고 그림 찾기
+  const ok = (x) => x !== w && ART[x] && !lookAlike(x, w), pool = teamUnits(u).filter(y => y !== u).flatMap(bookWords).filter(ok), same = mix(bookWords(u).filter(ok)), out = [];
+  if (same.length) out.push(same[0]); const pair = SHORT[w]; if (pair && ART[pair]) out.push(pair);
+  for (const x of [...mix(pool.filter(x => x[0] === w[0])), ...mix(pool), ...same]) { if (out.length >= 2) break; if (!out.includes(x) && !out.some(y => lookAlike(x, y))) out.push(x); }
+  return { k: 'read', u, w, a: w, o: fewer(w, out, o.n) };
+}
+function newQ(st, w, u, o = {}) { // 어느 단어? 듣고 글자 카드 찾기. vow: 모음만 다른 짝과 견주기
+  const mate = VMATE[w], fam = mix(family(u).filter(x => x !== w && x !== mate)), rest0 = mix(teamUnits(u).filter(y => y !== u).flatMap(bookWords)).sort((a, b) => (b[0] === w[0]) - (a[0] === w[0])), out = [...(mate ? [mate] : []), fam[0], ...rest0, ...fam.slice(1)].filter(x => x && x !== w); return { k: 'new', u, w, a: w, o: fewer(w, [...new Set(out)].slice(0, 2), o.n), ...(o.vow && mate ? { vow: 1 } : { neu: (lessonOf(u).neu || []).includes(w) ? 1 : 0 }) };
+}
+const vowWords = (u) => family(u).filter(w => VMATE[w]);
+const vowDue = (st) => Object.keys(st.vow).filter(k => st.vow[k].due <= today()).sort((a, b) => st.vow[a].due < st.vow[b].due ? -1 : 1);
+const vowList = (k) => Object.keys(VMATE).filter(w => vowelPair(w, VMATE[w]).key === k);
+const firstQ = (st, u, o = {}) => { const w = o.w || pick(wordsOf(u)); return { k: 'first', u, w, a: u, o: fewer(u, rivals(st, u, 2, { ...o, ok: y => y.key !== w[0] }), o.n) }; };
+'''+keep_letter.replace("cars = [], n = o.n, L = (a, pool) => fewer(a, near3(a, pool, o.review), n);","cars = [], n = o.n;")
+k=plan.index("  if (x.b === 4) { const other"); e=plan.index("}\n",plan.index("return { k: 'train', u, w, cars };",k))+2
+plan=plan[:k]+"}\n"+plan[e:]
+plan+=tiles+'''// 틀린 타일은 오늘 단어들에 나오는 글자에서. 소리가 같은 타일과 이상한 말은 뺀다
+function rivalTiles(units, w, tiles, at, n, not = []) {
+  const a = tiles[at], kind = (t) => /[aeiou]/.test(t) ? t.length > 1 && !DIGV.includes(t) ? 'r' : 'v' : 'c', bag = units.flatMap(u => family(u).filter(x => x !== w).map(x => tilesOf(x))), spot = mix(bag.flatMap(t => at < t.length ? [t[at]] : [])), any = mix(bag.flat());
+  const rime = kind(a) === 'r' ? units.map(u => byId[u].pat) : [], wide = mix(teamUnits(units[0]).flatMap(family).flatMap(tilesOf)), out = [], ok = (t) => t !== a && !not.includes(t) && [a, ...not, ...out].every(x => tileSnd(x) !== tileSnd(t)) && !AVOID.includes([...tiles.slice(0, at), t, ...tiles.slice(at + 1)].join(''));
+  for (const list of [rime, spot.filter(t => kind(t) === kind(a)), any.filter(t => kind(t) === kind(a)), any, wide]) for (const t of list) if (out.length < n && ok(t) && !out.includes(t)) out.push(t);
+  return out;
+}
+function buildQ(st, w, u, o = {}) { // 타일을 차례로 놓아 단어 전체 만들기
+  const ch = chunks(w, u), tiles = o.big && ch.length === 2 ? ch : tilesOf(w), pool = tiles.slice(), extra = o.n || tiles.length > 3 ? 1 : 2; [0, tiles.length - 1].slice(0, extra).forEach(at => { const t = rivalTiles(o.units || [u], w, tiles, at, 1, pool)[0]; if (t) pool.push(t); }); return { k: 'build', u, w, tiles, pool: mix(pool) };
+}
+// 두 단어가 타일 하나만 다른지 (바꾸기나 끼우기)
+function oneStep(from, w) {
+  const rime = from.length === w.length && /[aeiou][^aeiou]e$/.test(w) && from.slice(-3) === w.slice(-3), tries = [rime ? [[from.slice(0, -3), from.slice(-3)], [w.slice(0, -3), w.slice(-3)]] : null, [tilesOf(from), tilesOf(w)], [[...from], [...w]]].filter(Boolean);
+  for (const [a, b] of tries) { if (a.length === b.length) { const d = b.map((t, i) => t === a[i] ? -1 : i).filter(i => i >= 0); if (d.length === 1) return { tiles: b, at: d[0], old: a[d[0]] }; } else if (b.length === a.length + 1) { for (let i = 0; i < b.length; i++) if ([...b.slice(0, i), ...b.slice(i + 1)].join('|') === a.join('|')) return { tiles: b, at: i, old: '' }; } } return null;
+}
+function swapQ(st, from, w, u, o = {}) { const s = oneStep(from, w); return { k: 'swap', u, from, w, tiles: s.tiles, at: s.at, old: s.old, a: s.tiles[s.at], o: mix([s.tiles[s.at], ...rivalTiles(o.units || [u], w, s.tiles, s.at, o.n ? 1 : 2, s.old ? [s.old] : [])]) }; }
+
+/* ---- 되풀이 막기 ---- 같은 단어는 하루 세 번, 한 활동에서 한 번, 연달아서는 없음 */
+const ACT = { build: 'make', swap: 'make', train: 'make', read: 'read', new: 'read', first: 'read', feed: 'find', sent: 'sent' };
+const counted = (s) => s.a === 'q' && s.q.w && s.q.k !== 'hear' && !s.q.free;
+function repeats(steps, asked = {}, last = '') { const n = { ...asked }, seen = {}, bad = []; let prev = last; steps.forEach((s, i) => { if (!counted(s)) return; const w = s.q.w, k = (s.p === 0 ? 'warm' : ACT[s.q.k]) + w; if (seen[k] || (n[w] || 0) >= 3 || w === prev) return bad.push(i); seen[k] = 1; n[w] = (n[w] || 0) + 1; prev = w; }); return bad; }
+// 여러 번 짜 보고 되풀이가 없는 것을 고른다. 끝내 남으면 그 문항을 뺀다
+function tidy(st, make) { const S = st.ses && st.ses.d === today() ? st.ses : { asked: {}, last: '' }; let best = null; for (let t = 0; t < 120; t++) { const steps = make(), bad = repeats(steps, S.asked, S.last); if (!best || bad.length < best.bad.length) best = { steps, bad }; if (!bad.length) break; } let out = best.steps, bad = best.bad; while (bad.length) { out = out.filter((_, i) => i !== bad[0]); bad = repeats(out, S.asked, S.last); } return out; }
+
+/* ---- 오늘 할 것 고르기 ---- */
+const dueList = (st, day = today()) => Object.keys(st.rev).filter(u => st.rev[u].due <= day && (byId[u].b > 1 || inBook1(st))).sort((a, b) => (st.rev[b].k === 'soft') - (st.rev[a].k === 'soft') || (st.rev[a].due < st.rev[b].due ? -1 : st.rev[a].due > st.rev[b].due ? 1 : 0));
+function choose(st, day = today()) { // 하루의 주제가 될 차시
+  if (st.last && st.lastDay && gapDays(st.lastDay, day) >= RULE.away && lesson[st.last].b === (st.pos ? lesson[st.pos].b : 5)) return { type: 'again', id: st.last };
+  const side = st.side.find(x => x.why !== 'rev') || (st.lastRev && st.lastRev === st.lastDay ? null : st.side[0]); if (side) return { type: 'side', ...side };
+  if (!st.pos) { const R = LESSONS.filter(l => l.type === 'review' && l.b > 1); return { type: 'rest', id: R[gapDays('2026-01-01', day) % R.length].id }; }
+  const l = lesson[st.pos]; if (l.b === 2 && l.type === 'new') { const t = team(l), R = t[t.length - 1]; if (st.fast.includes(R.v) && t.slice(0, -1).every(x => !doneLesson(st, x.id))) return { type: 'fast', id: R.id }; }
+  return { type: 'main', id: l.id };
+}
+function nextMission(st, day = today()) { if (!st.checked) return { type: 'check' }; const S = st.ses; if (S && S.d === day && S.team && !S.go) return { type: 'fill' }; return choose(st, day); }
+
+/* ---- 미션의 부분들 ---- */
+const Q = (p, q, f = {}) => ({ a: 'q', p, q: { ...q, ...f } });
+const tricky = (st, ws) => st.first && gapDays(st.first, today()) < 14 ? mix(ws).sort((a, b) => trick(b) - trick(a)) : mix(ws), trick = (w) => [...new Set(w)].reduce((n, k) => n + ('bdpgq'.includes(k) ? 2 : 'aenhr'.includes(k) ? 1 : 0), 0);
+// 몸풀기: 하루의 맨 앞에서만, 많아도 셋. 어제 배운 소리 → 밀린 소리 → 약한 모음
+function warmup(st, theme) {
+  if (st.ses && st.ses.d === today() && st.ses.warm) return []; const b1 = inBook1(st), ok = (u) => !theme.includes(u) && (byId[u].b > 1 || b1), due = dueList(st).filter(ok), fresh = due.filter(u => st.rev[u].i === 0 && st.rev[u].f === 0).slice(-2), know = (b1 ? UNITS.filter(u => u.b === 1 && st.L[UNIT_OF[u.id]] && ['pass', 'soft'].includes(st.L[UNIT_OF[u.id]].st)).map(u => u.id) : learned(st)).filter(ok).reverse();
+  const us = [...new Set([...fresh, ...due, ...know])].slice(0, 3), vow = b1 ? null : vowDue(st).find(k => vowList(k).some(w => { const u = UNITS.find(x => x.b === 2 && family(x.id).includes(w)); return u && doneLesson(st, UNIT_OF[u.id]) && ok(u.id); }));
+  const out = us.map((u, i) => ({ ...(byId[u].b === 1 ? firstQ(st, u) : i === 2 ? hearQ(st, u) : readQ(st, tricky(st, bookWords(u))[0], u)), due: due.includes(u) ? 1 : 0 }));
+  if (vow) { const c = vowList(vow).map(w => [w, UNITS.find(x => x.b === 2 && family(x.id).includes(w))]).filter(([, u]) => u && doneLesson(st, UNIT_OF[u.id]) && ok(u.id)), [w, u] = pick(c); out[Math.min(2, out.length)] = newQ(st, w, u.id, { vow: 1 }); }
+  return out.map(q => Q(0, q));
+}
+const themeStep = (st, us) => st.ses && st.ses.d === today() && st.ses.intro ? [] : [{ a: 'theme', p: 0, units: us }];
+// 문장 셋. 오늘 이미 들은 이야기는 다시 내지 않는다
+function endSteps(st, set, u, turn = 0, n = 0) { const told = st.ses && st.ses.d === today() ? st.ses.told : [], ids = [set, set + '+'].filter(x => SENT[x]), pickId = rotate(ids, turn).find(x => !told.includes(x)); if (!pickId) return []; const asked = st.ses && st.ses.d === today() ? st.ses.asked : {};
+  return [...SENT[pickId].flatMap((x, i) => x.blank && (asked[x.blank.toLowerCase()] || 0) < 3 ? [{ a: 'q', p: 5, q: { k: 'sent', u, set: pickId, i, w: x.blank.toLowerCase(), a: x.blank.toLowerCase(), o: fewer(x.blank.toLowerCase(), mix(x.other), n) } }] : []), { a: 'tell', p: 5, set: pickId }]; }
+const rotate = (a, n) => a.length ? [...a.slice(n % a.length), ...a.slice(0, n % a.length)] : [];
+// 만든 단어에서 한 글자씩 바꾸어 가기. used 에 있는 단어로는 가지 않는다
+function chain(st, units, used, from, n, o, f) { const out = [], gone0 = new Set(used); let cur = from; for (let i = 0; i < n; i++) { const next = mix(units.flatMap(u => family(u).map(w => [w, u]))).filter(([w]) => !gone0.has(w)); let hit = next.find(([w]) => cur && oneStep(cur, w)); if (!hit) { const b = mix(BASE).find(([a, w]) => next.some(([x]) => x === w) && !gone0.has(a)); if (b) { cur = b[0]; hit = next.find(([w]) => w === b[1]); } else for (const w0 of mix(used)) { hit = next.find(([w]) => oneStep(w0, w)); if (hit) { cur = w0; break; } } } if (!hit) break; out.push(Q(3, swapQ(st, cur, hit[0], hit[1], { ...o, units }), f(i))); gone0.add(hit[0]); cur = hit[0]; } return out; }
+
+// 새 차시: 만나기와 합체 → 소리 찾기 2 → 단어 만들기 6 → 읽고 찾기 3~4 → 문장 3
+function buildLesson(st, l, easy, turn) {
+  if (l.b === 1) return buildLetter(st, l, turn); if (l.type === 'magic') return buildMagic(st, turn);
+  const u = l.u, n = easy ? 2 : 0, core = { core: 1 }, head = [...themeStep(st, [u]), ...warmup(st, [u])], S = st.ses && st.ses.d === today() ? st.ses : null;
+  head.push({ a: 'meet', p: 1, u, short: turn > 0, big: l.b === 2 && l.team === 0 ? 1 : 0 }); const mw = mix(l.read.filter(w => w !== byId[u].pat)); if (!turn) { const pair = l.b === 3 ? MAGIC.filter(q => q[1].endsWith(byId[u].pat)) : []; if (pair.length) head.push({ a: 'magic', p: 1, m: pick(pair) }); mw.slice(0, pair.length ? 1 : 2).forEach(w => head.push({ a: 'merge', p: 1, u, w })); }
+  return tidy(st, () => {
+    const fam = family(u), bw = mix(l.read), extra = mix(fam.filter(w => !l.read.includes(w))), steps = head.slice(), units = S && S.units.length && byId[S.units[0]].b > 1 ? [...new Set([...S.units, u])] : [u], few = fam.length < 5, nb = few ? 2 : 3;
+    const f = feedQ(st, bw[2] || bw[0], u), hear = Q(2, hearQ(st, u, { n }), core), find = [hear, f && !few ? Q(2, f, core) : Q(2, hearQ(st, u, { n }), core)]; steps.push(...(turn % 2 ? find.reverse() : find));
+    const made = mix([bw[0], bw[1], ...(few ? [bw[2]] : [extra[0] || bw[2]])].filter(Boolean)).slice(0, nb); made.forEach((w, i) => steps.push(Q(3, buildQ(st, w, u, { n, units: [u], big: l.b === 2 && l.team < 2 && !i || l.b === 3 && !i }), easy && i ? {} : core)));
+    steps.push(...chain(st, [u], made, made[made.length - 1], easy ? 1 : 3, { n }, () => ({ core: 1, g: 4 })));
+    const rd = mix(l.read).slice(0, 2).map(w => Q(4, readQ(st, w, u, { n }), core)), vw = mix(vowWords(u)), nw = mix((l.neu.length ? l.neu : extra)), wq = l.b === 2 && st.vt && vw.length ? Q(4, newQ(st, vw[0], u, { n, vow: 1 })) : nw.length ? Q(4, newQ(st, nw[0], u, { n })) : null; steps.push(rd[0], ...(wq ? [wq] : []), ...(rd[1] ? [rd[1]] : []));
+    return [...steps, ...endSteps(st, u, u, turn, n)];
+  });
+}
+function buildMagic(st, turn) { // 3-0: 이미 읽는 짧은 단어에 e 붙이기
+  const core = { core: 1 }, all = ['tap', 'tape', 'cap', 'cape'], o4 = { tap: ['tape', 'cap'], tape: ['tap', 'cape'], cap: ['cape', 'tap'], cape: ['cap', 'tape'], ape: ['cape', 'tape'] }, un = (w) => w.endsWith('e') ? '3:ape' : '2:ap', head = [...themeStep(st, ['3:ape']), ...warmup(st, ['3:ape', '2:ap']), { a: 'magic', p: 1, m: ['tap', 'tape'] }, { a: 'magic', p: 1, m: ['cap', 'cape'] }], P = ['3:ape', '2:ap'];
+  return tidy(st, () => { const ws = mix(all), rd = mix(all); return [...head, Q(2, hearQ(st, '3:ape'), core), Q(3, buildQ(st, ws[0], un(ws[0]), { units: P }), core), Q(3, buildQ(st, 'ape', '3:ape', { units: P }), core), ...(ws[0] === 'tape' ? [['cap', 'cape']] : ws[0] === 'cape' ? [['tap', 'tape']] : [['tap', 'tape'], ['tape', 'cape']]).map(p => Q(3, swapQ(st, p[0], p[1], '3:ape', { units: P }), { core: 1, g: 4 })), ...rd.slice(0, 3).map(w => Q(4, { k: 'read', u: un(w), w, a: w, o: mix([w, ...o4[w]]) }, core)), ...endSteps(st, '3-0', '3:ape', turn)]; });
+}
+// 복습 차시: 그 묶음의 소리만. 냠냠 4 → 숨바꼭질 4 → 단어 만들기 3 → 읽기 8 → 문장
+function buildReview(st, l, o = {}) {
+  const units = l.units, b1 = l.b === 1, head = [...themeStep(st, units), ...warmup(st, units)];
+  return tidy(st, () => {
+    const order = mix(units), cyc = (i) => order[i % order.length], steps = head.slice(), used = new Set(), take = (list) => { const w = mix(list).find(x => !used.has(x)); if (w) used.add(w); return w; }, core = { core: 1 };
+    for (let i = 0; i < 4; i++) { const u = cyc(i), w = take(bookWords(u)), q = w && feedQ(st, w, u); if (q) steps.push(Q(2, q)); } for (let i = 0; i < 4; i++) steps.push(Q(2, hearQ(st, cyc(i + 1), { review: 1 })));
+    used.clear(); for (let i = 0; i < 3; i++) { const u = cyc(i + 2), w = take(b1 ? wordsOf(u) : o.sig && lessonOf(u).neu.length ? lessonOf(u).neu : family(u)); if (w) steps.push(Q(3, b1 ? trainQ(st, w, u, 'first', { review: 1 }) : buildQ(st, w, u, { units: [u] }))); }
+    used.clear(); const reads = []; for (let i = 0; reads.length < 8 && i < 40; i++) { const u = cyc(i), turnN = Math.floor(i / order.length) % 2, w = take(b1 ? wordsOf(u) : turnN && lessonOf(u).neu.length ? lessonOf(u).neu : bookWords(u)); if (!w) continue; reads.push(b1 ? Q(4, firstQ(st, u, { w, review: 1 }), core) : (lessonOf(u).neu || []).includes(w) ? Q(4, newQ(st, w, u), core) : Q(4, readQ(st, w, u), core)); }
+    if (l.b === 2) { let k = 0; for (let i = reads.length - 1; i >= 0 && k < 2; i--) if (reads[i].q.k === 'new' && VMATE[reads[i].q.w]) { reads[i] = Q(4, newQ(st, reads[i].q.w, reads[i].q.u, { vow: 1 })); k++; } } // 두 문항은 모음 짝
+    return [...steps, ...mix(reads), ...endSteps(st, l.id, units[0])];
+  });
+}
+// 남는 시간: 오늘 배운 소리로만. 아직 덜 만든 단어, 붙이기, 오늘 안 들은 새 이야기
+function buildFill(st) {
+  const S = st.ses, units = S.units, b1 = byId[units[0]].b === 1; if (b1) return [];
+  const makes = tidy(st, () => { const all = mix(units.flatMap(u => family(u).map(w => [w, u]))).sort((a, b) => (S.asked[a[0]] || 0) - (S.asked[b[0]] || 0)).filter(([w]) => (S.asked[w] || 0) < 3).slice(0, 4); return mix(all).map(([w, u]) => Q(3, buildQ(st, w, u, { units }))); });
+  const joins = mix(units.flatMap(u => bookWords(u).filter(w => w !== byId[u].pat && !S.merged.includes(w)).map(w => ({ a: 'merge', p: 3, u, w })))), tells = mix(units.length > 2 ? [] : units).map(u => [u + '+', u].find(x => SENT[x] && !S.told.includes(x))).filter(Boolean).map(set => ({ a: 'tell', p: 5, set }));
+  return [...makes.slice(0, 4), ...joins.slice(0, 2), ...tells.slice(0, 1), ...joins.slice(2, 5), ...tells.slice(1, 2), ...joins.slice(5, 8)];
+}
+const easyHear = (st, units) => ({ ...hearQ(st, pick(units), { n: 2 }), free: 1 });
+function buildCheck(st) { return CHECK.words.map(([v, w]) => { const u = UNITS.find(x => x.b === 2 && x.words.includes(w)).id; return Q(4, readQ(st, w, u), { check: 1, v }); }); }
+
+function buildMission(st) {
+  const m = nextMission(st), l = lesson[m.id], S = st.ses && st.ses.d === today() ? st.ses : null, M = { v: FORM, id: today() + '#' + clock.now().toString(36) + rnd(100, 999), d: today(), type: m.type, lid: m.id || null, why: m.why || '', mode: 'normal', at: 0, sec: 0, base: S ? S.sec : 0, res: [], cur: null, streak: 0, end: '', review: false };
+  if (m.type === 'check') { M.steps = tidy(st, () => { const s = buildCheck(st); return [...mix(s.slice(0, 4)), ...mix(s.slice(4))]; }); M.units = ['2:am']; }
+  else if (m.type === 'fill') { M.units = S.units; M.steps = buildFill(st); }
+  else if (l.type === 'review') { M.units = l.units; M.review = true; M.sig = st.sig && m.type === 'main'; M.steps = buildReview(st, l, { sig: M.sig }); }
+  else { const r = st.L[l.id] || rec0(), own = m.type === 'main' || m.why === 'stuck'; M.units = l.units || [l.u]; M.mode = m.type === 'main' && l.type === 'new' && r.mode === 'easy' ? 'easy' : 'normal'; M.steps = buildLesson(st, l, M.mode === 'easy', own ? r.tries : (r.tries || 1)); }
+  if (!M.steps.length) M.steps = [{ a: 'merge', p: 3, u: M.units[0], w: bookWords(M.units[0]).find(w => w !== byId[M.units[0]].pat) }];
+  M.core = M.steps.filter(s => s.q && s.q.core).length; return M;
+}
+'''+grab("// 예전 모양의 하던 미션","\n\n")+"\n\n" if False else plan+"\n"
+# 이어지는 뒷부분(예전 미션, 모양 검사)
+tail=mid[mid.index("// 예전 모양의 하던 미션"):]
+tail=tail.replace("st.ses = { d: today(), sec: 0, news: 0, rounds: 0, units: [], extra: [], review: false, magic: false, first: null, hold: false };","st.ses = newSes(today());")
+tail=tail.replace("s.a === 'tell' ? !!SENT[s.set] :","s.a === 'tell' ? !!SENT[s.set] : s.a === 'theme' ? Array.isArray(s.units) && s.units.every(u => byId[u]) :")
+open('/tmp/ph/tail.js','w').write(tail)
+E
+echo; python3 -I -c "print(open('/tmp/ph/tail.js').read()[:600])"
