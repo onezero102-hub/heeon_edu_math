@@ -5,6 +5,8 @@
 **주의: `main`에 푸시하면 GitHub Pages에 바로 공개된다.** 저장소도 공개다. 아이에 대한 개인적인 관찰은 저장소에 적지 않는다.
 
 ## 파닉스 앱: 고쳐서 배포함
+
+2026-12-31 그림·내용 점검판: 단어 그림을 대부분 새로 그림(`phonics_plan/src/art2.js`), 2권 모음 바꾸기, 문장 85개 교체, 읽기 보기와 문장 장면 정리. 규칙은 `phonics_plan/03b_decisions.md` 마지막 절. 그림 모음: `phonics/shots/pictures.html`.
 - 앱: `phonics/new.html`. 소스: `phonics_plan/src/`, 만들기: `python3 -I phonics_plan/src/build.py phonics/new.html`. 소스와 배포본은 같다.
 - 규칙: `phonics_plan/03b_decisions.md` 맨 아래 **"짧은 미션"** 이 모든 것보다 우선한다. `03_curriculum.md` 에서는 차시 순서와 단어만 쓴다.
 - 고친 것: 1권 글자 반복(원인은 확인 놀이의 남은 글자, 빈자리 채움, 8분 채우기), 미션을 해도 놀이가 안 열리던 것(8분 조건을 없앰), 긴 반복.

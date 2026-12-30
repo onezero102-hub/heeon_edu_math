@@ -1,13 +1,12 @@
 /* 문장 데이터. 문장 | 뜻 | 다른 카드 | 장면
-   [ ] 는 빈칸(오늘 단어). 다른 카드 n 은 아래 NOUNNOT 에서 두 장(이름 자리에 넣으면 말이 안 되는 단어), - 는 빈칸 없이 듣기만.
-   장면: a b 나란히, a>b 는 b 위에 a, a<b 는 b 안에 a. 문장 속 단어도 같은 묶음 단어와 the, a, I, has 같은 말만 쓴다.
+   [ ] 는 빈칸(오늘 단어). 다른 카드 n 은 core.js 의 sentence 가 그때그때 두 장(모음만 다른 단어와 같은 묶음 단어. 장면 그림이 답을 정한다), - 는 빈칸 없이 듣기만.
+   장면: a b 나란히, a>b 는 b 위에 a, a<b 는 b 안에 a, a*6 은 a 여섯 개. 문장 속 단어도 같은 묶음 단어와 the, a, I, has 같은 말만 쓴다.
    #2:am 은 첫 이야기, #2:am+ 는 다시 하는 날의 새 이야기. 1권은 낱글자 책이라 빈칸이 없고 부모가 1권으로 옮겼을 때만 나온다. */
-const NOUNNOT = { '2a': 'ran sat', '2e': 'fed get beg', '2i': 'sit big', '2o': 'got not', '2u': 'dug but', '3a': 'came take make', '3i': 'like nine', '3o': 'nope cope', '3u': 'cute use', '4l': 'glad bled', '4r': 'grab drove', '4s': 'swam smug', '5ai': 'eat may', '5oa': 'grow true', '5ch': 'much teach' };
 const SENT = {}, SENT_TEXT = `
 #2:am
 The ram has [ham].|숫양이 햄을 가졌어요.|n|ram ham
 The ram has [jam].|숫양이 잼도 가졌어요.|n|ram jam
-The man and the [ram] like it.|아저씨와 숫양은 그게 좋아요.|n|man ram
+The [ram] is by the man.|숫양이 아저씨 옆에 있어요.|n|ram man
 #2:am+
 The man has a [ram].|아저씨는 숫양이 있어요.|n|man ram
 The [ham] is in the pan.|햄이 프라이팬 안에 있어요.|n|ham<pan
@@ -23,7 +22,7 @@ The cat is on the [map]!|고양이가 지도 위에 있어요!|n|cat>map
 #2:at
 The [cat] is on the mat.|고양이가 매트 위에 있어요.|n|cat
 The [rat] is on the cat!|쥐가 고양이 위에 있어요!|n|rat>cat
-The [bat] can see it.|박쥐가 그걸 봐요.|n|bat cat
+The [bat] is by the cat.|박쥐가 고양이 옆에 있어요.|n|bat cat
 #2:at+
 The man has a [cat].|아저씨는 고양이가 있어요.|n|man cat
 The cat can see a [rat].|고양이가 쥐를 봐요.|n|cat rat
@@ -37,32 +36,32 @@ I see a [pan].|프라이팬이 보여요.|n|pan
 The [man] has the pan.|아저씨가 프라이팬을 들었어요.|n|man pan
 The [can] is on the man!|깡통이 아저씨 위에 있어요!|n|can>man
 #2:ed
-The pet is on the [bed].|반려동물이 침대 위에 있어요.|n|pet>bed
-The hen likes [red].|암탉은 빨간색이 좋아요.|n|hen red
-I [fed] the hen.|나는 암탉에게 먹이를 줬어요.|leg ten|hen
+The cat is on the [bed].|고양이가 침대 위에 있어요.|n|cat>bed
+The bed is [red].|침대가 빨간색이에요.|ten leg|bed red
+I [fed] the cat.|나는 고양이에게 밥을 줬어요.|leg ten|cat
 #2:ed+
-The hen is on the [bed].|암탉이 침대 위에 있어요.|n|hen>bed
-The vet likes [red].|수의사는 빨간색이 좋아요.|n|vet red
-The vet [fed] the pet.|수의사가 반려동물에게 먹이를 줬어요.|leg ten|vet pet
+The rat is on the [bed].|쥐가 침대 위에 있어요.|n|rat>bed
+The cap is [red].|모자가 빨간색이에요.|bed leg|cap red
+The man [fed] the cat.|아저씨가 고양이에게 밥을 줬어요.|leg ten|man cat
 #2:eg
-The [peg] is on the keg.|집게가 통 위에 있어요.|n|peg>keg
-The pet is in the [keg].|반려동물이 통 안에 있어요.|n|pet<keg
-Oh no! The peg is on my [leg]!|어머나! 집게가 내 다리에 있어요!|n|peg>leg
+I see a [peg].|빨래집게가 보여요.|n|peg
+The cat is in the [keg]!|고양이가 나무통 안에 있어요!|n|cat<keg
+The jam is on my [leg]!|잼이 내 다리에 묻었어요!|n|jam>leg
 #2:eg+
-The hen is on the [keg].|암탉이 통 위에 있어요.|n|hen>keg
-The hen has a big [leg].|암탉은 다리가 커요.|n|hen leg
-The pet has a [peg].|반려동물이 집게를 가졌어요.|n|pet peg
+The rat is on the [keg].|쥐가 나무통 위에 있어요.|n|rat>keg
+The cat is on my [leg]!|고양이가 내 다리 위에 있어요!|n|cat>leg
+The man has a [peg].|아저씨가 빨래집게를 들었어요.|n|man peg
 #2:en
 The [hen] is on the bed.|암탉이 침대 위에 있어요.|n|hen>bed
 The hen has a [pen].|암탉이 펜을 가졌어요.|n|hen pen
-The hen can see [ten].|암탉이 숫자 십을 봐요.|n|hen ten
+I see [ten] hens!|암탉 열 마리가 보여요!|get fed|ten hen*10
 #2:en+
 The vet has a [hen].|수의사는 암탉이 있어요.|n|vet hen
 The [pen] is on the bed.|펜이 침대 위에 있어요.|n|pen>bed
-I see [ten] pens!|펜이 열 개 보여요!|get fed|ten pen
+I see [ten] pens!|펜 열 자루가 보여요!|get fed|ten pen*10
 #2:et
 My [pet] is on the bed.|내 반려동물이 침대 위에 있어요.|n|pet>bed
-My pet is [wet].|내 반려동물이 젖었어요.|hen leg|pet wet
+My pet is [wet].|내 반려동물이 젖었어요.|get leg|pet wet
 The [vet] can see my pet.|수의사가 내 반려동물을 봐요.|n|vet pet
 #2:et+
 The [vet] has a pen.|수의사는 펜이 있어요.|n|vet pen
@@ -77,45 +76,45 @@ The [pig] is in the pit.|돼지가 구덩이 안에 있어요.|n|pig<pit
 I [dig] a pit.|나는 구덩이를 파요.|lip six|dig pit
 The pit is [big].|구덩이가 커요.|pig lip|pit
 #2:ip
-I [sip] it.|나는 그걸 홀짝 마셔요.|pig six|sip
-It is on my [lip].|내 입술에 묻었어요.|n|lip
+I [sip] my milk.|나는 우유를 홀짝 마셔요.|pig wig|sip milk
+The jam is on my [lip].|잼이 내 입술에 묻었어요.|n|jam>lip
 Sip, sip, sip!|홀짝, 홀짝, 홀짝!|-|sip
 #2:ip+
-The pig can [sip].|돼지가 홀짝 마셔요.|lip six|pig sip
-The pig has a [lip].|돼지는 입술이 있어요.|n|pig lip
+The man can [sip] the milk.|아저씨는 우유를 홀짝 마실 수 있어요.|pig wig|man sip milk
+The ham is on my [lip]!|햄이 내 입술에 닿았어요!|n|ham>lip
 It is on my lip!|내 입술에 묻었어요!|-|lip
 #2:it
 I [sit] by the pit.|나는 구덩이 옆에 앉아요.|pig lip|sit pit
 The pig is in the [pit].|돼지가 구덩이 안에 있어요.|n|pig<pit
-The pig can [hit] it.|돼지가 그걸 쳐요.|lip six|pig hit
+I can [hit] the pan.|나는 프라이팬을 칠 수 있어요.|lip pig|hit pan
 #2:it+
 The [pit] is big.|구덩이가 커요.|n|pit
-I [hit] it in the pit.|나는 구덩이에서 그걸 쳐요.|pig lip|hit pit
+I [hit] the can.|나는 깡통을 쳐요.|pig lip|hit can
 The pig can [sit].|돼지가 앉아요.|lip wig|pig sit
 #2:ix
-I see [six] pigs.|돼지가 여섯 마리 보여요.|sit hit|six pig
-I [mix] it.|나는 그걸 섞어요.|pig lip|mix
-I can [fix] it.|나는 그걸 고칠 수 있어요.|pig lip|fix
+I see [six] pigs.|돼지 여섯 마리가 보여요.|sit hit|six pig*6
+I [mix] the jam.|나는 잼을 섞어요.|pig lip|mix jam
+I can [fix] the tap.|나는 수도꼭지를 고칠 수 있어요.|pig lip|fix tap
 #2:ix+
-I [fix] the wig.|나는 가발을 고쳐요.|pig lip|fix
-The pig can [mix] it.|돼지가 그걸 섞어요.|lip wig|pig mix
-I see [six]!|숫자 육이 보여요!|n|six
+I [fix] the van.|나는 승합차를 고쳐요.|pig lip|fix van
+The man can [mix] the jam.|아저씨는 잼을 섞을 수 있어요.|lip wig|man mix jam
+I see [six] hens!|암탉 여섯 마리가 보여요!|sit hit|six hen*6
 #2:og
 The [dog] is on the log.|개가 통나무 위에 있어요.|n|dog>log
 The fox is in the [log].|여우가 통나무 안에 있어요.|n|fox<log
 The dog can [jog].|개가 천천히 달려요.|fox ox|dog
 #2:og+
-The dot is on the [log].|점이 통나무에 있어요.|n|dot>log
-The [dog] can see it.|개가 그걸 봐요.|n|dog dot
+The cat is on the [log].|고양이가 통나무 위에 있어요.|n|cat>log
+The [dog] has a hat.|개는 모자가 있어요.|n|dog hat
 Hop on the log, dog!|통나무에 올라가, 개야!|-|dog>log
 #2:op
 I see a [top].|팽이가 보여요.|n|top
-The top can [hop].|팽이가 콩콩 뛰어요.|fox ox|top hop
-Oh no! It can [pop]!|어머나! 펑 터질 수도 있어요!|fox ox|pop
+I can [hop].|나는 깡충 뛸 수 있어요.|fox ox|hop
+The bubble can [pop]!|비눗방울이 펑 터질 수 있어요!|fox ox|bubble pop
 #2:op+
 The fox can [hop].|여우가 깡충 뛰어요.|pot ox|fox hop
 The fox has a [top].|여우는 팽이가 있어요.|n|fox top
-The dot can [pop].|점이 펑 터져요.|fox ox|dot pop
+I [pop] the bubble!|나는 비눗방울을 펑 터뜨려요!|fox ox|pop bubble
 #2:ot
 I see a [pot].|냄비가 보여요.|n|pot
 The pot is [hot].|냄비가 뜨거워요.|dog fox|pot hot
@@ -123,7 +122,7 @@ A [dot] is on the pot.|점이 냄비에 있어요.|n|dot>pot
 #2:ot+
 The dog has a [pot].|개는 냄비가 있어요.|n|dog pot
 The [dot] is on the dog.|점이 개한테 있어요.|n|dot>dog
-The log is [hot].|통나무가 뜨거워요.|dog fox|log hot
+The pan is [hot]!|프라이팬이 뜨거워요!|dog fox|pan hot
 #2:ox
 The [fox] is in the box.|여우가 상자 안에 있어요.|n|fox<box
 The [ox] is in the box.|황소도 상자 안에 있어요.|n|ox<box
@@ -139,7 +138,7 @@ The bug is in the [tub].|벌레가 욕조 안에 있어요.|n|bug<tub
 #2:ub+
 The cup is in the [tub].|컵이 욕조 안에 있어요.|n|cup<tub
 The pup can see the [cub].|강아지가 아기 곰을 봐요.|n|pup cub
-The cub can [rub] it.|아기 곰이 그걸 문질러요.|tub pup|cub rub
+I [rub] my leg.|나는 다리를 문질러요.|tub pup|rub leg
 #2:ug
 The [bug] is on the rug.|벌레가 깔개 위에 있어요.|n|bug>rug
 The pup is on the [rug].|강아지도 깔개 위에 있어요.|n|pup>rug
@@ -183,11 +182,11 @@ The ape can [bake].|유인원이 빵을 구워요.|lake game|ape bake
 #3:ame
 My [name] is on the cake.|내 이름이 케이크에 있어요.|n|name>cake
 The ape has a [game].|유인원은 게임이 있어요.|n|ape game
-It is the [same] game!|똑같은 게임이에요!|n|same game
+It is the same [game]!|똑같은 게임이에요!|n|game
 #3:ame+
 I like the [game].|나는 그 게임이 좋아요.|n|game
-The [name] is on the cape.|이름이 망토에 있어요.|n|name>cape
-We like the [same] cake!|우리는 같은 케이크가 좋아요!|n|same cake
+My [name] is on the cap.|내 이름이 모자에 있어요.|n|name>cap
+We like the same [cake]!|우리는 같은 케이크를 좋아해요!|n|cake
 #3:ape
 The [ape] has a cape.|유인원은 망토가 있어요.|n|ape cape
 The [cape] is by the lake.|망토가 호숫가에 있어요.|n|cape lake
@@ -198,20 +197,20 @@ I see a [cape] on the ape.|유인원 위에 망토가 보여요.|n|cape>ape
 The [tape] is on the cake!|테이프가 케이크 위에 있어요!|n|tape>cake
 #3:ike
 I have a [bike].|나는 자전거가 있어요.|n|bike
-I [like] my bike.|나는 내 자전거가 좋아요.|hive nine|like bike
+I like my [bike].|나는 내 자전거가 좋아요.|n|bike
 I go on a [hike].|나는 산길을 걸으러 가요.|n|hike pine
 #3:ike+
 The [bike] is by the pine.|자전거가 소나무 옆에 있어요.|n|bike pine
-I [like] the pine.|나는 소나무가 좋아요.|hive nine|like pine
+I like to [hike].|나는 산길 걷기를 좋아해요.|n|hike
 We go on a [hike]!|우리는 산길을 걸으러 가요!|n|hike
 #3:ine
 I see a [pine].|소나무가 보여요.|n|pine
 I see a [line] by the pine.|소나무 옆에 줄이 보여요.|n|line pine
-I see [nine] bikes!|자전거가 아홉 대 보여요!|like dive|nine bike
+I see [nine] bikes!|자전거 아홉 대가 보여요!|like dive|nine bike*9
 #3:ine+
-The bike is on the [line].|자전거가 줄 위에 있어요.|n|bike>line
+The hen is on the [line].|암탉이 줄 위에 있어요.|n|hen>line
 The hive is on the [pine].|벌집이 소나무에 있어요.|n|hive>pine
-I see [nine] on the line.|줄 위에 숫자 구가 보여요.|like dive|nine>line
+I see [nine] hens!|암탉 아홉 마리가 보여요!|like dive|nine hen*9
 #3:ive
 I see a [hive].|벌집이 보여요.|n|hive
 I see [five] hives!|벌집이 다섯 개 보여요!|like hike|five hive
@@ -230,35 +229,35 @@ The rose is in the [hole]!|장미가 구멍에 빠졌어요!|n|rose<hole
 The rope is on the [pole].|밧줄이 막대에 있어요.|n|rope>pole
 #3:ope
 The mole has a [rope].|두더지는 밧줄이 있어요.|n|mole rope
-I [hope] the mole can see it.|두더지가 그걸 보면 좋겠어요.|hole nose|hope mole
-Nope! It is in the hole!|아니요! 구멍 안에 있어요!|-|nope hole
+I hope it is a [rope].|그게 밧줄이면 좋겠어요.|n|rope
+[Nope]! It is in the hole!|아니요! 구멍 안에 있어요!|hop map|nope hole
 #3:ope+
 The [rope] is in the hole.|밧줄이 구멍 안에 있어요.|n|rope<hole
-I [hope] it is my rope.|내 밧줄이면 좋겠어요.|mole hole|hope rope
-Nope! It is a hose!|아니요! 호스예요!|-|nope hose
+I hope the mole has a [rope].|두더지에게 밧줄이 있으면 좋겠어요.|n|mole rope
+[Nope]! It is a hose!|아니요! 그건 호스예요!|hop map|nope hose
 #3:ose
 I see a [rose].|장미가 보여요.|n|rose
 The rose is on my [nose]!|장미가 내 코 위에 있어요!|n|rose>nose
 The [hose] is on the pole.|호스가 막대에 있어요.|n|hose>pole
 #3:ose+
-The mole has a big [nose].|두더지는 코가 커요.|n|mole nose
+The rose is by my [nose].|장미가 내 코 옆에 있어요.|n|rose nose
 The [rose] is by the hole.|장미가 구멍 옆에 있어요.|n|rose hole
 The mole has a [hose].|두더지는 호스가 있어요.|n|mole hose
 #3:use
-I [use] a cube.|나는 네모 상자를 써요.|cute tube|use cube
-The [muse] has a cube.|뮤즈는 네모 상자가 있어요.|n|muse cube
+I use a [cube].|나는 정육면체를 써요.|cub tub|cube
+The pup has a [cube].|강아지가 정육면체를 가졌어요.|cub tub|pup cube
 The muse is cute!|뮤즈가 귀여워요!|-|muse cute
 #3:use+
-The [muse] is cute.|뮤즈가 귀여워요.|n|muse cute
-The muse can [use] it.|뮤즈가 그걸 써요.|cute cube|muse use
+The [cube] is on the bed.|정육면체가 침대 위에 있어요.|cub tub|cube>bed
+I can use the [cube].|나는 정육면체를 쓸 수 있어요.|cub tub|cube
 Look! A cute cube!|봐요! 귀여운 네모 상자예요!|-|cute cube
 #3:ute
-The muse is [cute].|뮤즈가 귀여워요.|cube tube|muse cute
-It is on [mute].|소리를 껐어요.|cube use|mute
+The [pup] is cute.|강아지가 귀여워요.|cup pop|pup
+I see a cute [cub].|귀여운 아기 곰이 보여요.|cube cab|cub
 The cute muse has a cube.|귀여운 뮤즈는 네모 상자가 있어요.|-|muse cube
 #3:ute+
-I see a [cute] cube.|귀여운 네모 상자가 보여요.|use fuse|cute cube
-It is on [mute].|소리를 껐어요.|cube use|mute cube
+I see a cute [cube].|귀여운 정육면체가 보여요.|cub tub|cube
+The cute [pup] has a cube.|귀여운 강아지가 정육면체를 가졌어요.|cup pop|pup cube
 The cube is cute!|네모 상자가 귀여워요!|-|cube cute
 #4:bl
 I have a [block].|나는 블록이 있어요.|n|block
@@ -279,11 +278,11 @@ I am glad and I [clap].|나는 기뻐서 손뼉을 쳐요.|plum clam|glad clap
 #4:gl
 I have a [glass].|나는 유리잔이 있어요.|bled blue|glass
 I have a [globe].|나는 지구본도 있어요.|bled blue|globe
-I am [glad].|나는 기뻐요.|clam plum|glad
+I am glad! I have a [globe]!|기뻐요! 나는 지구본이 있어요!|n|globe
 #4:gl+
 The [globe] is on the plane.|지구본이 비행기에 있어요.|bled blue|globe>plane
 The plum is in the [glass].|자두가 유리잔 안에 있어요.|bled blue|plum<glass
-The clam is [glad].|조개는 기뻐요.|clock plum|clam glad
+The [glass] is on the plate.|유리컵이 접시 위에 있어요.|n|glass>plate
 #4:pl
 I have a [plum].|나는 자두가 있어요.|n|plum
 The plum is on the [plate].|자두가 접시 위에 있어요.|n|plum>plate
@@ -295,11 +294,11 @@ The clam has a [plum].|조개는 자두가 있어요.|n|clam plum
 #4:cr
 I see a [crab].|게가 보여요.|n|crab
 The crab is on the [crane].|게가 기중기 위에 있어요.|n|crab>crane
-The crane has a [crack].|기중기에 금이 갔어요.|n|crane crack
+The egg has a [crack]!|달걀에 금이 갔어요!|n|egg crack
 #4:cr+
 The [crane] is by the track.|기중기가 길 옆에 있어요.|n|crane track
 The [crab] is on the truck.|게가 트럭에 탔어요.|n|crab>truck
-The truck has a [crack].|트럭에 금이 갔어요.|n|truck crack
+The glass has a [crack]!|유리컵에 금이 갔어요!|n|glass crack
 #4:dr
 I have a [dress].|나는 드레스가 있어요.|n|dress
 I have a [drum].|나는 북도 있어요.|n|drum
@@ -319,18 +318,18 @@ The drum is on the [grass].|북이 풀밭에 있어요.|n|drum grass
 #4:tr
 The [truck] is on the track.|트럭이 길 위에 있어요.|n|truck track
 The [track] is by the grass.|길이 풀밭 옆에 있어요.|n|track grass
-We go on a [trip]!|우리는 여행을 가요!|n|truck trip
+We go on a trip in a [truck]!|우리는 트럭을 타고 여행을 가요!|n|truck
 #4:tr+
 The crab is on the [truck].|게가 트럭에 탔어요.|n|crab>truck
-The truck is on a [trip].|트럭이 여행을 가요.|n|truck trip
-The [track] has a crack.|길에 금이 갔어요.|n|track crack
+I see a big [truck].|커다란 트럭이 보여요.|n|truck
+I see a [track].|기찻길이 보여요.|n|track
 #4:sm
 I [smell] a snack.|나는 간식 냄새를 맡아요.|snake snug|smell snack
 The snake can [smile].|뱀이 웃어요.|snug Swiss|snake smile
 Oh no! I see [smoke]!|어머나! 연기가 보여요!|n|smoke
 #4:sm+
-The snake has a big [smile].|뱀이 활짝 웃어요.|n|snake smile
-The snake can [smell] it.|뱀이 냄새를 맡아요.|snug Swiss|snake smell
+I have a big [smile].|나는 활짝 웃어요.|n|smile
+I [smell] the rose.|나는 장미 냄새를 맡아요.|snake snug|smell rose
 The [smoke] is by the stone.|연기가 돌 옆에 있어요.|n|smoke stone
 #4:st
 I see a big [stone].|큰 돌이 보여요.|n|stone
@@ -339,10 +338,10 @@ I have a [stick].|나는 막대기가 있어요.|n|stick
 #4:st+
 The snake is on a [stone].|뱀이 돌 위에 있어요.|n|snake>stone
 The [stick] is by the snake.|막대기가 뱀 옆에 있어요.|n|stick snake
-The snake can [stop].|뱀이 멈춰요.|snug Swiss|snake stop
+The truck can [stop].|트럭이 멈출 수 있어요.|snake stone|truck stop
 #4:sw
 I can [swim].|나는 수영할 수 있어요.|snake snug|swim
-I have a [Swiss] snack.|나는 스위스 간식이 있어요.|swam stop|swiss snack
+I [swim] in the lake.|나는 호수에서 헤엄쳐요.|snake snug|swim lake
 I can swing!|나는 그네를 탈 수 있어요!|-|swing
 #4:sw+
 The snake can [swim].|뱀이 수영해요.|snug smog|snake swim
@@ -351,11 +350,11 @@ The snake can swing!|뱀이 그네를 타요!|-|snake swing
 #4:sn
 The [snake] has a snack.|뱀은 간식이 있어요.|n|snake snack
 The [snack] is on the stone.|간식이 돌 위에 있어요.|n|snack>stone
-The snake can [snap] it.|뱀이 간식을 딱 부러뜨려요.|snug Swiss|snake snap
+The [snack] is by the snake.|간식이 뱀 옆에 있어요.|n|snack snake
 #4:sn+
 I have a [snack].|나는 간식이 있어요.|n|snack
 The [snake] can smell it.|뱀이 그 냄새를 맡아요.|n|snake smell
-I can [snap] the stick.|나는 막대기를 딱 부러뜨려요.|snug Swiss|snap stick
+I can snap the [stick].|나는 막대기를 딱 부러뜨릴 수 있어요.|n|stick
 #5:ai
 I see the [rain].|비가 와요.|n|rain
 The [snail] is in the rain.|달팽이가 비를 맞아요.|n|snail rain
@@ -379,7 +378,7 @@ The bee is on my [feet]!|꿀벌이 내 발 위에 있어요!|n|bee>feet
 #5:ee+
 The [bee] is on the train.|꿀벌이 기차에 탔어요.|n|bee>train
 The train is by the [tree].|기차가 나무 옆에 있어요.|n|train tree
-The seal has big [feet].|물개는 발이 커요.|n|seal feet
+The clay is on my [feet]!|찰흙이 내 발에 묻었어요!|n|clay>feet
 #5:ea
 I see the [sea].|바다가 보여요.|n|sea
 The [seal] is in the sea.|물개가 바다에 있어요.|n|seal sea
@@ -421,29 +420,29 @@ The crow has [fruit].|까마귀는 과일이 있어요.|n|crow fruit
 The [suit] is on the boat.|양복이 배에 있어요.|n|suit>boat
 The fruit is in the snow!|과일이 눈 속에 있어요!|-|fruit snow
 #5:ch
-I [chat] with the fish.|나는 물고기와 이야기해요.|chin dish|chat fish
+I [chop] the plum.|나는 자두를 썰어요.|chin dish|chop plum
 I can [chop] the peach.|나는 복숭아를 썰어요.|chin dish|chop peach
 The peach is on my [chin].|복숭아가 내 턱에 묻었어요.|n|peach chin
 #5:ch+
-The fish has a [chin].|물고기는 턱이 있어요.|n|fish chin
-The fish can [chat].|물고기가 이야기해요.|peach dish|fish chat
+The snow is on my [chin]!|눈이 내 턱에 묻었어요!|n|snow chin
+I can [chop] the fruit.|나는 과일을 썰 수 있어요.|chin dish|chop fruit
 I [chop] it on the dish.|나는 접시 위에서 썰어요.|chin peach|chop dish
 #5:-ch
 I am at the [beach].|나는 바닷가에 있어요.|n|beach
 I have a [peach].|나는 복숭아가 있어요.|n|peach
-The fish is [rich].|물고기는 부자예요.|chin dish|fish rich
+I eat a [peach].|나는 복숭아를 먹어요.|n|peach
 #5:-ch+
 The [peach] is on the dish.|복숭아가 접시 위에 있어요.|n|peach>dish
 The ship is at the [beach].|큰 배가 바닷가에 있어요.|n|ship beach
-The [rich] fish has cash.|부자 물고기는 돈이 있어요.|teach wish|rich fish
+The crab is on the [beach]!|게가 바닷가에 있어요!|n|crab>beach
 #5:sh
 I see a big [ship].|큰 배가 보여요.|n|ship
 The [shell] is on the ship.|조개껍데기가 배에 있어요.|n|shell>ship
-I like the [shape] of the shell.|나는 조개껍데기 모양이 좋아요.|n|shape shell
+I see a big [shape].|커다란 모양이 보여요.|n|shape
 #5:sh+
 The fish is on the [ship].|물고기가 배에 탔어요.|n|fish>ship
 The [shell] is at the beach.|조개껍데기가 바닷가에 있어요.|n|shell beach
-It has the [shape] of a fish.|물고기 모양이에요.|n|shape fish
+The [shape] is blue.|그 모양은 파란색이에요.|n|shape blue
 #5:-sh
 I see a [fish].|물고기가 보여요.|n|fish
 The fish is in a [dish].|물고기가 그릇 안에 있어요.|n|fish<dish
@@ -459,11 +458,11 @@ The cap is in the [jam]!|모자가 잼에 빠졌어요!|n|cap<jam
 #R2-2
 The [hen] is on the bed.|암탉이 침대 위에 있어요.|n|hen>bed
 The [vet] is by the bed.|수의사가 침대 옆에 있어요.|n|vet bed
-The hen has a big [leg].|암탉은 다리가 커요.|n|hen leg
+The cap is on my [leg]!|모자가 내 다리 위에 있어요!|n|cap>leg
 #R2-3
 The [pig] is in the pit.|돼지가 구덩이 안에 있어요.|n|pig<pit
-The pig can [sip] it.|돼지가 그걸 홀짝 마셔요.|wig six|pig sip
-I see [six] pigs!|돼지가 여섯 마리 보여요!|sit hit|six pig
+I [sip] my milk.|나는 우유를 홀짝 마셔요.|wig pig|sip milk
+I see [six] pigs!|돼지 여섯 마리가 보여요!|sit hit|six pig*6
 #R2-4
 The [fox] is on the log.|여우가 통나무 위에 있어요.|n|fox>log
 The fox can [hop].|여우가 깡충 뛰어요.|ox pot|fox hop
@@ -485,13 +484,13 @@ The mole has a [rose].|두더지가 장미를 가졌어요.|n|mole rose
 The rose is in the [hole]!|장미가 구멍에 빠졌어요!|n|rose<hole
 The mole has a [rope].|두더지는 밧줄이 있어요.|n|mole rope
 #R3-4
-The [muse] is cute.|뮤즈가 귀여워요.|n|muse cute
-The muse can [use] a cube.|뮤즈가 네모 상자를 써요.|cute tube|use cube
-It is on [mute].|소리를 껐어요.|cube use|mute
+I use a [cube].|나는 정육면체를 써요.|cub tub|cube
+The [pup] is cute.|강아지가 귀여워요.|cup pop|pup
+The cute [pup] has a cube.|귀여운 강아지가 정육면체를 가졌어요.|cup pop|pup cube
 #R4-1
 The clam is on a [plate].|조개가 접시 위에 있어요.|n|clam>plate
 The clam has a [block].|조개가 블록을 가졌어요.|n|clam block
-I am [glad].|나는 기뻐요.|clam plum|glad
+I am glad! I have a [plum]!|기뻐요! 나는 자두가 있어요!|n|plum
 #R4-2
 The [crab] is on the grass.|게가 풀밭에 있어요.|n|crab grass
 The crab has a [drum].|게가 북을 가졌어요.|n|crab drum
@@ -511,7 +510,7 @@ The goat has [fruit].|염소는 과일도 있어요.|n|goat fruit
 #R5-3
 The [ship] is at the beach.|큰 배가 바닷가에 있어요.|n|ship beach
 The [fish] is on the ship.|물고기가 배에 탔어요.|n|fish>ship
-I [chat] with the fish.|나는 물고기와 이야기해요.|chin dish|chat fish
+The [shell] is at the beach.|조개껍데기가 바닷가에 있어요.|n|shell beach
 #1:a
 I see an ant.|개미가 보여요.||ant
 I see an apple.|사과가 보여요.||apple
@@ -632,7 +631,7 @@ The rat is in the tent!|쥐가 텐트 안에 있어요!||rat<tent
 I see a zebra.|얼룩말이 보여요.||zebra
 The zebra is in the van.|얼룩말이 승합차 안에 있어요.||zebra van
 The zebra has a yoyo!|얼룩말이 요요를 가졌어요!||zebra yoyo`;
-SENT_TEXT.trim().split('\n').reduce((id, row) => { if (row[0] === '#') { SENT[row.slice(1)] = []; return row.slice(1); } const [t, ko, other, scene] = row.split('|'), m = t.match(/\[(\w+)\]/), b = id.replace(/^R/, '')[0], l = lesson[id.replace('+', '')] || lesson[UNIT_OF[id.replace('+', '')]], nn = other === 'n' ? NOUNNOT[b + TABLE[b].teams[l.team].v] : other; SENT[id].push({ t: t.replace(/[[\]]/g, ''), blank: m ? m[1] : null, cut: m ? t.split(m[0]) : null, ko, other: m ? nn.toLowerCase().split(' ').filter(w => w && w !== m[1].toLowerCase()) : [], scene: scene.split(' ') }); return id; }, '');
+SENT_TEXT.trim().split('\n').reduce((id, row) => { if (row[0] === '#') { SENT[row.slice(1)] = []; return row.slice(1); } const [t, ko, other, scene] = row.split('|'), m = t.match(/\[(\w+)\]/); SENT[id].push({ t: t.replace(/[[\]]/g, ''), blank: m ? m[1] : null, cut: m ? t.split(m[0]) : null, ko, any: other === 'n', other: m && other !== 'n' ? other.toLowerCase().split(' ').filter(w => w && w !== m[1].toLowerCase()) : [], scene: scene.split(' ') }); return id; }, '');
 
 /* 소리 하나의 단어 식구 (책 단어와 새 단어에 더해 단어 만들기에만 쓰는 것) */
 const XTRA = Object.fromEntries('2:ap gap zap|2:at pat|2:ed fed|2:et set bet|2:ig big|2:ip tip rip hip|2:it kit|2:og jog|3:ake wake|4:dr drag|4:gr grip|4:sm smock|5:ai sail nail|5:ay hay say|5:ee feed meet see|5:ea seat meal|5:ow low row'.split('|').map(s => { const [u, ...w] = s.split(' '); return [u, w]; }));

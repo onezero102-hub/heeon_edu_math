@@ -16,51 +16,51 @@ const CONFUSE = ['b d p q', 'm n', 'e i'].map(s => s.split(' ')); // 1권 복습
 const TABLE = {
   2: { train: ['one', 'one', 'two', 'three', 'three'], teams: [
     { v: 'a', pairs: 'am-an ap-at', rows: [
-      'am | ham: jam hat, jam: ram jet, ram: ham rat | / | hide | yam sam | 1-a 1-m',
-      'ap | cap: map cat, map: tap man, tap: cap tub | am / am | feed | nap lap | 2-1',
-      'at | bat: cat bag, cat: rat can, rat: bat ram | ap / am | hide | mat sat | 2-2',
-      'an | can: pan cap, man: can map, pan: man pot | at am / am | feed | ran tan | 2-1'] },
+      'am | ham: jam hat, jam: ram jet, ram: ham rat | / | hide | yam | 1-a 1-m',
+      'ap | cap: map cup, map: tap man, tap: cap top | am / am | feed | nap lap | 2-1',
+      'at | bat: cat bag, cat: rat cut, rat: bat ram | ap / am | hide | mat sat | 2-2',
+      'an | can: pan cap, man: can map, pan: man pen | at am / am | feed | ran tan | 2-1'] },
     { v: 'e', pairs: 'en-an et-at', rows: [
-      'ed | bed: red bag, red: bed rat | an ap / am | hide | ted led | 1-e 1-d',
-      'eg | keg: leg kid, leg: peg lip, peg: keg pen | ed at / am | feed | beg meg | 2-5',
-      'en | hen: ten hat, pen: hen peg, ten: pen tap | eg an / am | hide | men den | 2-4 2-6',
-      'et | pet: wet pen, vet: pet van, wet: vet wing | en ed / ap | feed | net get | 2-3 2-7'] },
+      'ed | bed: red bag, red: bed rat | an ap / am | hide | fed led | 1-e 1-d',
+      'eg | keg: leg kid, leg: peg log, peg: keg pen | ed at / am | feed | beg | 2-5',
+      'en | hen: ten hat, pen: hen pan, ten: pen tap | eg an / am | hide | men den | 2-4 2-6',
+      'et | pet: wet pot, vet: pen van, wet: vet wing | en ed / ap | feed | net get | 2-3 2-7'] },
     { v: 'i', pairs: 'it-et ig-eg', rows: [
-      'ig | dig: pig dog, pig: dig peg | et eg / at | hide | wig fig | 1-i 1-g',
+      'ig | dig: pig dog, pig: dig peg | et eg / at | hide | wig big | 1-i 1-g',
       'ip | lip: sip leg, sip: lip sun | ig en / an | feed | zip dip | 2-9',
-      'it | hit: pit hat, pit: sit pig, sit: hit sip | ip et / ed | hide | fit bit | 2-8 2-10',
+      'it | hit: pit hat, pit: sit pet, sit: hit sip | ip et / ed | hide | fit bit | 2-8 2-10',
       'ix | fix: mix fox, mix: six map, six: fix sit | it ig / eg | feed | | 1-x'] },
     { v: 'o', pairs: 'op-ap ot-at', rows: [
       'og | dog: log dig, log: dog leg | ix ip / en | hide | hog fog | 1-o 1-g',
       'op | hop: top hit, pop: hop pig, top: pop tap | og it / et | feed | mop cop | 2-13',
-      'ot | dot: pot dog, hot: dot hop, pot: hot pop | op ix / ig | hide | not got | 2-3 2-14',
+      'ot | dot: pot dog, hot: dot hat, pot: hot pet | op ix / ig | hide | not got | 2-3 2-14',
       'ox | ox: fox up, box: fox bug, fox: box fix | ot og / ip | feed | | 2-12'] },
     { v: 'u', pairs: 'ug-og up-op', rows: [
-      'ub | cub: tub cup, rub: cub rug, tub: rub ten | ox op / it | hide | sub hub | 1-u 1-b',
-      'ug | bug: hug box, hug: rug hot, rug: bug rub | ub ot / ix | feed | tug dug | 2-17',
+      'ub | cub: tub cup, rub: cub rug, tub: cub ten | ox op / it | hide | sub hub | 1-u 1-b',
+      'ug | bug: hug bag, hug: rug hot, rug: bug rub | ub ot / ix | feed | tug dug | 2-17',
       'un | run: sun rug, sun: run six | ug ox / og | hide | bun fun | 2-4 2-17',
-      'up | up: pup ox, cup: pup cub, pup: cup pop | un ub / op | feed | | 2-14 2-19'] }] },
+      'up | up: pup ox, cup: pup cap, pup: cup pop | un ub / op | feed | | 2-14 2-19'] }] },
   3: { train: ['two', 'two', 'two', 'two'], intro: true, teams: [
     { v: 'a', pairs: 'ape-ake', rows: [
-      'ake | bake: cake bat, cake: lake cat, lake: bake lip | / | hide | make take | 3-0 R2-1',
-      'ame | game: same ham, name: same nut, same: name sun | / | feed | came tame | 3-0 R2-1',
+      'ake | bake: lake bat, cake: lake cat, lake: bake lip | / | hide | make take | 3-0 R2-1',
+      'ame | game: name ham, name: game nut, same: name sun | / | feed | came | 3-0 R2-1',
       'ape | ape: cape ant, cape: tape cap, tape: cape tap | / | hide | | 3-0 R2-1'] },
     { v: 'i', pairs: 'ike-ake', rows: [
-      'ike | bike: hike bat, hike: like hit, like: bike lip | / | hide | mike | 3-0 R2-3',
-      'ine | line: nine log, nine: pine nut, pine: line pin | / | feed | mine fine | 3-0 R2-3',
+      'ike | bike: hike bat, hike: bike hit, like: bike lip | / | hide | mike | 3-0 R2-3',
+      'ine | line: nine lip, nine: pine nut, pine: line pin | / | feed | mine fine | 3-0 R2-3',
       'ive | dive: hive dig, five: dive fix, hive: five hit | / | hide | | 3-0 R2-3'] },
     { v: 'o', pairs: 'ole-ike ope-ape', rows: [
-      'ole | hole: mole hot, mole: pole mix, pole: hole pot | / | hide | role | 3-0 R2-4',
-      'ope | hope: rope hop, nope: hope nut, rope: nope rug | / | feed | cope mope | 3-0 R2-4',
+      'ole | hole: mole hot, mole: pole mix, pole: hole pot | / | hide | | 3-0 R2-4',
+      'ope | hope: rope hop, nope: rope nut, rope: nope hop | / | feed | cope | 3-0 R2-4',
       'ose | hose: nose hot, nose: rose nut, rose: hose run | / | hide | pose | 3-0 R2-4'] },
     { v: 'u', pairs: 'use-ose ute-use', rows: [
       'use | use: muse up, muse: use mug | / | hide | fuse | 3-0 R2-5',
       'ute | cute: mute cut, mute: cute mix | / | feed | | 3-0 R2-5'] }] },
   4: { train: ['front', 'front', 'front'], teams: [
     { v: 'l', pairs: 'bl-pl cl-gl', rows: [
-      'bl | black: block bag, block: black box | / | hide | blot bled | 2-15 2-3',
+      'bl | black: block bag, block: black bus | / | hide | bled | 2-15 2-3',
       'cl | clam: clap ham, clap: clam cap, clock: clap cup | / | feed | clip club | 2-2 2-1',
-      'gl | glad: glass bag, glass: glad game, globe: glass rope | / | hide | glum glide | 2-4 3-8',
+      'gl | glad: glass bag, glass: globe grass, globe: glass rope | / | hide | glide | 2-4 3-8',
       'pl | plum: plane mug, plane: plum pan, plate: plane pet | / | feed | plan plug | 2-19 3-1'] },
     { v: 'r', pairs: 'gr-gl cr-cl', rows: [
       'cr | crab: crack cap, crack: crane cat, crane: crab can | / | hide | crib crop | 2-4 3-1',
@@ -69,29 +69,33 @@ const TABLE = {
       'tr | trip: track lip, track: truck tap, truck: track tub | / | feed | trap trim | 2-10'] },
     { v: 's', pairs: 'sm-sn st-sw', rows: [
       'sm | smell: smile sun, smile: smoke six, smoke: smell rope | / | hide | smog smug | 2-7 3-8',
-      'st | stop: stone top, stick: stone sit, stone: stick nose | / | feed | step stem | 2-14 3-8',
-      'sw | swim: swiss sit, swiss: swim sun | / | hide | swam swell | 2-11',
-      'sn | snap: snack cap, snack: snap black, snake: snack lake | / | feed | snip snug | 2-2 3-1'] }] },
+      'st | stop: stick top, stick: stone sit, stone: stick nose | / | feed | step stem | 2-14 3-8',
+      'sw | swim: swing sit, swiss: swim sun | / | hide | swam swell | 2-11',
+      'sn | snap: snack cap, snack: snake black, snake: snack lake | / | feed | snip snug | 2-2 3-1'] }] },
   5: { train: ['mid', 'mid', 'mid'], teams: [
     { v: 'ai', pairs: 'ai-ee ay-ea', rows: [
-      'ai | rain: train run, snail: rain snap, train: rain trip | / | hide | mail rail | 3-1',
+      'ai | rain: train run, snail: rain snake, train: rain truck | / | hide | mail rail | 3-1',
       'ay | clay: gray clap, gray: tray grass, tray: clay truck | / | feed | day may | 5-1',
       'ee | bee: tree bed, feet: bee fan, tree: feet truck | / | hide | seed keep | 2-5',
       'ea | eat: seal ant, sea: eat sun, seal: sea six | / | feed | tea meat | 5-3'] },
     { v: 'oa', pairs: 'oa-ue ow-ui', rows: [
       'oa | boat: coat bat, coat: boat cat, goat: coat gift | / | hide | soap road | 3-8',
-      'ow | blow: snow black, crow: blow crab, snow: crow snap | / | feed | slow grow | 5-5',
-      'ue | blue: glue black, glue: blue glass | / | hide | clue true | 3-11',
+      'ow | blow: snow black, crow: blow crab, snow: crow snake | / | feed | slow grow | 5-5',
+      'ue | blue: glue black, glue: blue grass | / | hide | clue true | 3-11',
       'ui | suit: fruit sit, fruit: suit fox | / | feed | | 5-7'] },
     { v: 'ch', pairs: 'ch-sh -ch--sh', rows: [
-      'ch | chat: chin cat, chin: chop pin, chop: chat top | / | hide | chip check | 1-c 1-h',
+      'ch | chat: chin cat, chin: chop pin, chop: chin top | / | hide | chip check | 1-c 1-h',
       '-ch | rich: beach rug, beach: peach bed, peach: beach pig | / | feed | much teach | 5-9',
       'sh | ship: shell lip, shape: ship cape, shell: shape sun | / | hide | shop shut | 1-s 1-h',
       '-sh | dish: fish dig, fish: dish fan, trash: fish truck | / | feed | wish cash | 5-11'] }] }
 };
+/* 그림 하나로 뜻이 안 전해지는 단어: 그림 고르기에 정답으로도 보기로도 내지 않고 듣고 찾기, 단어 만들기에만 쓴다 */
+const NOPIC = 'hope use muse cute mute swiss chat rich like same glad trip snap'.split(' ');
+/* 2권: 가운데 모음만 바꾸어 만들기 (하루 하나) */
+const VSWAP = Object.fromEntries('rim>ram hum>ham cup>cap mop>map top>tap nip>nap lip>lap cut>cat but>bat met>mat sit>sat pen>pan men>man run>ran ten>tan bad>bed rid>red lid>led log>leg pig>peg big>beg pan>pen man>men tan>ten pat>pet vat>vet not>net got>get dog>dig peg>pig wag>wig bag>big lap>lip sap>sip zap>zip hat>hit set>sit pet>pit bat>bit fat>fit fox>fix dig>dog leg>log hug>hog fig>fog hip>hop tap>top map>mop cap>cop hat>hot pet>pot net>not get>got fix>fox cab>cub tab>tub bag>bug hog>hug rag>rug tag>tug dig>dug ran>run ban>bun fan>fun cap>cup pop>pup'.split(' ').map(s => s.split('>').reverse()));
 const TEAM1 = ['abcdefg', 'hijklmn', 'opqrst', 'uvwxyz'];
 /* 어느 단어? 새 단어: 끝소리가 같은 단어, 첫소리가 같은 단어 */
-const NEU = Object.fromEntries(`yam ham yak|sam jam sum|nap map nip|lap cap lip|mat cat met|sat rat sit|ran can run|tan pan ten|ted bed tad|led red lad|beg leg big|meg peg mug|men hen man|den ten din|net pet not|get wet got|wig pig wag|fig dig fog|zip lip zap|dip sip dig|fit sit fat|bit hit bat
+const NEU = Object.fromEntries(`fed bed fad|big pig bag|yam ham yak|sam jam sum|nap map nip|lap cap lip|mat cat met|sat rat sit|ran can run|tan pan ten|ted bed tad|led red lad|beg leg big|meg peg mug|men hen man|den ten din|net pet not|get wet got|wig pig wag|fig dig fog|zip lip zap|dip sip dig|fit sit fat|bit hit bat
 hog dog hug|fog log fig|mop top map|cop pop cap|not hot net|got pot get|sub tub sob|hub cub hot|tug bug tag|dug rug dig|bun sun bin|fun run fan|make lake map|take bake tap|came game cap|tame same tap|mike bike make|mine nine mix|fine line fin|role pole rod|cope hope cop|mope rope mop|pose nose pole|fuse muse fun
 blot hot block|bled red black|clip lip clap|club tub clock|glum gum glad|glide ride glass|plan pan plum|plug bug plane|crib rib crab|crop top crack|drop hop drum|drip lip dress|grab crab grass|grin pin grill|trap cap trip|trim him track|smog dog smile|smug hug smoke|step pep stick|stem hem stone|swam ham swim|swell smell swim|snip lip snap|snug bug snack
 mail snail man|rail mail run|day tray dad|may clay map|seed feed sit|keep deep kit|tea sea ten|meat eat man|soap goat sun|road toad red|slow snow slip|grow crow grass|clue glue clock|true blue trip|chip lip chat|check neck chin|much such mud|teach beach ten|shop chop ship|shut cut shell|wish fish wig|cash trash cat`.split(/[|\n]/).map(s => { const [w, ...o] = s.split(' '); return [w, o]; }));
