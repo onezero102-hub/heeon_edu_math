@@ -41,12 +41,11 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 .world::-webkit-scrollbar, .scroll::-webkit-scrollbar { display: none; }
 .land { position: relative; background: var(--bg); overflow: hidden; }
 .land > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.doors { flex: 1; min-height: 0; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr)); gap: 18px; }
-.door { grid-column: span 2; min-width: 0; min-height: 0; background: var(--bg); border-radius: 36px; box-shadow: 0 8px 0 var(--ledge); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 14px 16px; overflow: hidden; } .door:nth-child(n+4) { grid-column: span 3; }
-.door:active { transform: translateY(5px); box-shadow: none; }
-.no { display: flex; align-items: center; gap: 12px; font-size: clamp(20px, 3.4vmin, 30px); font-weight: 900; letter-spacing: -.03em; white-space: nowrap; } .no b { width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--main); color: #fff; display: grid; place-items: center; }
-.gang { flex: 1; min-height: 0; width: 100%; display: flex; justify-content: center; gap: 4%; padding: 8px 0; } .gang svg { height: 100%; min-width: 0; max-width: 30%; }
-.cnt { background: #fff; border-radius: 16px; padding: 4px 16px; font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.doors { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / repeat(5, minmax(0, 1fr)); gap: clamp(10px, 1.6vw, 20px); }
+.door { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.cover { flex: 0 1 auto; min-height: 0; max-width: 100%; aspect-ratio: 380 / 483; border-radius: 18px; overflow: hidden; background: var(--bg); box-shadow: 0 8px 0 var(--main); } .cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.door:active .cover { transform: translateY(5px); box-shadow: 0 3px 0 var(--main); }
+.cnt { flex: none; background: #fff; border-radius: 16px; padding: 4px 16px; font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dock.flat { position: static; margin-top: 20px; }
 .spot { position: absolute; translate: -50% -56%; width: var(--w); }
 .spot svg, .friend svg { display: block; width: 100%; overflow: visible; }
@@ -145,7 +144,7 @@ canvas, .board { background: #fff; border-radius: 34px; touch-action: none; }
   .room { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); } .friend { flex-direction: row; } .friend > button:first-child { width: min(36%, 22vh); }
   .tv:not(.solo) { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); } .tv:not(.solo) .screen { container-type: inline-size; } .tv:not(.solo) .frame { width: 100%; }
   .toys { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .doors { grid-template: repeat(5, minmax(0, 1fr)) / minmax(0, 1fr); gap: 13px; } .door, .door:nth-child(n+4) { grid-column: auto; flex-direction: row; gap: 10px; padding: 8px 14px; } .no { flex: 0 0 39%; gap: 8px; } .gang { width: auto; align-self: stretch; } .gang svg { flex: 1 1 0; height: 100%; }
+  .doors { grid-template: repeat(2, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr)); } .door { grid-column: span 2; } .door:nth-child(n+4) { grid-column: span 3; }
 }
 @media (max-width: 560px) {
   .dock { gap: 9px; } .dock .big { padding: 0 16px; min-height: 56px; font-size: 18px; } .cnt { font-size: 15px; padding: 4px 10px; }
@@ -157,7 +156,7 @@ canvas, .board { background: #fff; border-radius: 34px; touch-action: none; }
   #top { height: 44px; inset-block-start: 8px; } .round { width: 44px; height: 44px; } .pad { padding-top: 58px; padding-bottom: 10px; }
   .step.v img { inset-block-end: 34px; height: calc(100% - 34px); } .step.v { padding-bottom: 5px; } .steps { gap: 11px; } .big { min-height: 48px; } .friend { gap: 8px; }
   .say { position: absolute; z-index: 6; top: 8px; padding: 7px 18px; } .play { margin-top: 0; } #mid .dot { display: none; }
-  .dock .big { min-height: 52px; } .dock { bottom: 8px; } #mid .jump { padding: 2px; } #mid .jump button { width: 42px; height: 42px; } .dock.flat { margin-top: 10px; } .doors { gap: 11px; } .door { padding: 6px 12px; border-radius: 24px; } .cnt { font-size: 14px; padding: 2px 12px; } .gang { padding: 3px 0; } .card > svg { width: 24%; } .card { padding: 14px 20px 20px; }
+  .dock .big { min-height: 52px; } .dock { bottom: 8px; } #mid .jump { padding: 2px; } #mid .jump button { width: 42px; height: 42px; } .dock.flat { margin-top: 10px; } .door { gap: 11px; } .cnt { font-size: 14px; padding: 2px 12px; } .card > svg { width: 24%; } .card { padding: 14px 20px 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .dance, .spot .go, .confetti { animation: none !important; } .confetti { display: none; } }
 </style>
@@ -286,8 +285,8 @@ const tabs = (b, fn) => { const j = el('div', 'jump'); for (let k = 1; k <= 5; k
 function books() { // 첫 화면: 권 고르기
   screen('', null); const cur = UNITS[at], g = el('div', 'doors'), dock = el('div', 'dock flat');
   for (let b = 1; b <= 5; b++) {
-    const us = book(b), n = us.filter(awake).length, i = b === cur.b ? Math.min(us.indexOf(cur), us.length - 3) : 0;
-    const d = btn('door', `<span class="no"><b>${b}</b>${NAMES[b]}</span><span class="gang">${us.slice(i, i + 3).map(u => pal(u, true)).join('')}</span><span class="cnt">⭐ ${n} / ${us.length}</span>`, () => { speak(`${b}권, ${NAMES[b]}`); world(b); }); d.dataset.book = b; g.append(d);
+    const us = book(b), n = us.filter(awake).length;
+    const d = btn('door', `<span class="cover"><img src="covers/book${b}.jpg" alt="슈퍼 매직 파닉스 ${b}권 ${NAMES[b]}"></span><span class="cnt">⭐ ${n} / ${us.length}</span>`, () => { speak(`${b}권, ${NAMES[b]}`); world(b); }); d.dataset.book = b; g.append(d);
   }
   dock.append(btn('big', `이어서 하기 ${cur.label}`, () => room(cur)), btn('big white', `${TOY}<span>놀이방</span>`, () => toys())); view.append(g, dock);
 }
