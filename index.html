@@ -722,7 +722,8 @@ body[data-theme="stats"] .bg-scene .sc-stats { opacity: 1; }
 }
 .tf-cell:active { transform: scale(0.9); }
 .tf-token {
-  width: 82%;
+  position: relative;
+  width: 84%;
   height: auto;
   aspect-ratio: 1 / 1;
   flex-shrink: 0;
@@ -732,42 +733,52 @@ body[data-theme="stats"] .bg-scene .sc-stats { opacity: 1; }
   justify-content: center;
   font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; font-weight: 800; letter-spacing: -0.02em;
   color: #FFFFFF;
-  font-size: clamp(13px, 2.8vmin, 22px);
+  font-size: clamp(14px, 3vmin, 23px);
   line-height: 1;
-  box-shadow: inset 0 -3px 0 rgba(0,0,0,0.18);
+  box-shadow: none;
 }
-.tf-token.a {
-  background-color: var(--part-a);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='M16,27 Q21,21 26,27' fill='none' stroke='%23FFFFFF' stroke-width='3.8' stroke-linecap='round'/%3E%3Cpath d='M34,27 Q39,21 44,27' fill='none' stroke='%23FFFFFF' stroke-width='3.8' stroke-linecap='round'/%3E%3Cpath d='M21,36 Q30,45 39,36' fill='none' stroke='%23FFFFFF' stroke-width='3.8' stroke-linecap='round'/%3E%3C/svg%3E");
-  background-size: 92% 92%;
-  background-position: center;
-  background-repeat: no-repeat;
+.tf-token .tf-shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: block;
 }
-.tf-token.b {
-  background-color: var(--part-b);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Ccircle cx='21' cy='26' r='6.5' fill='%23FFFFFF'/%3E%3Ccircle cx='39' cy='26' r='6.5' fill='%23FFFFFF'/%3E%3Ccircle cx='22' cy='26' r='3.3' fill='%2314171F'/%3E%3Ccircle cx='38' cy='26' r='3.3' fill='%2314171F'/%3E%3Cpath d='M24,39 Q30,43 36,39' fill='none' stroke='%23FFFFFF' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E");
-  background-size: 92% 92%;
-  background-position: center;
-  background-repeat: no-repeat;
+.tf-token .tf-num {
+  position: relative;
+  z-index: 2;
+  color: #FFFFFF;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.22);
 }
+.tf-token.shape-tri .tf-num { padding-top: 18%; }
+.tf-token.shape-arch .tf-num { padding-top: 8%; }
+.tf-token.shape-tulip .tf-num { padding-top: 10%; }
+.tf-token.a { background: transparent; color: #FFFFFF; }
+.tf-token.b { background: transparent; color: #FFFFFF; }
 .tf-token.shape-sq { border-radius: 24%; }
 .tf-token.mystery {
   background: transparent;
   border: 2.5px dashed var(--part-b);
+  border-radius: 28%;
   color: var(--part-b);
   box-shadow: none;
 }
+.tf-token.mystery .tf-num { color: var(--part-b); text-shadow: none; }
 .tf-token.mystery.revealed {
-  background-color: var(--ok);
-  background-image: none;
+  background: var(--ok);
   border: none;
+  border-radius: 50%;
   color: #FFFFFF;
   animation: popIn 0.25s ease;
 }
-.tf-token.crossed {
-  background-image: none !important;
+.tf-token.mystery.revealed .tf-num { color: #FFFFFF; }
+.tf-token.counted {
+  outline: none;
+  transform: scale(1.07);
+  filter: drop-shadow(0 0 3px #FFE84D) drop-shadow(0 0 2px #C9AD00);
 }
-.tf-token.counted { outline: 3px solid var(--whole); }
+.tf-token.crossed { opacity: 0.42; }
 
 /* Hundred Board - STRICT 1:1 */
 .hundred-wrap {
@@ -2272,6 +2283,20 @@ body[data-theme="stats"] .bg-scene .sc-stats { opacity: 1; }
   }
 
   // Visual builders
+  // Reference #2 Check-in geometric silhouettes (ALL 9 unique shapes, NO faces, Guilty excluded!)
+  const TF_SHAPES = {
+    circle: `<circle cx="50" cy="50" r="46" fill="CURRENT"/>`,
+    clover: `<path d="M50,24 C36,2 2,8 20,38 C22,42 22,58 20,62 C2,92 36,98 50,76 C64,98 98,92 80,62 C78,58 78,42 80,38 C98,8 64,2 50,24 Z" fill="CURRENT"/>`,
+    peanut: `<rect x="8" y="6" width="84" height="48" rx="22" fill="CURRENT"/><rect x="8" y="46" width="84" height="48" rx="22" fill="CURRENT"/>`,
+    tulip: `<path d="M10,28 A14,18 0 0,1 36,22 A15,20 0 0,1 64,22 A14,18 0 0,1 90,28 L90,62 C90,84 74,94 50,94 C26,94 10,84 10,62 Z" fill="CURRENT"/>`,
+    arch: `<path d="M8,64 C8,22 24,6 50,6 C76,6 92,22 92,64 L92,76 C92,88 84,94 72,94 L28,94 C16,94 8,88 8,76 Z" fill="CURRENT"/>`,
+    hex: `<path d="M43,10 Q50,6 57,10 L87,28 Q94,32 94,40 L94,60 Q94,68 87,72 L57,90 Q50,94 43,90 L13,72 Q6,68 6,60 L6,40 Q6,32 13,28 Z" fill="CURRENT"/>`,
+    tri: `<path d="M44,12 Q50,2 56,12 L92,78 Q98,90 85,90 L15,90 Q2,90 8,78 Z" fill="CURRENT"/>`,
+    rrect: `<rect x="7" y="7" width="86" height="86" rx="18" fill="CURRENT"/>`,
+    wave3: `<rect x="10" y="6" width="80" height="32" rx="16" fill="CURRENT"/><rect x="10" y="34" width="80" height="32" rx="16" fill="CURRENT"/><rect x="10" y="62" width="80" height="32" rx="16" fill="CURRENT"/>`
+  };
+  const TF_SHAPE_KEYS = Object.keys(TF_SHAPES);
+
   function buildTenFrame(items, onTap) {
     const fr = document.createElement('div');
     fr.className = 'ten-frame';
@@ -2279,9 +2304,15 @@ body[data-theme="stats"] .bg-scene .sc-stats { opacity: 1; }
       const c = document.createElement('button');
       c.type = 'button'; c.className = 'tf-cell';
       if (items[i]) {
+        const it = items[i];
         const t = document.createElement('span');
-        t.className = 'tf-token ' + items[i].cls;
-        if (items[i].mystery) t.textContent = '?';
+        t.className = 'tf-token ' + it.cls + (it.shape ? ' shape-' + it.shape : '');
+        if (!it.mystery && it.shape && TF_SHAPES[it.shape]) {
+          const fill = it.cls.includes('a') ? 'var(--part-a)' : 'var(--part-b)';
+          t.innerHTML = `<svg class="tf-shape" viewBox="0 0 100 100" aria-hidden="true">${TF_SHAPES[it.shape].replaceAll('CURRENT', fill)}</svg><span class="tf-num"></span>`;
+        } else {
+          t.innerHTML = `<span class="tf-num">${it.mystery ? '?' : ''}</span>`;
+        }
         c.appendChild(t);
         c.addEventListener('click', () => onTap(t));
       }
@@ -2295,11 +2326,14 @@ body[data-theme="stats"] .bg-scene .sc-stats { opacity: 1; }
     let count = 0;
     if (q.visual === 'ten' || q.visual === 'double-ten') {
       const slots = new Array(q.visual === 'ten' ? 10 : 20).fill(null);
-      for (let i = 0; i < q.a; i++) slots[i] = { cls: 'a', mystery: false };
+      const shapeA = pick(TF_SHAPE_KEYS);
+      const shapeB = pick(TF_SHAPE_KEYS.filter(k => k !== shapeA));
+      for (let i = 0; i < q.a; i++) slots[i] = { cls: 'a', shape: shapeA, mystery: false };
       for (let i = 0; i < q.b; i++) {
         if (q.a + i < slots.length) {
           slots[q.a + i] = {
-            cls: q.isSub ? 'a crossed' : (q.kind === 'decompose' ? 'mystery shape-sq' : 'b shape-sq'),
+            cls: q.isSub ? 'a crossed' : (q.kind === 'decompose' ? 'mystery shape-sq' : 'b'),
+            shape: q.isSub ? shapeA : shapeB,
             mystery: q.kind === 'decompose' && !q.isSub
           };
         }
@@ -2308,7 +2342,10 @@ body[data-theme="stats"] .bg-scene .sc-stats { opacity: 1; }
       wrap.className = 'ten-frames-wrap' + (q.visual === 'double-ten' ? ' double' : '');
       const tapFn = (tok) => {
         if (tok.classList.contains('mystery') && !tok.classList.contains('revealed')) { playPitch(5); return; }
-        count++; tok.classList.add('counted'); tok.textContent = count; playPitch(count);
+        count++; tok.classList.add('counted');
+        const numEl = tok.querySelector('.tf-num');
+        if (numEl) numEl.textContent = count; else tok.textContent = count;
+        playPitch(count);
       };
       wrap.appendChild(buildTenFrame(slots.slice(0, 10), tapFn));
       if (q.visual === 'double-ten') wrap.appendChild(buildTenFrame(slots.slice(10, 20), tapFn));
@@ -2449,7 +2486,10 @@ body[data-theme="stats"] .bg-scene .sc-stats { opacity: 1; }
           if (sl) { sl.classList.add('solved'); sl.querySelector('span').textContent = addQ.answer.toLocaleString(); }
           addVisual.querySelectorAll('.tf-token.mystery,.hb-cell.mystery,.th-tile.mystery,.th-tile.half-am').forEach(el => {
             el.classList.add('revealed');
-            if (el.classList.contains('tf-token')) el.textContent = '✓';
+            if (el.classList.contains('tf-token')) {
+              const nm = el.querySelector('.tf-num');
+              if (nm) nm.textContent = '✓'; else el.textContent = '✓';
+            }
             if (el.classList.contains('half-am')) el.textContent = '50|50';
           });
           const lg = document.getElementById('addLegB');
