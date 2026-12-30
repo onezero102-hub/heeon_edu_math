@@ -780,35 +780,38 @@ body[data-theme="stats"] .bg-scene .sc-stats { opacity: 1; }
 }
 .tf-token.crossed { opacity: 0.42; }
 
-/* Hundred Board - STRICT 1:1 */
+/* Hundred Board - STRICT 1:1, NEVER clips on mobile landscape! */
 .hundred-wrap {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   width: 100%;
   height: 100%;
   min-height: 0;
   min-width: 0;
+  overflow: hidden;
+  padding: 2px;
 }
 .hundred-board {
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
   grid-template-rows: repeat(10, minmax(0, 1fr));
-  gap: 1.5px;
+  gap: 2px;
   padding: 4px;
   background: var(--surface);
   border: 2.5px solid var(--frame-line);
-  border-radius: 10px;
-  height: 100%;
-  width: auto;
-  max-width: 100%;
-  max-height: 240px;
+  border-radius: 12px;
+  width: min(100%, 248px);
+  max-height: calc(100% - 36px);
   aspect-ratio: 1 / 1;
-  flex-shrink: 1;
+  flex: 0 1 auto;
+  overflow: hidden;
 }
 .hb-cell {
-  aspect-ratio: 1 / 1;
+  width: 100%;
+  height: 100%;
   min-width: 0;
   min-height: 0;
   border-radius: 24%;
@@ -816,6 +819,14 @@ body[data-theme="stats"] .bg-scene .sc-stats { opacity: 1; }
   border: 1px solid rgba(130, 150, 180, 0.25);
   cursor: pointer;
   padding: 0;
+}
+@media (max-height: 460px) {
+  .hundred-board { width: min(100%, 172px); max-height: calc(100% - 30px); }
+}
+html.force-landscape .hundred-board,
+html.force-landscape-ccw .hundred-board {
+  width: min(100%, 188px);
+  max-height: calc(100% - 32px);
 }
 .hb-cell.a { background: var(--part-a); }
 .hb-cell.b { background: var(--part-b); }
@@ -2363,7 +2374,9 @@ body[data-theme="stats"] .bg-scene .sc-stats { opacity: 1; }
       }
       wrap.appendChild(board);
       const leg = document.createElement('div'); leg.className = 'legend-row';
-      leg.style.flexDirection = 'column';
+      leg.style.flexDirection = 'row';
+      leg.style.flexShrink = '0';
+      leg.style.gap = '10px';
       leg.innerHTML = `<span class="legend-pill"><span class="legend-swatch a"></span>${q.a}</span><span class="legend-pill"><span class="legend-swatch ${q.kind === 'decompose' ? 'm' : 'b'}"></span><span id="addLegB">${q.kind === 'decompose' ? '?' : q.b}</span></span>`;
       wrap.appendChild(leg);
       stage.appendChild(wrap);
