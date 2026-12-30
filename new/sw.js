@@ -1,4 +1,4 @@
-const CACHE = "nf-v1", FILES = ["./", "./index.html", "./app.css", "./app.js", "./manifest.json", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
+const CACHE = "nf-v2", FILES = ["./", "./index.html", "./app.css", "./curriculum.js", "./engine.js", "./draw.js", "./activities.js", "./mission.js", "./games.js", "./app.js", "./manifest.json", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); });
 // Other apps share this origin: only ever remove our own old caches.
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith("nf-") && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));

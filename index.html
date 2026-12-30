@@ -830,6 +830,7 @@ html.force-landscape-ccw .hundred-board {
 }
 .hb-cell.a { background: var(--part-a); }
 .hb-cell.b { background: var(--part-b); }
+.hb-cell.gone, .legend-swatch.gone { background: #E9E4DF; }
 .hb-cell.mystery { background: var(--part-b-soft); border: 1px dashed var(--part-b); }
 .hb-cell.mystery.revealed { background: var(--ok); border: 1px solid var(--ok-ledge); }
 
@@ -1531,6 +1532,8 @@ html.force-landscape-ccw .hundred-board {
   100% { transform: translateY(105vh) rotate(600deg); opacity: 0; }
 }
 </style>
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="play.css">
 </head>
 <body data-theme="home">
 <div class="bg-scene" aria-hidden="true">
@@ -1581,24 +1584,22 @@ html.force-landscape-ccw .hundred-board {
 </div>
 <div class="stage" id="stage">
   <header class="topbar">
-    <button type="button" class="home-btn hidden" id="homeBtn">홈</button>
-    <span class="home-title-pill" id="homeBrand">톡톡 수 놀이</span>
-    <nav class="tabs-scroll" id="groupTabs" aria-label="세부 놀이" style="display:none;"></nav>
-    <div class="top-tools">
-      <button type="button" class="icon-btn" id="rotateBtn" aria-label="화면 회전">🔄</button>
-      <button type="button" class="icon-btn" id="soundBtn" aria-label="소리 켜기/끄기">🔊</button>
-    </div>
+    <button type="button" class="round-btn" id="homeBtn" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="top-title" id="topTitle">톡톡 수 놀이</div>
+    <div class="round-bar" id="roundBar" role="progressbar" aria-label="푼 문제" aria-valuemin="0" aria-valuemax="5"></div>
+    <div class="top-pills" id="topPills"></div>
+    <button type="button" class="round-btn" id="soundBtn" aria-label="소리 켜기/끄기"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="on" d="M15.5 9a4.2 4.2 0 010 6M18 6.5a8 8 0 010 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
   </header>
 
   <!-- HOME: Suntera / Headspace inspired 4-card flat character poster (aspect-ratio safe!) -->
   <section class="view active" id="view-home">
+    <div class="hero" id="hero"></div>
     <div class="home-grid">
       <button type="button" class="home-card c-num" data-group="num">
         <div class="hc-body" aria-hidden="true">
           <svg class="hc-cloud-top" viewBox="0 0 240 100" preserveAspectRatio="none"><path d="M0,100 L0,58 C12,26 42,24 58,46 C72,6 108,4 120,30 C132,4 168,6 182,46 C198,24 228,26 240,58 L240,100 Z" fill="#FF511C"/></svg>
           <div class="hc-cloud-fill"></div>
         </div>
-        <div class="hc-top"><span class="hc-brand">01</span><span class="hc-dot">+</span></div>
         <div class="hc-face-stage" aria-hidden="true">
           <svg class="hc-face" viewBox="0 0 200 130" preserveAspectRatio="xMidYMid meet">
             <!-- Big joyful eyes -->
@@ -1613,13 +1614,12 @@ html.force-landscape-ccw .hundred-board {
         </div>
         <div class="hc-bottom">
           <span class="hc-title">수 놀이</span>
-          <div class="hc-pills"><span class="hc-pill pop">더하기</span><span class="hc-pill">빼기</span><span class="hc-pill">구구단</span><span class="hc-pill">나누기</span></div>
+          <div class="hc-prog" id="prog-num"></div>
         </div>
       </button>
 
       <button type="button" class="home-card c-geo" data-group="geo">
         <div class="hc-body" aria-hidden="true"></div>
-        <div class="hc-top"><span class="hc-brand">02</span><span class="hc-dot">▲</span></div>
         <div class="hc-face-stage" aria-hidden="true">
           <svg class="hc-face" viewBox="0 0 200 155" preserveAspectRatio="xMidYMid meet">
             <!-- Cute sweatband -->
@@ -1637,13 +1637,12 @@ html.force-landscape-ccw .hundred-board {
         </div>
         <div class="hc-bottom">
           <span class="hc-title">도형 놀이</span>
-          <div class="hc-pills"><span class="hc-pill pop">칠교</span><span class="hc-pill">입체도형</span><span class="hc-pill">규칙 찾기</span></div>
+          <div class="hc-prog" id="prog-geo"></div>
         </div>
       </button>
 
       <button type="button" class="home-card c-life" data-group="life">
         <div class="hc-body" aria-hidden="true"></div>
-        <div class="hc-top"><span class="hc-brand">03</span><span class="hc-dot">●</span></div>
         <div class="hc-face-stage" aria-hidden="true">
           <svg class="hc-face" viewBox="0 0 200 135" preserveAspectRatio="xMidYMid meet">
             <!-- Playful tilted smile eyes -->
@@ -1658,13 +1657,12 @@ html.force-landscape-ccw .hundred-board {
         </div>
         <div class="hc-bottom">
           <span class="hc-title">생활 수학</span>
-          <div class="hc-pills"><span class="hc-pill pop">시계</span><span class="hc-pill">돈</span><span class="hc-pill">길이</span><span class="hc-pill">분수</span></div>
+          <div class="hc-prog" id="prog-life"></div>
         </div>
       </button>
 
       <button type="button" class="home-card c-sci" data-group="stats">
         <div class="hc-body" aria-hidden="true"></div>
-        <div class="hc-top"><span class="hc-brand">04</span><span class="hc-dot">★</span></div>
         <div class="hc-face-stage" aria-hidden="true">
           <svg class="hc-face" viewBox="0 0 200 135" preserveAspectRatio="xMidYMid meet">
             <!-- Happy winking squint eyes (Headspace chill vibe!) -->
@@ -1679,10 +1677,16 @@ html.force-landscape-ccw .hundred-board {
         </div>
         <div class="hc-bottom">
           <span class="hc-title">내 기록</span>
-          <div class="hc-pills"><span class="hc-pill pop">모은 별</span><span class="hc-pill">연속 정답</span></div>
+          <div class="hc-prog" id="prog-stats"></div>
         </div>
       </button>
     </div>
+  </section>
+
+  <!-- 놀이 지도 -->
+  <section class="view" id="view-map">
+    <div class="map-tabs" id="mapTabs"></div>
+    <div class="map-scroll" id="mapScroll"><div class="map-canvas" id="mapCanvas"></div></div>
   </section>
 
   <!-- TAB 1: 더하기·가르기 -->
@@ -1715,7 +1719,7 @@ html.force-landscape-ccw .hundred-board {
       <div class="panel answer-panel">
         <div class="feedback-box" id="addFeedback">알맞은 숫자를 눌러 보세요!</div>
         <div class="choices" id="addChoices"></div>
-        <button type="button" class="next-btn hidden" id="addNextBtn">다음 문제 ▶</button>
+        <button type="button" class="next-btn hidden" id="addNextBtn">다음 문제</button>
       </div>
     </div>
   </section>
@@ -1732,6 +1736,9 @@ html.force-landscape-ccw .hundred-board {
       <button type="button" class="chip" data-dan="7">7단</button>
       <button type="button" class="chip" data-dan="8">8단</button>
       <button type="button" class="chip" data-dan="9">9단</button>
+      <button type="button" class="chip" data-dan="10">10단</button>
+      <button type="button" class="chip" data-dan="11">11단</button>
+      <button type="button" class="chip" data-dan="12">12단</button>
       <button type="button" class="chip" data-dan="div">÷ 똑같이 나누기</button>
     </div>
     <div class="quiz-layout">
@@ -1752,7 +1759,7 @@ html.force-landscape-ccw .hundred-board {
       <div class="panel answer-panel">
         <div class="feedback-box" id="mulFeedback">답을 골라 보세요!</div>
         <div class="choices" id="mulChoices"></div>
-        <button type="button" class="next-btn hidden" id="mulNextBtn">다음 문제 ▶</button>
+        <button type="button" class="next-btn hidden" id="mulNextBtn">다음 문제</button>
       </div>
     </div>
   </section>
@@ -1776,7 +1783,7 @@ html.force-landscape-ccw .hundred-board {
       <div class="panel answer-panel">
         <div class="feedback-box" id="ckFeedback">시계 바늘을 읽어 보세요!</div>
         <div class="choices" id="ckChoices"></div>
-        <button type="button" class="next-btn hidden" id="ckNextBtn">다음 시계 ▶</button>
+        <button type="button" class="next-btn hidden" id="ckNextBtn">다음 시계</button>
       </div>
     </div>
   </section>
@@ -1799,7 +1806,7 @@ html.force-landscape-ccw .hundred-board {
       <div class="panel answer-panel">
         <div class="feedback-box" id="unFeedback">정답을 골라 보세요!</div>
         <div class="choices" id="unChoices"></div>
-        <button type="button" class="next-btn hidden" id="unNextBtn">다음 문제 ▶</button>
+        <button type="button" class="next-btn hidden" id="unNextBtn">다음 문제</button>
       </div>
     </div>
   </section>
@@ -1822,7 +1829,7 @@ html.force-landscape-ccw .hundred-board {
       <div class="panel answer-panel">
         <div class="feedback-box" id="frFeedback">알맞은 분수를 골라 보세요!</div>
         <div class="choices" id="frChoices"></div>
-        <button type="button" class="next-btn hidden" id="frNextBtn">다음 분수 ▶</button>
+        <button type="button" class="next-btn hidden" id="frNextBtn">다음 분수</button>
       </div>
     </div>
   </section>
@@ -1845,7 +1852,7 @@ html.force-landscape-ccw .hundred-board {
       <div class="panel answer-panel">
         <div class="feedback-box" id="patFeedback">규칙을 찾아 눌러 보세요!</div>
         <div class="choices" id="patChoices"></div>
-        <button type="button" class="next-btn hidden" id="patNextBtn">다음 규칙 ▶</button>
+        <button type="button" class="next-btn hidden" id="patNextBtn">다음 규칙</button>
       </div>
     </div>
   </section>
@@ -1868,10 +1875,10 @@ html.force-landscape-ccw .hundred-board {
       </div>
       <div class="panel tg-controls">
         <div style="font-family:Pretendard,sans-serif;font-weight:800;font-size:13px;color:var(--ink-muted);text-align:center;" id="tgStatus">조각을 도면 위로<br>끌고 가 찰칵 붙여요!</div>
-        <button type="button" class="tool-btn primary" id="tgRotBtn">↻ 45° 돌리기</button>
-        <button type="button" class="tool-btn" id="tgFlipBtn">⇄ 뒤집기</button>
-        <button type="button" class="tool-btn" id="tgHintBtn">💡 색깔 힌트</button>
-        <button type="button" class="tool-btn" id="tgResetBtn">↺ 다시 섞기</button>
+        <button type="button" class="tool-btn primary" id="tgRotBtn">돌리기</button>
+        <button type="button" class="tool-btn" id="tgFlipBtn">뒤집기</button>
+        <button type="button" class="tool-btn" id="tgHintBtn">색깔 힌트</button>
+        <button type="button" class="tool-btn" id="tgResetBtn">다시 섞기</button>
       </div>
     </div>
   </section>
@@ -1904,8 +1911,8 @@ html.force-landscape-ccw .hundred-board {
         </div>
         <div class="example-box" id="solidExample">🎲 주사위 · 루빅스 큐브</div>
         <div style="display:flex;gap:6px;">
-          <button type="button" class="tool-btn primary" style="flex:1;" id="solidSpinBtn">⏸ 멈추기</button>
-          <button type="button" class="tool-btn" style="flex:1;" id="solidNetBtn">📦 전개도 보기</button>
+          <button type="button" class="tool-btn primary" style="flex:1;" id="solidSpinBtn">멈추기</button>
+          <button type="button" class="tool-btn" style="flex:1;" id="solidNetBtn">펼친 모양</button>
         </div>
       </div>
     </div>
@@ -1936,7 +1943,7 @@ html.force-landscape-ccw .hundred-board {
         <div id="ptQuizBox" style="display:none;flex-direction:column;gap:8px;height:100%;justify-content:space-between;">
           <div class="feedback-box" id="ptQuizQ" style="flex:1;font-size:clamp(14px,2.6vmin,20px);">퀴즈 로딩 중</div>
           <div class="choices" id="ptQuizChoices" style="flex:1.2;"></div>
-          <button type="button" class="next-btn hidden" id="ptNextBtn">다음 원소 ▶</button>
+          <button type="button" class="next-btn hidden" id="ptNextBtn">다음 원소</button>
         </div>
       </div>
     </div>
@@ -1945,25 +1952,29 @@ html.force-landscape-ccw .hundred-board {
   <!-- TAB 6: 내 기록 -->
   <section class="view" id="view-stats">
     <div class="stats-layout">
-      <div class="rec-card"><b id="stAdd">0</b><span>➕ 더하기·빼기</span></div>
-      <div class="rec-card"><b id="stMul">0</b><span>✖️ 구구단·÷</span></div>
-      <div class="rec-card"><b id="stClock">0</b><span>🕐 시계 보기</span></div>
-      <div class="rec-card"><b id="stUnit">0</b><span>💰 돈·길이</span></div>
-      <div class="rec-card"><b id="stFrac">0</b><span>🍕 분수</span></div>
-      <div class="rec-card"><b id="stPat">0</b><span>🔷 규칙 찾기</span></div>
-      <div class="rec-card"><b id="stStreak">0</b><span>🔥 최고 연속 정답</span></div>
-      <div class="rec-card"><b id="stTotal">0</b><span>⭐ 모은 별 합계</span></div>
-      <div class="rec-card">
-        <span>⚙️ 기록 관리</span>
+      <div class="rec-card big"><b id="stTotal">0</b><span>모은 별</span></div>
+      <div class="rec-card big"><b id="stStreak">0</b><span>최고 연속 정답</span></div>
+      <div class="rec-card big"><b id="stDays">0</b><span>연속으로 논 날</span></div>
+      <div class="rec-card"><b id="stAdd">0</b><span>더하기·빼기</span></div>
+      <div class="rec-card"><b id="stMul">0</b><span>구구단·나누기</span></div>
+      <div class="rec-card"><b id="stClock">0</b><span>시계</span></div>
+      <div class="rec-card"><b id="stUnit">0</b><span>돈·길이</span></div>
+      <div class="rec-card"><b id="stFrac">0</b><span>분수</span></div>
+      <div class="rec-card"><b id="stPat">0</b><span>규칙 찾기</span></div>
+      <div class="rec-card settings">
+        <span>어른 설정</span>
+        <button type="button" class="tool-btn" id="rotateBtn">화면 방향</button>
         <button type="button" class="tool-btn" id="askResetStats">기록 초기화</button>
         <div class="confirm-bar" id="confirmResetStats">
+          <small>별과 메달이 모두 사라져요</small>
           <button type="button" class="tool-btn" id="cancelResetStats">취소</button>
-          <button type="button" class="tool-btn primary" id="yesResetStats">지우기</button>
+          <button type="button" class="tool-btn danger" id="yesResetStats">지우기</button>
         </div>
       </div>
     </div>
   </section>
 </div>
+<div class="result" id="result" hidden></div>
 <div class="confetti-layer" id="confettiLayer"></div>
 
 <script>
@@ -2012,6 +2023,8 @@ html.force-landscape-ccw .hundred-board {
   let stBestStreak = parseInt(store.get('tk_stat_streak') || '0', 10) || 0;
   let curStreak = 0;
 
+  const TT = window.TT = {};
+  function miss() { curStreak = 0; if (TT.onMiss) TT.onMiss(); }
   function addStar(kind) {
     curStreak++;
     if (curStreak > stBestStreak) {
@@ -2025,6 +2038,7 @@ html.force-landscape-ccw .hundred-board {
     if (kind === 'frac') { stFrac++; store.set('tk_stat_frac', stFrac); }
     if (kind === 'pat') { stPat++; store.set('tk_stat_pat', stPat); }
     if (kind === 'pt') { stPt++; store.set('tk_stat_pt', stPt); }
+    if (TT.onStar) TT.onStar(kind);
   }
   function renderStats() {
     document.getElementById('stAdd').textContent = stAdd;
@@ -2118,7 +2132,8 @@ html.force-landscape-ccw .hundred-board {
   function applyRotate() {
     document.documentElement.classList.toggle('force-landscape', rotateMode === 1);
     document.documentElement.classList.toggle('force-landscape-ccw', rotateMode === 2);
-    rotateBtn.textContent = rotateMode === 0 ? '🔄 회전' : (rotateMode === 1 ? '🔄 90°→' : '🔄 ←90°');
+    rotateBtn.textContent = '화면 방향: ' + ['자동', '오른쪽으로 고정', '왼쪽으로 고정'][rotateMode];
+    window.dispatchEvent(new Event('resize'));
   }
   rotateBtn.addEventListener('click', () => {
     rotateMode = (rotateMode + 1) % 3;
@@ -2128,84 +2143,44 @@ html.force-landscape-ccw .hundred-board {
   soundBtn.addEventListener('click', () => {
     soundOn = !soundOn;
     store.set('hm_sound', soundOn ? '1' : '0');
-    soundBtn.textContent = soundOn ? '🔊' : '🔇';
+    soundBtn.classList.toggle('muted', !soundOn);
     if (soundOn) tone(523, 0.09);
   });
-  soundBtn.textContent = soundOn ? '🔊' : '🔇';
+  soundBtn.classList.toggle('muted', !soundOn);
   applyRotate();
 
-  // Grouped Home Navigation (4 Big Home Cards -> 2~3 clean buttons inside each!)
-  const GROUPS = {
-    num: [
-      { id: 'add', label: '+ 더하기·빼기' },
-      { id: 'mul', label: '× 구구단·나누기' }
-    ],
-    geo: [
-      { id: 'tangram', label: '🧩 칠교놀이' },
-      { id: 'solid', label: '🧊 입체도형' },
-      { id: 'pat', label: '🔷 규칙 찾기' }
-    ],
-    life: [
-      { id: 'clock', label: '🕐 시계 보기' },
-      { id: 'unit', label: '💰 돈·길이' },
-      { id: 'frac', label: '🍕 분수' }
-    ]
-  };
+  // Navigation lives in ui.js (home -> map -> play); this only swaps the visible view.
   let activeTab = 'home';
-  const homeBtn = document.getElementById('homeBtn');
-  const homeBrand = document.getElementById('homeBrand');
-  const groupTabs = document.getElementById('groupTabs');
-
-  function openView(tabId) {
+  const THEME_MAP = {
+    home: 'home', add: 'num', mul: 'num',
+    tangram: 'geo', solid: 'geo', pat: 'geo',
+    clock: 'life', unit: 'life', frac: 'life', stats: 'stats'
+  };
+  function openView(tabId, theme) {
     activeTab = tabId;
-    const THEME_MAP = {
-      home: 'home',
-      add: 'num', mul: 'num',
-      tangram: 'geo', solid: 'geo', pat: 'geo',
-      clock: 'life', unit: 'life', frac: 'life',
-      stats: 'stats'
-    };
-    document.body.dataset.theme = THEME_MAP[tabId] || 'home';
+    document.body.dataset.view = tabId;
+    document.body.dataset.theme = theme || THEME_MAP[tabId] || 'home';
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tabId));
-    const isHome = tabId === 'home';
-    homeBtn.classList.toggle('hidden', isHome);
-    homeBrand.style.display = isHome ? 'inline' : 'none';
     if (tabId === 'solid') resizeSolidCanvas();
     if (tabId === 'stats') renderStats();
     tone(520, 0.06, 'sine', 0, 0.07);
   }
-  function openGroup(gKey) {
-    const list = GROUPS[gKey];
-    if (!list) return;
-    groupTabs.innerHTML = '';
-    list.forEach((it, idx) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'tab-btn' + (idx === 0 ? ' active' : '');
-      b.textContent = it.label;
-      b.addEventListener('click', () => {
-        groupTabs.querySelectorAll('.tab-btn').forEach(x => x.classList.toggle('active', x === b));
-        openView(it.id);
-      });
-      groupTabs.appendChild(b);
-    });
-    groupTabs.style.display = 'flex';
-    openView(list[0].id);
+
+  // Avoid recently shown questions; remembered across launches.
+  function fresh(kind, gen, keyOf) {
+    let seen = [];
+    try { seen = JSON.parse(store.get('tk_seen_' + kind) || '[]'); } catch {}
+    if (!Array.isArray(seen)) seen = [];
+    let best = null, bestAge = -1;
+    for (let i = 0; i < 80; i++) {
+      const q = gen(), k = keyOf(q), at = seen.lastIndexOf(k), age = at < 0 ? Infinity : seen.length - at;
+      if (age > bestAge) { best = q; bestAge = age; }
+      if (age === Infinity) break;
+    }
+    seen.push(keyOf(best));
+    store.set('tk_seen_' + kind, JSON.stringify(seen.slice(-30)));
+    return best;
   }
-  homeBtn.addEventListener('click', () => {
-    groupTabs.style.display = 'none';
-    openView('home');
-  });
-  document.querySelectorAll('.home-card').forEach(card => {
-    card.addEventListener('click', () => {
-      if (card.dataset.group === 'stats') {
-        groupTabs.style.display = 'none';
-        openView('stats');
-      } else {
-        openGroup(card.dataset.group);
-      }
-    });
-  });
 
   // Fixed choice generator (clean step-aligned distractors!)
   function makeChoices(answer, step = 1, minVal = 1, maxVal = 1000) {
@@ -2255,7 +2230,7 @@ html.force-landscape-ccw .hundred-board {
       const top = document.createElement('div'); top.className = 'funnel-row single';
       top.append(mk('w wide', '전체', q.whole));
       const bot = document.createElement('div'); bot.className = 'funnel-row';
-      bot.append(mk('a', '가른 수', q.a), mk('q', '나머지', '?', slotId));
+      bot.append(q.isSub ? mk('a', '뺀 수', q.b) : mk('a', '가른 수', q.a), mk('q', q.isSub ? '남은 수' : '나머지', '?', slotId));
       f.append(top, pipe('split', '−'), bot);
     } else if (q.kind === 'div') {
       // Straight big division equation (NOT a compose/decompose funnel!)
@@ -2352,8 +2327,10 @@ html.force-landscape-ccw .hundred-board {
       const wrap = document.createElement('div');
       wrap.className = 'ten-frames-wrap' + (q.visual === 'double-ten' ? ' double' : '');
       const tapFn = (tok) => {
+        if (tok.classList.contains('crossed')) { playPitch(1); return; } // 뺀 것은 세지 않는다
         if (tok.classList.contains('mystery') && !tok.classList.contains('revealed')) { playPitch(5); return; }
-        count++; tok.classList.add('counted');
+        if (tok.dataset.n) { playPitch(+tok.dataset.n); return; } // 이미 센 도형은 다시 세지 않는다
+        count++; tok.dataset.n = count; tok.classList.add('counted');
         const numEl = tok.querySelector('.tf-num');
         if (numEl) numEl.textContent = count; else tok.textContent = count;
         playPitch(count);
@@ -2361,14 +2338,14 @@ html.force-landscape-ccw .hundred-board {
       wrap.appendChild(buildTenFrame(slots.slice(0, 10), tapFn));
       if (q.visual === 'double-ten') wrap.appendChild(buildTenFrame(slots.slice(10, 20), tapFn));
       stage.appendChild(wrap);
-      hintEl.textContent = q.kind === 'decompose' ? '점선 네모(?)가 몇 개인지 세어 봐요!' : '도형을 톡톡 누르면 1, 2, 3… 같이 세어 줘요!';
+      hintEl.textContent = q.isSub ? '흐린 것은 뺐어요. 남은 것만 세어 봐요!' : q.kind === 'decompose' ? '점선 네모(?)가 몇 개인지 세어 봐요!' : '도형을 톡톡 누르면 1, 2, 3… 같이 세어 줘요!';
     } else if (q.visual === 'hundred') {
       const wrap = document.createElement('div'); wrap.className = 'hundred-wrap';
       const board = document.createElement('div'); board.className = 'hundred-board';
       for (let i = 0; i < 100; i++) {
         const c = document.createElement('button'); c.type = 'button'; c.className = 'hb-cell';
         if (i < q.a) c.classList.add('a');
-        else if (i < q.a + q.b) c.classList.add(q.kind === 'decompose' ? 'mystery' : 'b');
+        else if (i < q.a + q.b) c.classList.add(q.isSub ? 'gone' : q.kind === 'decompose' ? 'mystery' : 'b');
         c.addEventListener('click', () => playPitch(Math.floor(i / 10) + 1));
         board.appendChild(c);
       }
@@ -2377,10 +2354,12 @@ html.force-landscape-ccw .hundred-board {
       leg.style.flexDirection = 'row';
       leg.style.flexShrink = '0';
       leg.style.gap = '10px';
-      leg.innerHTML = `<span class="legend-pill"><span class="legend-swatch a"></span>${q.a}</span><span class="legend-pill"><span class="legend-swatch ${q.kind === 'decompose' ? 'm' : 'b'}"></span><span id="addLegB">${q.kind === 'decompose' ? '?' : q.b}</span></span>`;
+      leg.innerHTML = q.isSub
+        ? `<span class="legend-pill"><span class="legend-swatch a"></span>남은 수 <span id="addLegB">?</span></span><span class="legend-pill"><span class="legend-swatch gone"></span>뺀 수 ${q.b}</span>`
+        : `<span class="legend-pill"><span class="legend-swatch a"></span>${q.a}</span><span class="legend-pill"><span class="legend-swatch ${q.kind === 'decompose' ? 'm' : 'b'}"></span><span id="addLegB">${q.kind === 'decompose' ? '?' : q.b}</span></span>`;
       wrap.appendChild(leg);
       stage.appendChild(wrap);
-      hintEl.textContent = '가로 한 줄이 10이에요! 10, 20, 30… 묶어 세어 봐요!';
+      hintEl.textContent = q.isSub ? '한 줄이 10이에요! 남은 주황색 줄을 세어 봐요!' : '가로 한 줄이 10이에요! 10, 20, 30… 묶어 세어 봐요!';
     } else {
       const wrap = document.createElement('div'); wrap.className = 'thousand-wrap';
       const grid = document.createElement('div'); grid.className = 'th-grid';
@@ -2471,7 +2450,7 @@ html.force-landscape-ccw .hundred-board {
   }
 
   function showAddQ() {
-    addQ = genAddQ(addMode);
+    addQ = fresh('add' + addMode, () => genAddQ(addMode), q => `${q.kind[0]}${q.a},${q.b}`);
     addSolved = false;
     addBadge.className = 'mode-badge ' + addQ.bCls;
     addBadge.textContent = addQ.badge;
@@ -2510,7 +2489,7 @@ html.force-landscape-ccw .hundred-board {
           addNextBtn.classList.remove('hidden');
           playOk(); burstConfetti(addQ.whole >= 100 ? 34 : 18);
         } else {
-          curStreak = 0; b.classList.add('wrong');
+          miss(); b.classList.add('wrong');
           setTimeout(() => b.classList.remove('wrong'), 350);
           addFeedback.className = 'feedback-box try'; addFeedback.textContent = '아까워! 그림을 다시 세어 볼까요?';
           playTry();
@@ -2568,8 +2547,7 @@ html.force-landscape-ccw .hundred-board {
   function showMulQ() {
     if (mulDan === -1) {
       // Division equal sharing mode
-      const plates = randInt(2, 5);
-      const each = randInt(2, 6);
+      const [plates, each] = fresh('div', () => [randInt(2, 5), randInt(2, 6)], String);
       const total = plates * each;
       mulQ = { kind: 'div', total, plates, answer: each, choices: makeChoices(each, 1, 1, 9) };
       mulSolved = false;
@@ -2601,16 +2579,15 @@ html.force-landscape-ccw .hundred-board {
               for (let k = 0; k < each; k++) { const d = document.createElement('span'); d.className = 'plate-item'; pl.appendChild(d); }
             });
             mulNextBtn.classList.remove('hidden'); playOk(); burstConfetti(22);
-          } else { curStreak = 0; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 350); playTry(); }
+          } else { miss(); b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 350); playTry(); }
         });
         mulChoices.appendChild(b);
       });
       return;
     }
-    const per = mulDan === 0 ? randInt(2, 9) : mulDan;
-    const cnt = randInt(2, 9);
+    const [per, cnt] = fresh('mul' + mulDan, () => [mulDan === 0 ? randInt(2, 12) : mulDan, randInt(1, 12)], String);
     const ans = per * cnt;
-    mulQ = { kind: 'groups', perGroup: per, groupCount: cnt, answer: ans, choices: makeChoices(ans, per, per, per * 11) };
+    mulQ = { kind: 'groups', perGroup: per, groupCount: cnt, answer: ans, choices: makeChoices(ans, per, per, per * 14) };
     mulSolved = false;
     mulBadge.textContent = `${per}단`;
     mulPrompt.textContent = `${per} × ${cnt} = ?`;
@@ -2633,7 +2610,7 @@ html.force-landscape-ccw .hundred-board {
           mulNextBtn.classList.remove('hidden');
           playOk(); burstConfetti(20);
         } else {
-          curStreak = 0; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 350);
+          miss(); b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 350);
           mulFeedback.className = 'feedback-box try'; mulFeedback.textContent = `상자를 누르며 ${per}씩 뛰어 세어 봐요!`;
           playTry();
         }
@@ -2665,10 +2642,10 @@ html.force-landscape-ccw .hundred-board {
   function renderClockSVG(h, m) {
     const minAng = (m / 60) * 360 - 90;
     const hrAng = ((h % 12) + m / 60) * 30 - 90;
-    const hx = 120 + Math.cos(hrAng * Math.PI / 180) * 50;
-    const hy = 120 + Math.sin(hrAng * Math.PI / 180) * 50;
-    const mx = 120 + Math.cos(minAng * Math.PI / 180) * 76;
-    const my = 120 + Math.sin(minAng * Math.PI / 180) * 76;
+    const hx = 120 + Math.cos(hrAng * Math.PI / 180) * 40;
+    const hy = 120 + Math.sin(hrAng * Math.PI / 180) * 40;
+    const mx = 120 + Math.cos(minAng * Math.PI / 180) * 58;
+    const my = 120 + Math.sin(minAng * Math.PI / 180) * 58;
     let ticks = '';
     for (let i = 0; i < 60; i++) {
       const a = (i * 6 - 90) * Math.PI / 180;
@@ -2684,8 +2661,7 @@ html.force-landscape-ccw .hundred-board {
   }
   function showClockQ() {
     ckSolved = false;
-    const h = randInt(1, 12);
-    const m = ckMode === 'hour' ? 0 : (ckMode === 'half' ? 30 : pick([5,10,15,20,25,35,40,45,50,55]));
+    const [h, m] = fresh('ck' + ckMode, () => [randInt(1, 12), ckMode === 'hour' ? 0 : (ckMode === 'half' ? 30 : pick([5,10,15,20,25,35,40,45,50,55]))], String);
     const ans = fmtTime(h, m);
     renderClockSVG(h, m);
     ckFeedback.className = 'feedback-box'; ckFeedback.textContent = '시계 바늘을 읽어 보세요!';
@@ -2707,7 +2683,7 @@ html.force-landscape-ccw .hundred-board {
           ckChoices.querySelectorAll('.choice-btn').forEach(x => { if (x !== b) x.classList.add('dimmed'); });
           ckFeedback.className = 'feedback-box ok'; ckFeedback.textContent = `정답! ${ans}예요!`;
           ckNextBtn.classList.remove('hidden'); playOk(); burstConfetti(20);
-        } else { curStreak = 0; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 350); playTry(); }
+        } else { miss(); b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 350); playTry(); }
       });
       ckChoices.appendChild(b);
     });
@@ -2737,11 +2713,7 @@ html.force-landscape-ccw .hundred-board {
     if (unMode === 'money') {
       unBadge.textContent = '💰 돈 계산'; unPrompt.textContent = '모두 얼마일까요?'; unHint.textContent = '큰 돈부터 차례대로 더해 봐요!';
       const items = [];
-      const b1000 = randInt(0, 2);
-      const b5000 = Math.random() < 0.35 ? 1 : 0;
-      const c500 = randInt(0, 2);
-      const c100 = randInt(1, 3);
-      const c50 = Math.random() < 0.4 ? 1 : 0;
+      const [b1000, b5000, c500, c100, c50] = fresh('money', () => [randInt(0, 2), Math.random() < 0.35 ? 1 : 0, randInt(0, 2), randInt(1, 3), Math.random() < 0.4 ? 1 : 0], String);
       if (b5000) items.push({ t: 'bill', cls: 'b5000', v: 5000, lbl: '오천원' });
       for (let i = 0; i < b1000; i++) items.push({ t: 'bill', cls: 'b1000', v: 1000, lbl: '천원' });
       for (let i = 0; i < c500; i++) items.push({ t: 'coin', cls: 'c500', v: 500, lbl: '500' });
@@ -2753,8 +2725,7 @@ html.force-landscape-ccw .hundred-board {
       fmt = (v) => `${v.toLocaleString()}원`;
     } else {
       unBadge.textContent = '📏 길이 재기'; unPrompt.textContent = '연필은 몇 cm일까요?'; unHint.textContent = '0에서 시작하지 않을 때는 끝 − 시작!';
-      const start = Math.random() < 0.5 ? 0 : randInt(1, 4);
-      const len = randInt(3, 9);
+      const [start, len] = fresh('ruler', () => [Math.random() < 0.5 ? 0 : randInt(1, 4), randInt(3, 9)], String);
       const end = start + len;
       ans = len;
       let ticks = '';
@@ -2764,7 +2735,7 @@ html.force-landscape-ccw .hundred-board {
         if (i < 14) ticks += `<line x1="${x + 13}" y1="90" x2="${x + 13}" y2="103" stroke="#64748B" stroke-width="1.5"/>`;
       }
       const px1 = 22 + start * 26, pw = len * 26 - 16;
-      unStage.innerHTML = `<svg viewBox="0 0 400 155"><g><rect x="${px1}" y="42" width="${pw}" height="28" rx="4" fill="#FFBE2E" stroke="#92400E" stroke-width="2"/><polygon points="${px1 + pw},42 ${px1 + pw + 16},56 ${px1 + pw},70" fill="#FDE68A" stroke="#92400E" stroke-width="2"/><polygon points="${px1 + pw + 10},51 ${px1 + pw + 16},56 ${px1 + pw + 10},61" fill="#1F2636"/></g><line x1="${px1}" y1="70" x2="${px1}" y2="90" stroke="#FF6B4A" stroke-width="2.5" stroke-dasharray="4 3"/><line x1="${px1 + len * 26}" y1="56" x2="${px1 + len * 26}" y2="90" stroke="#FF6B4A" stroke-width="2.5" stroke-dasharray="4 3"/><rect x="10" y="90" width="380" height="52" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="2.5"/>${ticks}</svg>`;
+      unStage.innerHTML = `<svg viewBox="0 30 410 115"><g><rect x="${px1}" y="42" width="${pw}" height="28" rx="4" fill="#FFBE2E" stroke="#92400E" stroke-width="2"/><polygon points="${px1 + pw},42 ${px1 + pw + 16},56 ${px1 + pw},70" fill="#FDE68A" stroke="#92400E" stroke-width="2"/><polygon points="${px1 + pw + 10},51 ${px1 + pw + 16},56 ${px1 + pw + 10},61" fill="#1F2636"/></g><line x1="${px1}" y1="70" x2="${px1}" y2="90" stroke="#FF6B4A" stroke-width="2.5" stroke-dasharray="4 3"/><line x1="${px1 + len * 26}" y1="56" x2="${px1 + len * 26}" y2="90" stroke="#FF6B4A" stroke-width="2.5" stroke-dasharray="4 3"/><rect x="6" y="90" width="398" height="52" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="2.5"/>${ticks}</svg>`;
       choices = makeChoices(ans, 1, 1, 13);
       fmt = (v) => `${v} cm`;
     }
@@ -2779,7 +2750,7 @@ html.force-landscape-ccw .hundred-board {
           unChoices.querySelectorAll('.choice-btn').forEach(x => { if (x !== b) x.classList.add('dimmed'); });
           unFeedback.className = 'feedback-box ok'; unFeedback.textContent = `정답! ${fmt(ans)}!`;
           unNextBtn.classList.remove('hidden'); playOk(); burstConfetti(22);
-        } else { curStreak = 0; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 350); playTry(); }
+        } else { miss(); b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 350); playTry(); }
       });
       unChoices.appendChild(b);
     });
@@ -2802,8 +2773,7 @@ html.force-landscape-ccw .hundred-board {
   function showFracQ() {
     frSolved = false; frNextBtn.classList.add('hidden');
     frFeedback.className = 'feedback-box'; frFeedback.textContent = '알맞은 분수를 골라 보세요!';
-    const den = pick([2, 3, 4, 5, 6, 8]);
-    const num = randInt(1, den - 1);
+    const [num, den] = fresh('fr' + frMode, () => { const d = pick([2, 3, 4, 5, 6, 8]); return [randInt(1, d - 1), d]; }, String);
     const ansKey = `${num}/${den}`;
     if (frMode === 'pie') {
       let slices = '';
@@ -2829,6 +2799,7 @@ html.force-landscape-ccw .hundred-board {
     while (opts.size < 4) {
       const d = pick([2, 3, 4, 5, 6, 8]);
       const n = randInt(1, d - 1);
+      if (Array.from(opts.values()).some(([a, c]) => a * d === n * c)) continue;
       opts.set(`${n}/${d}`, [n, d]);
     }
     frChoices.innerHTML = '';
@@ -2843,7 +2814,7 @@ html.force-landscape-ccw .hundred-board {
           frChoices.querySelectorAll('.choice-btn').forEach(x => { if (x !== b) x.classList.add('dimmed'); });
           frFeedback.className = 'feedback-box ok'; frFeedback.textContent = `정답! ${d}조각 중 ${n}조각 (${d}분의 ${n})!`;
           frNextBtn.classList.remove('hidden'); playOk(); burstConfetti(22);
-        } else { curStreak = 0; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 350); playTry(); }
+        } else { miss(); b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 350); playTry(); }
       });
       frChoices.appendChild(b);
     });
@@ -2869,23 +2840,20 @@ html.force-landscape-ccw .hundred-board {
     let seq = [], ans = '', opts = [];
     if (patMode === 'shape') {
       const shapes = ['🔴','🟦','🔺','⭐','💚','🟡'];
-      const unit = shuffle(shapes).slice(0, Math.random() < 0.5 ? 2 : 3);
+      const unit = fresh('patS', () => shuffle(shapes).slice(0, Math.random() < 0.5 ? 2 : 3), String);
       const len = 6;
       const qIdx = randInt(3, len - 1);
       for (let i = 0; i < len; i++) seq.push(unit[i % unit.length]);
       ans = seq[qIdx];
       patStage.innerHTML = `<div class="pat-row">${seq.map((s, i) => `<span class="pat-cell ${i === qIdx ? 'qmark' : ''}">${i === qIdx ? '?' : s}</span>`).join('')}</div>`;
-      opts = shuffle(Array.from(new Set([ans, ...shuffle(shapes).slice(0, 3)]))).slice(0, 4);
-      if (!opts.includes(ans)) opts[0] = ans;
-      opts = shuffle(opts);
+      opts = shuffle([ans, ...shuffle(shapes.filter(x => x !== ans)).slice(0, 3)]);
     } else {
-      const step = pick([2, 3, 4, 5, 10]);
-      const start = step === 10 ? randInt(1, 4) * 10 : randInt(1, 15);
+      const [step, start] = fresh('patN', () => { const st = randInt(2, 12); return [st, st * randInt(1, 5)]; }, String);
       const qIdx = randInt(2, 4);
       for (let i = 0; i < 5; i++) seq.push(start + i * step);
       ans = String(seq[qIdx]);
       patStage.innerHTML = `<div class="pat-row">${seq.map((s, i) => `<span class="pat-cell ${i === qIdx ? 'qmark' : ''}">${i === qIdx ? '?' : s}</span>`).join('')}</div>`;
-      opts = makeChoices(seq[qIdx], step, 1, 120).map(String);
+      opts = makeChoices(seq[qIdx], step, 1, 240).map(String);
     }
     patChoices.innerHTML = '';
     opts.forEach(txt => {
@@ -2901,7 +2869,7 @@ html.force-landscape-ccw .hundred-board {
           if (qCell) { qCell.classList.remove('qmark'); qCell.textContent = ans; }
           patFeedback.className = 'feedback-box ok'; patFeedback.textContent = `정답! ${ans}! 규칙을 찾았어요!`;
           patNextBtn.classList.remove('hidden'); playOk(); burstConfetti(20);
-        } else { curStreak = 0; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 350); playTry(); }
+        } else { miss(); b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 350); playTry(); }
       });
       patChoices.appendChild(b);
     });
@@ -2993,6 +2961,7 @@ html.force-landscape-ccw .hundred-board {
   const tgPieces = document.getElementById('tgPieces');
   const tgStatus = document.getElementById('tgStatus');
 
+  let tgBox = { x0: 0, x1: 460, y0: 0, y1: 280 };
   function getTgScale() { return TG_PUZZLES[tgMode].scale || 0.64; }
   function getTargetWorld(t) {
     const pz = TG_PUZZLES[tgMode];
@@ -3001,9 +2970,16 @@ html.force-landscape-ccw .hundred-board {
   function resetTgTray(matchRot) {
     tgSnapped.clear();
     const pz = TG_PUZZLES[tgMode];
-    // Spread nicely on left & right margins so blueprint in center stays 100% clear!
-    const tray = [
-      { x: 58, y: 68 }, { x: 54, y: 186 },
+    const tall = TT.tall && TT.tall();
+    tgBox = tall ? { x0: 80, x1: 380, y0: 0, y1: 440 } : { x0: 0, x1: 460, y0: 0, y1: 280 };
+    tgSvg.setAttribute('viewBox', `${tgBox.x0} ${tgBox.y0} ${tgBox.x1 - tgBox.x0} ${tgBox.y1 - tgBox.y0}`);
+    const tray = tall ? [
+      { x: 156, y: 275 }, { x: 320, y: 340 },
+      { x: 254, y: 290 }, { x: 118, y: 340 },
+      { x: 244, y: 350 }, { x: 180, y: 372 },
+      { x: 160, y: 418 }
+    ] : [
+      { x: 76, y: 60 }, { x: 40, y: 186 },
       { x: 404, y: 62 }, { x: 404, y: 142 },
       { x: 404, y: 206 }, { x: 96, y: 242 },
       { x: 356, y: 244 }
@@ -3124,7 +3100,8 @@ html.force-landscape-ccw .hundred-board {
       tgSnapped.add(idx);
       tone(660, 0.08, 'triangle'); setTimeout(() => tone(880, 0.1, 'triangle'), 70);
       if (tgSnapped.size === 7) {
-        tgStatus.textContent = '🎉 우와! 도면 완성!';
+        tgStatus.textContent = '우와! 도면 완성!';
+        if (TT.onTangram) TT.onTangram();
         burstConfetti(32); playOk();
       } else {
         tgStatus.textContent = `찰칵! (${tgSnapped.size}/7 완성)`;
@@ -3188,8 +3165,8 @@ html.force-landscape-ccw .hundred-board {
     if (!tgDrag || (id !== null && tgDrag.id !== id)) return;
     const p = svgPtXY(cx, cy);
     const st = tgState[tgDrag.idx];
-    st.x = Math.max(20, Math.min(440, p.x + tgDrag.ox));
-    st.y = Math.max(20, Math.min(260, p.y + tgDrag.oy));
+    st.x = Math.max(tgBox.x0 + 20, Math.min(tgBox.x1 - 20, p.x + tgDrag.ox));
+    st.y = Math.max(tgBox.y0 + 20, Math.min(tgBox.y1 - 20, p.y + tgDrag.oy));
     if (tgDrag.el) {
       tgDrag.el.setAttribute('transform', `translate(${st.x},${st.y}) rotate(${st.r}) scale(${st.f},1)`);
     }
@@ -3256,7 +3233,7 @@ html.force-landscape-ccw .hundred-board {
   });
   document.getElementById('tgHintBtn').addEventListener('click', () => {
     tgShowHint = !tgShowHint;
-    document.getElementById('tgHintBtn').textContent = tgShowHint ? '🙈 힌트 끄기' : '💡 색깔 힌트';
+    document.getElementById('tgHintBtn').textContent = tgShowHint ? '힌트 끄기' : '색깔 힌트';
     renderTgGuide(); tone(660, 0.08);
   });
   document.getElementById('tgResetBtn').addEventListener('click', () => {
@@ -3267,7 +3244,7 @@ html.force-landscape-ccw .hundred-board {
     c.addEventListener('click', () => {
       tgMode = c.dataset.tg;
       tgShowHint = false;
-      document.getElementById('tgHintBtn').textContent = '💡 색깔 힌트';
+      document.getElementById('tgHintBtn').textContent = '색깔 힌트';
       document.querySelectorAll('#tgChips .chip').forEach(x => x.classList.toggle('active', x === c));
       // Pre-match initial piece angles so young kids can drag right in, rotate freely too!
       resetTgTray(tgMode !== 'free');
@@ -3343,7 +3320,7 @@ html.force-landscape-ccw .hundred-board {
     const z1 = p[0] * sy1 + p[2] * cy1;
     const y2 = p[1] * cx1 - z1 * sx1;
     const z2 = p[1] * sx1 + z1 * cx1;
-    const persp = 4.2 / (4.2 + z2);
+    const persp = 8 / (8 + z2);
     return { x: cx + x1 * sc * persp, y: cy + y2 * sc * persp, z: z2 };
   }
   function drawSolid() {
@@ -3352,7 +3329,7 @@ html.force-landscape-ccw .hundred-board {
       const h = solidCanvas.height / Math.min(2, window.devicePixelRatio || 1);
       if (w < 10) resizeSolidCanvas();
       sCtx.clearRect(0, 0, w, h);
-      const cx = w / 2, cy = h / 2, sc = Math.min(w, h) * 0.28;
+      const cx = w / 2, cy = h / 2, sc = Math.min(w, h) * 0.29;
       const def = SOLIDS[curSolid];
 
       if (def.procedural === 'sphere') {
@@ -3408,7 +3385,7 @@ html.force-landscape-ccw .hundred-board {
   }
   let sDrag = null;
   solidCanvas.addEventListener('pointerdown', (e) => {
-    solidSpin = false; document.getElementById('solidSpinBtn').textContent = '▶ 돌리기';
+    solidSpin = false; document.getElementById('solidSpinBtn').textContent = '돌리기';
     sDrag = { x: e.clientX, y: e.clientY, rx: rotX, ry: rotY };
     solidCanvas.setPointerCapture(e.pointerId);
   });
@@ -3434,13 +3411,13 @@ html.force-landscape-ccw .hundred-board {
   document.querySelectorAll('#solidChips .chip').forEach(c => c.addEventListener('click', () => selectSolid(c.dataset.solid)));
   document.getElementById('solidSpinBtn').addEventListener('click', (e) => {
     solidSpin = !solidSpin;
-    e.currentTarget.textContent = solidSpin ? '⏸ 멈추기' : '▶ 돌리기';
+    e.currentTarget.textContent = solidSpin ? '멈추기' : '돌리기';
   });
   document.getElementById('solidNetBtn').addEventListener('click', (e) => {
     showNet = !showNet;
     solidCanvas.style.display = showNet ? 'none' : 'block';
     solidNet.classList.toggle('show', showNet);
-    e.currentTarget.textContent = showNet ? '🧊 입체로 보기' : '📦 전개도 보기';
+    e.currentTarget.textContent = showNet ? '입체로 보기' : '펼친 모양';
   });
   selectSolid('cube');
   drawSolid();
@@ -3528,7 +3505,7 @@ html.force-landscape-ccw .hundred-board {
           ptQuizQ.className = 'feedback-box ok'; ptQuizQ.textContent = `정답! ${ptQuizEl.n}번 ${ptQuizEl.k}(${ptQuizEl.s})!`;
           ptNextBtn.classList.remove('hidden'); playOk(); burstConfetti(22);
         } else {
-          curStreak = 0; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 350);
+          miss(); b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 350);
           playTry();
         }
       });
@@ -3553,6 +3530,7 @@ html.force-landscape-ccw .hundred-board {
     ['tk_stat_add','tk_stat_mul','tk_stat_clock','tk_stat_unit','tk_stat_frac','tk_stat_pat','tk_stat_pt','tk_stat_streak'].forEach(k => store.del(k));
     stAdd = stMul = stClock = stUnit = stFrac = stPat = stPt = stBestStreak = curStreak = 0;
     document.getElementById('confirmResetStats').classList.remove('show');
+    if (TT.onReset) TT.onReset();
     renderStats();
   });
 
@@ -3564,7 +3542,7 @@ html.force-landscape-ccw .hundred-board {
   document.addEventListener('touchstart', (e) => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
   document.addEventListener('touchmove', (e) => {
     if (e.touches && e.touches.length > 1) { e.preventDefault(); return; }
-    if (e.target.closest && e.target.closest('.tabs-scroll,.subchips,.pt-grid,.stats-layout,#tgSvg,#solidCanvas')) return;
+    if (e.target.closest && e.target.closest('.map-scroll,.toy-levels,.subchips,.pt-grid,.stats-layout,#tgSvg,#solidCanvas')) return;
     e.preventDefault();
   }, { passive: false });
   document.addEventListener('dblclick', blk, { passive: false });
@@ -3684,7 +3662,14 @@ html.force-landscape-ccw .hundred-board {
   }
 
   renderStats();
+  Object.assign(TT, {
+    openView, fresh, tone, playOk, burstConfetti, store, MASCOT_SVGS, resizeSolidCanvas,
+    total: () => stAdd + stMul + stClock + stUnit + stFrac + stPat,
+    retray: () => { resetTgTray(tgMode !== 'free'); renderTgGuide(); renderTgPieces(); }
+  });
 })();
 </script>
+<script src="ui.js"></script>
+<script src="play.js"></script>
 </body>
 </html>

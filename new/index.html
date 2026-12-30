@@ -16,20 +16,13 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<main id="home" aria-label="놀이 고르기"></main>
-<section id="play" hidden>
-  <svg id="stage" role="application" aria-label="놀이판"></svg>
-  <div id="say" aria-live="polite"></div>
-  <button type="button" id="close" aria-label="처음 화면으로"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <div id="tools"></div>
-</section>
-<dialog id="set">
-  <h2>어른 설정</h2>
-  <button type="button" id="setSound"></button>
-  <button type="button" id="setLang"></button>
-  <a href="../preview/">전에 하던 놀이터 열기</a>
-  <button type="button" id="setClose" class="ok">닫기</button>
-</dialog>
+<main id="app"></main>
+<script src="curriculum.js"></script>
+<script src="engine.js"></script>
+<script src="draw.js"></script>
+<script src="activities.js"></script>
+<script src="mission.js"></script>
+<script src="games.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
