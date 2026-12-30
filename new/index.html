@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="숫자 친구들">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FF6B2C">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<title>숫자 친구들</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="home" aria-label="놀이 고르기"></main>
+<section id="play" hidden>
+  <svg id="stage" role="application" aria-label="놀이판"></svg>
+  <div id="say" aria-live="polite"></div>
+  <button type="button" id="close" aria-label="처음 화면으로"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div id="tools"></div>
+</section>
+<dialog id="set">
+  <h2>어른 설정</h2>
+  <button type="button" id="setSound"></button>
+  <button type="button" id="setLang"></button>
+  <a href="../preview/">전에 하던 놀이터 열기</a>
+  <button type="button" id="setClose" class="ok">닫기</button>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>
