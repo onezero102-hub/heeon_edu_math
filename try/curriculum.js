@@ -29,13 +29,13 @@
   const words = (q, full) => {
     const { a, b, c, ans: z } = q;
     return ({
-      add: () => full ? [`${a} plus ${b} is ${z}!`, `${a} 더하기 ${eun(b)} ${z}!`] : [`${a} plus ${b}?`, `${a} 더하기 ${eun(b)}?`],
-      sub: () => full ? [`${a} minus ${b} is ${z}!`, `${a} 빼기 ${eun(b)} ${z}!`] : [`${a} minus ${b}?`, `${a} 빼기 ${eun(b)}?`],
+      add: () => full ? [`${a} plus ${b} equals ${z}!`, `${a} 더하기 ${eun(b)} ${z}!`] : [`${a} plus ${b}?`, `${a} 더하기 ${eun(b)}?`],
+      sub: () => full ? [`${a} minus ${b} equals ${z}!`, `${a} 빼기 ${eun(b)} ${z}!`] : [`${a} minus ${b}?`, `${a} 빼기 ${eun(b)}?`],
       part: () => full ? [`${a} is ${b} and ${z}!`, `${eun(a)} ${b}하고 ${z}!`] : [`${a} is ${b} and what?`, `${eun(a)} ${b}하고 몇?`],
-      upto: () => full ? [`${a} plus ${z} is ${b}!`, `${a} 더하기 ${eun(z)} ${b}!`] : [`${a} plus what makes ${b}?`, `${a}에 몇을 더하면 ${b}?`],
-      downto: () => full ? [`${a} minus ${z} is ${b}!`, `${a} 빼기 ${eun(z)} ${b}!`] : [`${a} minus what makes ${b}?`, `${a}에서 몇을 빼면 ${b}?`],
-      add3: () => full ? [`${a} plus ${b} plus ${c} is ${z}!`, `${a} 더하기 ${b} 더하기 ${eun(c)} ${z}!`] : [`${a} plus ${b} plus ${c}?`, `${a} 더하기 ${b} 더하기 ${eun(c)}?`],
-      sub3: () => full ? [`${a} minus ${b} minus ${c} is ${z}!`, `${a} 빼기 ${b} 빼기 ${eun(c)} ${z}!`] : [`${a} minus ${b} minus ${c}?`, `${a} 빼기 ${b} 빼기 ${eun(c)}?`],
+      upto: () => full ? [`${a} plus ${z} equals ${b}!`, `${a} 더하기 ${eun(z)} ${b}!`] : [`${a} plus what makes ${b}?`, `${a}에 몇을 더하면 ${b}?`],
+      downto: () => full ? [`${a} minus ${z} equals ${b}!`, `${a} 빼기 ${eun(z)} ${b}!`] : [`${a} minus what makes ${b}?`, `${a}에서 몇을 빼면 ${b}?`],
+      add3: () => full ? [`${a} plus ${b} plus ${c} equals ${z}!`, `${a} 더하기 ${b} 더하기 ${eun(c)} ${z}!`] : [`${a} plus ${b} plus ${c}?`, `${a} 더하기 ${b} 더하기 ${eun(c)}?`],
+      sub3: () => full ? [`${a} minus ${b} minus ${c} equals ${z}!`, `${a} 빼기 ${b} 빼기 ${eun(c)} ${z}!`] : [`${a} minus ${b} minus ${c}?`, `${a} 빼기 ${b} 빼기 ${eun(c)}?`],
       next: () => full ? [`${z}!`, `${z}!`] : [`What comes after ${a}?`, `${a} 다음 수는?`],
       prev: () => full ? [`${z}!`, `${z}!`] : [`What comes before ${a}?`, `${a} 앞의 수는?`]
     })[q.t]();
