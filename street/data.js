@@ -47,8 +47,6 @@
   const near = (v, n, avoid = [v], lo = 1) => { const out = []; for (const d of mix([1, -1, 2, -2]).concat([3, -3, 4, 5, 6])) { const x = v + d; if (x >= lo && !avoid.includes(x) && !out.includes(x)) out.push(x); if (out.length === n) break; } return out; };
   // 다섯 줄 한 쪽. 오른쪽에는 짝 없는 카드가 하나 더 있다
   const linePage = (qs, right, lone) => { const used = qs.map(q => q.v), extra = lone(used); let L = mix(qs), Q; do { Q = mix(used.concat(extra)); } while (L.some((q, i) => q.v === Q[i])); return { L, R: Q.map(v => right(v)) }; };
-  // 다섯 문제씩 두 쪽. 10 을 넘는 식이 양쪽에 고루
-  const pages = (qs) => { const out = [[], []]; mix(qs.filter(crosses)).concat(mix(qs.filter(q => !crosses(q)))).forEach((q, i) => out[i % 2].push(q)); return out; };
   // 답이 v 인 다른 식: 10 을 열지 않는 빼기, 안 되면 앞뒤를 바꾼 더하기, 그것도 같은 식이면 10+낱개
   const twin = (v, n) => { if (v <= 10 || v % 10 + n <= 9) return sub(v + n, n); const a = v - n; return a === n ? add(10, v - 10) : add(n, a); };
   // 벌집 칸(가로 5, 세로 3)의 이웃
@@ -63,11 +61,11 @@
       const qs = mix(r.eqs()), vs = qs.map(q => q.v), lo = Math.min(...vs), hi = Math.max(...vs), more = mix(range(1, hi + 6).filter(x => !vs.includes(x))).sort((a, b) => Math.min(Math.abs(a - lo), Math.abs(a - hi)) - Math.min(Math.abs(b - lo), Math.abs(b - hi))).slice(0, 5), board = []; path.forEach((c, i) => { board[c] = vs[i]; }); const rest = mix(more); for (let i = 0; i < 15; i++) if (board[i] === undefined) board[i] = rest.pop(); return qs.map(q => ({ t: 'comb', q, board })); }
     if (r.play === 'join' || r.play === 'take') return r.eqs().map(q => ({ q, opts: mix([q.v, ...near(q.v, 2)]) }));
     const lone = (used) => pick(near(pick(used), 9, used, 4).filter(x => x <= Math.max(...used) + 2).slice(0, 3));
-    if (r.free === 'join') return [0, 1].map(() => linePage(mix(range(4, 10)).slice(0, 5).map(v => { const a = R(1, v - 1); return add(a, v - a); }), v => ({ v }), (u) => pick(range(4, 10).filter(x => !u.includes(x)))));
-    if (r.free) { const half = (k) => mix(range(13, 19)).slice(0, 5).map(v => { let b = R(2, Math.min(7, v - 11)); if (k) b = R(1, Math.min(6, v - 11)); return add(v - b, b); });
-      return [0, 1].map(k => r.free === '+' ? linePage(half(k), v => ({ v }), lone) : linePage(mix(range(12, 17)).slice(0, 5).map(v => { const b = R(1, Math.min(5, v - 11)); return add(v - b, b); }), v => { const b = R(1, 19 - v); return { v, q: sub(v + b, b) }; }, (u) => pick(range(12, 17).filter(x => !u.includes(x))))); }
-    if (r.play === 'lines') return pages(r.eqs()).map(p => linePage(p, v => ({ v }), lone));
-    if (r.play === 'pairs') { const n = r.eqs()[0].b; return pages(r.eqs()).map(p => linePage(p, v => ({ v, q: twin(v, n) }), (u) => pick(range(n + 1, n + 10).filter(x => !u.includes(x))))); }
+    if (r.free === 'join') return [4, 3, 3].map(k => linePage(mix(range(4, 10)).slice(0, k).map(v => { const a = R(1, v - 1); return add(a, v - a); }), v => ({ v }), (u) => pick(range(4, 10).filter(x => !u.includes(x)))));
+    if (r.free === '+') return [4, 3, 3].map(k => linePage(mix(range(13, 19)).slice(0, k).map(v => { const b = R(2, Math.min(6, v - 11)); return add(v - b, b); }), v => ({ v }), lone));
+    // 답이 같은 식: 더하기는 답에 미리 이어져 있고 아이는 다른 식 다섯만 잇는다. 쉬운 답 셋, 그다음 둘
+    if (r.play === 'pairs') { const qs = r.free ? mix(range(12, 17)).slice(0, 5).map(v => { const b = R(1, Math.min(5, v - 11)); return add(v - b, b); }) : (() => { const all = mix(r.eqs()), hi = all.filter(crosses), lo = all.filter(q => !crosses(q)), h = Math.max(2, 5 - lo.length); return lo.slice(0, 5 - h).concat(hi.slice(0, h)); })(); qs.sort((x, y) => x.v - y.v); const mate = (v) => { if (!r.free) return twin(v, r.eqs()[0].b); const b = R(1, 19 - v); return sub(v + b, b); };
+      return [qs.slice(0, 3), qs.slice(3)].map(p => { const L = mix(p); let Q; do { Q = mix(L); } while (Q.every((q, i) => q === L[i])); return { M: true, L, R: Q.map(q => mate(q.v)) }; }); }
     // 가로세로 셈. same: 두 식의 답이 한 칸, open: 두 식의 앞 수가 한 칸, chain: 한 식의 답이 다음 식의 앞 수. 빈칸 여덟에 숫자판 둘
     const N = r.b, pool = range(N + 1, Math.max(N + 2, Math.min(N + 6, 20 - N))), x = []; while (x.length < 4) x.push(...mix(pool)); const out = [], put = (t, h, v, ans) => out.push({ t, h, v, tiles: mix(ans.concat(near(ans[ans.length - 1], 4 - ans.length, ans))), fill: {} });
     const same = (v) => put('same', add(v - N, N), sub(v + N, N), [v]), open = (v) => put('open', add(v, N), sub(v, N), [v]), chain = (f, a) => { const v = f(a, N), h = f(v.v, N); put('chain', h, v, [v.v, h.v]); }, hi = Math.max(1, 20 - 2 * N);
@@ -75,7 +73,7 @@
     return out.concat(mix([add(R(11 - N, 9), N), sub(R(11, 9 + N), N)]).map(q => ({ t: 'pad', q })));
   }
   // 답을 한 번 내면 한 칸
-  const weigh = (p) => p.L ? p.L.length : p.t === 'chain' ? 2 : 1, filled = (p) => p.L ? p.L.filter(q => q.done).length : p.fill ? Object.keys(p.fill).length : 0, count = (items) => items.reduce((s, p) => s + weigh(p), 0);
+  const weigh = (p) => p.M ? p.R.length * 2 : p.L ? p.L.length : p.t === 'chain' ? 2 : 1, filled = (p) => p.M ? p.R.filter(q => q.done).length * 2 : p.L ? p.L.filter(q => q.done).length : p.fill ? Object.keys(p.fill).length : 0, count = (items) => items.reduce((s, p) => s + weigh(p), 0);
 
   // ---- 진도 ----
   // go: b·r 오늘 차례, again 한 번 더 한 횟수, day 마지막으로 오늘 판을 끝낸 날, got 받은 숫자, done 끝낸 판, seen 와 본 판, curs 하던 판들, x 곁들임 차례, ck 시계 단계
