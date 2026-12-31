@@ -6,7 +6,7 @@
   // 셈을 끝낸 뒤의 곁들임. 하루 하나, 시계가 하루 걸러 하나. 안 하면 다음 날 같은 것
   const EX = ['clock', 'big', 'clock', 'times', 'clock', 'pattern'], extra = () => EX[prog.x % EX.length], needExtra = () => playedToday() && prog.xd !== NS.today();
   NS.extraDone = (k) => { if (needExtra() && k === extra()) { prog.x++; prog.xd = NS.today(); NS.save(); } };
-  const openExtra = (k) => k === 'clock' ? NS.clock(prog.ck) : k === 'times' ? NS.play('t' + NS.fresh('times', NS.range(2, 9), 5)) : NS.yard('pattern', k === 'big' ? 'big' : undefined);
+  const openExtra = (k) => k === 'clock' ? NS.clock(prog.ck) : k === 'times' ? NS.play('t' + NS.fresh('times', NS.range(2, 9), 5)) : k === 'big' ? NS.bigSum() : NS.yard('pattern');
   const start = () => { if (needExtra()) return openExtra(extra()); if (prog.b) return NS.play(prog.b, prog.r); const [b, r] = NS.fresh('free', Object.keys(prog.done), 8).split('.'); NS.play(b, +r); };
 
   const ko = (...a) => { const t = T(...a); t.setAttribute('class', 'ko'); return t; };
@@ -45,7 +45,7 @@
     const trees = G((banner ? [[-.47, .64, .1], [-.075, .6, .11], [-.04, .63, .075], [.475, .6, .1]] : [[-.45, .62, .07], [.47, .6, .075]]).map(q => tree(...q)));
     g.append(S('clipPath', { id }, S('rect', { x: -w / 2, y: -hh / 2, width: w, height: hh, rx: 34 })), S('g', { 'clip-path': `url(#${id})` }, S('rect', { x: -w / 2, y: -hh / 2, width: w, height: hh, fill: C.sky }), scenery, hill(base - .18, .13, C.back), trees, S('g', { transform: `translate(${gx} ${H(base)}) scale(${f}) translate(-376 -245)` }, trio), hill(base, .035, C.hill)));
     // 시작 단추와 무엇을 하는지. 셈을 끝낸 날은 같은 자리가 곁들임으로 바뀐다
-    const NAME = { clock: '시계 보기', big: '큰 수 세기', times: '구구단', pattern: '모양 패턴' }, head = ex ? '이것도 해 볼까?' : playedToday() ? '한 판 더!' : '오늘의 숫자 놀이 미션', name = ex ? NAME[extra()] : prog.b ? (prog.b === 'teen' ? '십몇 ' : '') + R0.label : '섞어서 하기';
+    const NAME = { clock: '시계 보기', big: '백만 더하기', times: '구구단', pattern: '모양 패턴' }, head = ex ? '이것도 해 볼까?' : playedToday() ? '한 판 더!' : '오늘의 숫자 놀이 미션', name = ex ? NAME[extra()] : prog.b ? (prog.b === 'teen' ? '십몇 ' : '') + R0.label : '섞어서 하기';
     const cw = banner ? Math.min(w * .36, hh * .95) : w * .9, x = banner ? -w / 2 + w * .05 + cw / 2 : 0, z1 = Math.min(hh * (banner ? .085 : .05), 34, (banner ? cw : w * .46) / (head.length * .82)), z2 = Math.min(hh * (banner ? .19 : .1), (banner ? cw : w * .47) / (name.length * (banner ? .92 : .88)), banner ? 80 : 56), bw = banner ? cw : Math.min(w * .42, 250), bh = Math.min(hh * (banner ? .2 : .115), 96), left = -w / 2 + w * .05, word = (y, t, z) => { const e = ko(left, y, t, z, C.on); e.style.textAnchor = 'start'; g.append(e); };
     word(H(banner ? .13 : .065), head, z1); word(H(banner ? .29 : .15), name, z2); const bx = banner ? left + bw / 2 : w / 2 - w * .05 - bw / 2, by = banner ? H(.52) : H(.11), iz = bh * .5; g.append(S('g', { transform: `translate(${bx} ${by})` }, S('g', { class: 'a breathe' }, box(bw, bh, C.yellow), icon('go', -bh * .55, 0, iz * 1.1, C.ink), ko(bh * .35, 0, '시작', bh * .42, C.ink))));
     // 받은 숫자 친구 · 열 칸 · 다음에 받을 숫자. 작아서 얼굴과 수만 보인다
@@ -61,7 +61,8 @@
   const HOME = () => [['num', { bg: C.orange, mood: 'sly', label: '숫자 여행', g: 'plus' }], ['yard', { bg: C.yard, mood: 'wink', label: '맘껏 노는 놀이터', g: 'hive' }]];
   // 놀이터의 갈래. 구구단은 열두 친구가 바로 나온다
   const YARD = () => [
-    { id: 'num', name: '숫자 놀이', items: [['lift', { bg: C.green, mood: 'up', label: '엘리베이터', g: 'lift' }], ['hive', { bg: '#FFA800', mood: 'grin', label: '벌집', g: 'hive' }], ['dots', { bg: C.yard, mood: 'wink', label: '점 잇기', g: 'dots' }], ['pattern:big', { bg: C.orange, mood: 'sly', label: '큰 수', g: 'big' }]] },
+    { id: 'num', name: '숫자 놀이', items: [['lift', { bg: C.green, mood: 'up', label: '엘리베이터', g: 'lift' }], ['hive', { bg: '#FFA800', mood: 'grin', label: '벌집', g: 'hive' }], ['dots', { bg: C.yard, mood: 'wink', label: '점 잇기', g: 'dots' }]] },
+    { id: 'big', name: '큰 수', items: [['bigsum', { bg: C.orange, mood: 'yum', label: '백만 더하기', g: 'plus' }], ['pattern:big', { bg: C.yard, mood: 'sly', label: '큰 수 패턴', g: 'big' }]] },
     { id: 'times', name: '구구단' },
     { id: 'clock', name: '시계', items: ['몇 시', '몇 시 반', '5분씩'].map((t, i) => ['clock:' + i, { bg: ['#FFA800', C.green, C.orange][i], mood: ['grin', 'up', 'sly'][i], label: t, g: 'clock', min: [0, 30, 5][i] }]) },
     { id: 'shape', name: '패턴', items: [['pattern:shape', { bg: C.green, mood: 'grin', label: '모양 패턴', g: 'pattern' }], ['pattern:num', { bg: C.yard, mood: 'up', label: '숫자 패턴', g: 'num' }]] },
@@ -78,7 +79,7 @@
       tap(k) { if (k !== 'go') NS.tone(523, .1); if (k === 'go') return start(); if (k === 'num') return NS.path(prog.b || 'n3'); if (k === 'yard') return NS.play0(); } });
     if (!store.get('pin') && !store.get('skip')) setPin(null, true);
   };
-  const open = (k) => { const [a, b] = k.split(':'); if (a === 'clock') return NS.clock(+b); if (a === 'pattern') return NS.yard('pattern', b); if (a === 'split') return NS.play('split', +b); if (a === 'lift') return NS.lift(); NS.yard(a); };
+  const open = (k) => { const [a, b] = k.split(':'); if (a === 'clock') return NS.clock(+b); if (a === 'pattern') return NS.yard('pattern', b); if (a === 'split') return NS.play('split', +b); if (a === 'lift') return NS.lift(); if (a === 'bigsum') return NS.bigSum(); NS.yard(a); };
   // 놀이터: 위에서 갈래를 고르면 아래 카드가 바뀐다. 마지막에 본 갈래에서 시작
   NS.play0 = (tab) => { tab = tab || prog.tab || 'num'; NS.hub('yard', () => NS.play0(tab)); NS.go({ name: 'yard', air: true, get bg() { return C.sky; },
     draw(L, g) {
