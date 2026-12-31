@@ -14,7 +14,7 @@
     sc = { name: 'round', finish: true, bg: r.play === 'comb' ? NS.HONEY().bg : C.sky, enter: () => ask(), draw(L, g) { NS.hud(L, g, NS.count(cur.items), doneNow()); IT.draw(L, g); }, tap: (k, e) => IT.tap && IT.tap(k, e), down: p => IT.down && IT.down(p), move: (...a) => IT.move && IT.move(...a), up: (...a) => IT.up && IT.up(...a), release: () => IT.release && IT.release(), hint: () => IT.hint && IT.hint(), clock() { cur.sec += Math.max(0, NS.day.used - t0); t0 = NS.day.used; } };
     load(); NS.go(sc);
   };
-  const load = () => { t = { miss: 0, it: cur.items[cur.i] }; sc.busy = false; const p = roundOf(cur).play; IT = p === 'hop' ? Hop : p === 'split' ? Split : p === 'gather' ? Gather : p === 'stair' ? Stair : p === 'comb' ? Comb : t.it.M ? Meet : p === 'join' ? Join : p === 'take' ? Take : p === 'cross' ? (t.it.t === 'pad' ? Pad : Cross) : Lines; if (IT.init) IT.init(); };
+  const load = () => { t = { miss: 0, it: cur.items[cur.i] }; sc.busy = false; const p = roundOf(cur).play; IT = p === 'hop' ? Hop : p === 'split' ? Split : p === 'gather' ? Gather : p === 'bud' ? Bud : p === 'fork' ? Fork : p === 'stair' ? Stair : p === 'comb' ? Comb : t.it.M ? Meet : p === 'join' ? Join : p === 'take' ? Take : p === 'cross' ? (t.it.t === 'pad' ? Pad : Cross) : Lines; if (IT.init) IT.init(); };
   const ask = () => { if (IT.ask) IT.ask(); };
   const wrong = (text) => { t.miss++; cur.miss++; bad(); say(text); NS.wake(4000); }, hold = (ms, f) => { sc.busy = true; NS.later(ms, () => { sc.busy = false; f(); }); };
   // 도움 그림이 나온 문제를 적어 둔다. 한 식은 한 번만
@@ -42,7 +42,7 @@
     // 구구단이면 지금 찾는 곱셈식
     times() { const it = t.it; return isPath(cur) ? null : { a: it.step, op: '×', b: it.i + 1, v: t.v }; },
     init() { const it = t.it; t.v = it.list[it.i]; t.from = it.list[it.i - 1]; t.demo = it.i === 2; t.spot = t.demo ? it.list[0] : t.from; t.slide = t.demo ? 0 : it.step; },
-    ask() { const it = t.it, N = Math.abs(it.step), two = () => say(this.times() ? V.ask(this.times()) : V.two(it.list.slice(it.i - 2, it.i))); const settle = () => { sc.busy = true; NS.later(500, () => { sc.busy = false; }); }; if (!t.demo) { settle(); return two(); } say([`Jump by ${N}!`, `${N}씩 뛰어 봐!`]); sc.busy = true; NS.later(1000, () => { t.prev = t.spot; t.spot = t.from; NS.tone(523, .2); NS.paint(); NS.later(1100, () => { t.demo = false; t.slide = it.step; NS.paint(); settle(); two(); NS.wake(); }); }); },
+    ask() { const it = t.it, N = Math.abs(it.step), two = () => say(this.times() ? V.ask(this.times()) : V.two(it.list.slice(it.i - 2, it.i))); const settle = () => { sc.busy = true; NS.later(500, () => { sc.busy = false; }); }; if (!t.demo) { settle(); return two(); } say(it.step > 0 ? [`Jump by ${N}!`, `${N}씩 뛰어 봐!`] : [`Jump back by ${N}!`, `거꾸로 ${N}씩 뛰어 봐!`]); sc.busy = true; NS.later(1000, () => { t.prev = t.spot; t.spot = t.from; NS.tone(523, .2); NS.paint(); NS.later(1100, () => { t.demo = false; t.slide = it.step; NS.paint(); settle(); two(); NS.wake(); }); }); },
     draw(L, g) {
       const it = t.it, N = Math.abs(it.step), sgn = Math.sign(it.step), sg = (sgn > 0 ? '+' : '−') + N, flat = L.small && L.wide, H = L.bot - L.top, show = it.list.slice(Math.max(0, it.i - 3), it.i), n = show.length + 1, z = Math.min(H * (flat ? .2 : .14), (L.W - 24) / 7.2), gap = z * 1.95, cy = L.top + H * (flat ? .27 : .22);
       // 위: 수와 수 사이를 점선으로 잇고 +N 을 적는다
@@ -87,6 +87,40 @@
     tap(k) { if (k[0] !== 'n' || t.stage !== 1 || t.ok) return; const n = +k.slice(1), it = t.it;
       if (n !== it.v) { t.bad = true; wrong(V.no(n)); if (t.miss >= 2) { t.help = true; helped({ a: it.n, op: '−', b: it.a }); } NS.paint(); const e = document.querySelector(`[data-k="${k}"]`); if (e) cls(e, 'no'); return hold(900, () => { t.bad = false; NS.paint(); }); }
       const [x, y] = t.pos[n]; right([{ say: V.cutFull(it.n, it.a, it.v) }], x, y); [...t.left, ...t.right].forEach(([a, c]) => { const o = at(t.top[0], t.top[1], bit(12, C.yellow)), f = document.getElementById('fx'); NS.later(450, () => { f.append(o); fly(o, a - t.top[0], c - t.top[1], 480); setTimeout(() => o.remove(), 490); }); }); }
+  };
+
+  // ---- 10 짝꿍: 셋 가운데 더해서 10 이 되는 둘을 누르면 꽉 찬 열 칸이 되고 식이 10+몇 으로 바뀐다 ----
+  const Bud = {
+    init() { t.stage = 0; t.sel = -1; const [x, y, z] = t.it.xs; t.pair = x + y === 10 ? [0, 1] : y + z === 10 ? [1, 2] : [0, 2]; const w = (k) => t.it.xs.join(` ${['plus', '더하기'][k]} `), v = t.it.q.v; t.it.q.say = [`${w(0)} equals ${v}!`, `${w(1)}${V.eun(z)} ${v}!`]; }, ask() { say([t.it.xs.join(' plus '), t.it.xs.join(' 더하기 ')]); },
+    draw(L, g) {
+      const { xs, q, opts } = t.it, H = L.bot - L.top, side = L.small && L.wide;
+      if (t.stage) { const p = t.p = spaces(L, q, 2); mate(L, g, p); g.append(key(equation(q, L.W / 2, p.cy, p.z, t.ans), 'eq')); const own = xs[t.pair[0]], lid = closed(p, 0, own); g.append(lid); trayAt(g, p, 1); for (let i = 0; i < q.b; i++) { const [x, y] = cell(p, 1, i); g.append(at(x, y, bit(p.s * .4, '#9A6BF0'), t.help ? T(0, 0, 11 + i, p.s * .42, '#fff') : null)); } if (t.pop) { t.pop = false; cls(lid, 'pop'); } if (!t.ok) t.h = options(L, g, p, opts); return; }
+      const z = Math.min(H * (side ? .2 : .13), (L.W - 30) / 6.4), cy = L.top + H * (side ? .13 : .14), parts = [xs[0], '+', xs[1], '+', xs[2], '='], wd = (s) => typeof s === 'number' ? z * .9 : z * .72, tot = parts.reduce((n, s) => n + wd(s), 0) + z * 1.5; let x = L.W / 2 - tot / 2; const line = S('g', {}); parts.forEach(s => { line.append(T(x + wd(s) / 2, cy, s, typeof s === 'number' ? z : z * .8, C.on)); x += wd(s); }); line.append(S('rect', { x: x + z * .1, y: cy - z * .58, width: z * 1.4, height: z * 1.16, rx: Math.min(28, z * .32), fill: '#fff' })); g.append(key(line, 'eq'));
+      const w = Math.min(L.W * .27, H * (side ? .42 : .34), 210), y = L.top + H * (.56), gap = Math.min(w * 1.24, (L.W - w - 16) / 2); [0, 1].forEach(i => g.append(T(L.W / 2 + (i - .5) * gap, y, '+', w * .22, C.on))); t.pos3 = [0, 1, 2].map(i => [L.W / 2 + (i - 1) * gap, y]); const row = S('g', { class: 'a' }); g.append(row); t.h = row;
+      xs.forEach((n, i) => { const on = t.sel === i, hot = t.help && t.pair.includes(i), o = key(at(t.pos3[i][0], y - (on ? w * .14 : 0), S('rect', { x: -w * .54, y: -w * .54, width: w * 1.08, height: w * 1.08, fill: 'transparent' }), mon(i, w, { plate: n, mood: t.bad ? 'squint' : on ? 'yum' : ['up', 'grin', 'sly'][i] })), 'p' + i); if (hot) o.in.classList.add('breathe'); else if (t.help) o.setAttribute('opacity', .45); row.append(o); if (t.bad && t.bad.includes(i)) cls(o, 'no'); });
+      if (t.sel >= 0 && !t.bad) g.append(at(L.W / 2, y + w * .72, T(0, 0, `${xs[t.sel]} + ? = 10`, w * .24, C.on)));
+    },
+    hint: () => t.h,
+    tap(k) { const { xs } = t.it; if (k === 'eq') return t.stage ? say(V.ask(t.it.q)) : this.ask(); if (t.stage) return choose(k); if (k[0] !== 'p') return; const i = +k.slice(1); if (t.sel === i) { t.sel = -1; return NS.paint(); } if (t.sel < 0) { t.sel = i; tick(); say(V.num(xs[i])); return NS.paint(); }
+      const j = t.sel, a = xs[j], b = xs[i]; t.sel = -1; if (a + b !== 10) { t.bad = [j, i]; wrong([`${a} plus ${b} is ${a + b}, not 10. Try again!`, `${a} 더하기 ${b}${V.eun(b)} ${a + b}. 10이 아니야. 다시 해 보자!`]); if (t.miss >= 2) { t.help = true; helped({ a, op: '+', b }); } NS.paint(); return hold(1000, () => { t.bad = null; NS.paint(); }); }
+      sc.busy = true; good(); say(V.full({ a, op: '+', b, v: 10 })); const mid = [(t.pos3[i][0] + t.pos3[j][0]) / 2, t.pos3[i][1]]; [i, j].forEach(m => { const e = document.querySelector(`[data-k=p${m}] .a`); try { e.animate([{ transform: 'none' }, { transform: `translate(${mid[0] - t.pos3[m][0]}px,0)`, offset: .7 }, { transform: `translate(${mid[0] - t.pos3[m][0]}px,0) scale(1.15)` }], { duration: 620, easing: 'ease-in', fill: 'forwards' }); } catch {} }); NS.later(760, () => { t.stage = 1; t.miss = 0; t.help = false; t.pop = true; sc.busy = false; NS.tone(659, .25); NS.paint(); NS.wake(); }); }
+  };
+
+  // ---- 갈림길: 답이 맞는 쪽으로 걸어가면 친구를 만난다 ----
+  const Fork = {
+    init() { t.at = 0; }, ask() { say(V.ask(t.it.q)); },
+    draw(L, g) {
+      const { q, opts } = t.it, H = L.bot - L.top, side = L.small && L.wide, flat = L.wide, cy = L.top + H * .13, z = Math.min((L.W - 36) / Math.max(5.6, eqEm(q)), H * (side ? .2 : .16)), y0 = cy + z * .8, y1 = L.bot - H * .02, mz = Math.min(flat ? L.W * .13 : L.W * .24, (y1 - y0) * (flat ? .36 : .2)), rw = Math.min(L.W, L.H) < 500 ? 26 : 40;
+      const cx = L.W / 2, ym = (y0 + y1) / 2, A = flat ? [L.l + 20 + mz * .6, ym] : [cx, y1 - mz * .5], Z = flat ? [L.r - 20 - mz * .6, ym] : [cx, y0 + mz * .55], dy = (y1 - y0) * .29, dx = L.W * .27, M = flat ? [[cx, ym - dy], [cx, ym + dy]] : [[cx - dx, (A[1] + Z[1]) / 2], [cx + dx, (A[1] + Z[1]) / 2]], cw = flat ? Math.min(L.W * .2, 210) : L.W * .36, ch = flat ? Math.min((y1 - y0) * .36, 130) : Math.min((y1 - y0) * .19, 112);
+      M.forEach(([x, y], i) => { const lit = t.ok && opts[i] === q.v, d = flat ? `M${A}C${A[0] + (cx - A[0]) * .35} ${A[1]} ${cx - cw * .9} ${y} ${x} ${y}S${Z[0] - (Z[0] - cx) * .35} ${Z[1]} ${Z}` : `M${A}C${A[0]} ${A[1] - mz * .9} ${x} ${y + ch * 1.5} ${x} ${y}S${Z[0]} ${Z[1] + mz * .9} ${Z}`; g.append(S('path', { d, fill: 'none', stroke: lit ? C.yellow : C.road, 'stroke-width': rw, 'stroke-linecap': 'round' })); });
+      if (!flat || dy - ch * .5 > 34) g.append(at(cx, flat ? ym : M[0][1], S('ellipse', { rx: flat ? Math.min(L.W * .13, 130) : Math.max(14, dx - cw * .5 - 12), ry: flat ? Math.max(12, dy - ch * .5 - 14) : ch * .34, fill: C.hill }))); g.append(key(equation(q, cx, cy, z, t.ans), 'eq'));
+      const row = S('g', { class: 'a' }); g.append(row); t.h = row; opts.forEach((n, i) => { const bad = t.bad === n, o = key(at(...M[i], box(cw, ch, t.ok && n === q.v ? C.gSoft : bad ? '#B9C0D6' : [C.orange, C.yard][i]), T(0, 0, n, Math.min(ch * .66, cw * .42), t.ok && n === q.v ? C.ink : '#fff')), 'n' + n); row.append(o); if (bad) cls(o, 'no'); }); t.pts = { A, Z, M, mz };
+      const meet = flat ? [Z[0] - mz * .95, Z[1]] : [Z[0] - mz * .95, Z[1]], here = t.ok ? meet : A; g.append(at(Z[0], Z[1], mon(cur.i + 1, mz, { mood: t.ok ? 'yum' : 'up' }))); const m = at(here[0], here[1], mon(cur.i, mz, { mood: t.ok ? 'yum' : t.bad ? 'squint' : 'grin' })); m.setAttribute('pointer-events', 'none'); m.id = 'walker'; g.append(m); t.pts.meet = meet;
+    },
+    hint: () => t.h,
+    tap(k) { const { q, opts } = t.it; if (t.ok) return; if (k === 'eq') return this.ask(); if (k[0] !== 'n') return; const n = +k.slice(1), { A, M, meet, mz } = t.pts, P = M[opts.indexOf(n)], e = document.querySelector('#walker .a'), flat = NS.lay().wide, off = flat ? [-mz * .2, 0] : [0, mz * .1], to = [P[0] - A[0] + off[0], P[1] - A[1] + off[1]], bend = flat ? [to[0] * .55, to[1] * .85] : [to[0] * .85, to[1] * .5], tr = ([x, y]) => ({ transform: `translate(${x}px,${y}px)` }); sc.busy = true; tick();
+      if (n !== q.v) { try { e.animate([tr([0, 0]), { ...tr(bend), offset: .3 }, { ...tr(to), offset: .5 }, { ...tr(to), offset: .62 }, tr([0, 0])], { duration: 1300, easing: 'ease-in-out' }); } catch {} return NS.later(600, () => { t.bad = n; t.ans = { n, ok: false }; t.miss++; cur.miss++; bad(); say(V.no(n)); helped(q); const o = document.querySelector(`[data-k="${k}"]`); if (o) cls(o, 'no'); NS.later(900, () => { NS.paint(); NS.later(600, () => { t.bad = t.ans = null; sc.busy = false; NS.paint(); NS.wake(4000); }); }); }); }
+      const end = [meet[0] - A[0], meet[1] - A[1]]; try { e.animate([tr([0, 0]), { ...tr(bend), offset: .3 }, { ...tr(to), offset: .55 }, tr(end)], { duration: 1100, easing: 'ease-in-out', fill: 'forwards' }); } catch {} NS.later(1080, () => { t.ans = { n, ok: true }; right([q], ...P); }); }
   };
 
   // ---- 모으기: 가르기를 뒤집은 그림. 그릇을 누르면 구슬이 아래 큰 그릇으로 굴러 모인다 ----
