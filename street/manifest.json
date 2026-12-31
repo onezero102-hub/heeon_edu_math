@@ -1,2 +1,2 @@
-{ "name": "숫자 거리", "short_name": "숫자 거리", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any", "background_color": "#DDF0F5", "theme_color": "#DDF0F5", "lang": "ko",
+{ "name": "같이 놀자", "short_name": "같이 놀자", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any", "background_color": "#FFF6E8", "theme_color": "#FFF6E8", "lang": "ko",
   "icons": [ { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" } ] }

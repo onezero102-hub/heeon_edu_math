@@ -1,5 +1,5 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-html,body{position:fixed;inset:0;margin:0;overflow:hidden;touch-action:none;background:#DDF0F5;color:#434870;font-family:"Pretendard Variable",-apple-system,"Apple SD Gothic Neo",sans-serif}
+html,body{position:fixed;inset:0;margin:0;overflow:hidden;touch-action:none;background:#FFF6E8;color:#434870;font-family:"Pretendard Variable",-apple-system,"Apple SD Gothic Neo",sans-serif}
 #stage{position:absolute;inset:0;width:100%;height:100%}
 #fx{pointer-events:none}
 #inset{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -26,10 +26,11 @@ button{font:inherit;color:inherit;border:0;border-radius:18px;background:#EEF0FA
 .scroll{overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:0 18px 40px;flex:1}
 .sec{background:#fff;border-radius:22px;padding:14px 18px;margin:0 auto 12px;max-width:760px}
 .sec h3{margin:0 0 6px;font-size:18px}.sec p{margin:4px 0;font-size:16px;line-height:1.5}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.row button{padding:0 16px;height:48px;font-size:16px}.row .on{background:#5A62AC;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.row button{padding:0 16px;height:48px;font-size:16px}.row .on{background:#2F5FE0;color:#fff}
 .soon{opacity:.55}
 .breathe{animation:br 3.4s ease-in-out infinite;transform-origin:50% 100%}@keyframes br{50%{transform:scale(1.025,.97)}}
 @media(prefers-reduced-motion:reduce){.breathe{animation:none}}
 
 .lid{animation:blink 4.6s infinite;transform-box:fill-box;transform-origin:center}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
 @media(prefers-reduced-motion:reduce){.lid{animation:none}}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:15px}.cal span{border-radius:12px;padding:6px 0;min-height:44px}.cal .on{background:#FFC81E;font-weight:800}.cal small{display:block;font-size:12px}

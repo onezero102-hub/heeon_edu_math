@@ -1,34 +1,61 @@
 /* 한 묶음의 다섯 판: 딱 맞게 떼기, 선 잇기, 떼어 내기, 가로세로 셈(끝 두 문제는 숫자판), 같은 답 잇기 */
 (() => {
   'use strict';
-  const NS = window.NS, { C, S, G, T, at, key, grab, cls, fly, goBack, box, ten, bit, hole, spot, buddy, mon, holder, equation, eqEm, fit, tray, picture, icon, V, say, good, bad, tick, both } = NS;
-  const BG = ['#E0F1F6', '#E6EDFB', '#EEE9F9', '#E0F1F6', '#E6EDFB'];
+  const NS = window.NS, { C, S, G, T, at, key, grab, cls, fly, goBack, box, ten, bit, hole, spot, tower, mon, holder, equation, eqEm, fit, tray, picture, icon, V, say, good, bad, tick, both } = NS;
+  const BG = ['#C9ECFF', '#FFF0C9', '#E9DEFF', '#C9ECFF', '#FFF0C9'];
   let cur, sc, IT, t; // t: 지금 문제의 상태
 
-  // 오늘 판을 연다. 하던 판이 있으면 하던 문제부터. extra: 묶음을 마친 뒤의 섞어 하기(진도는 그대로)
-  NS.play = (no, extra) => {
-    const go = NS.prog, r = NS.bundle().rounds[no]; if (!go.cur || go.cur.b !== go.b || go.cur.no !== no) { go.cur = { b: go.b, no, extra: !!extra, i: 0, items: NS.build(r), met: [], help: [], miss: 0, sec: 0 }; NS.save(); } cur = go.cur; let t0 = NS.day.used;
+  // 판을 연다. 판마다 제 열 칸을 따로 갖고, 하던 판이면 하던 문제부터
+  const roundOf = (c) => NS.bundleOf(c.b).rounds[c.no], isPath = (c) => c.b[0] !== 't' || c.b === 'teen', isToday = (c) => c.b === NS.prog.b && c.no === NS.prog.r;
+  const doneNow = () => { const p = cur.items[cur.i]; return cur.items.slice(0, cur.i).reduce((s, x) => s + NS.weigh(x), 0) + (!p ? 0 : p.L || p.fill ? NS.filled(p) : t.ok ? 1 : 0); };
+  NS.doneOf = (k) => { const c = NS.prog.curs[k]; return c ? c.items.slice(0, c.i).reduce((s, x) => s + NS.weigh(x), 0) + (c.items[c.i] ? NS.filled(c.items[c.i]) : 0) : 0; };
+  NS.play = (b, no = 0) => {
+    if (NS.timeUp()) return; const go = NS.prog, k = b + '.' + no, r = NS.bundleOf(b).rounds[no]; cur = go.curs[k] = go.curs[k] || { b, no, i: 0, items: NS.build(r), help: [], hard: 0, streak: 0, miss: 0, sec: 0 }; go.been[k] = 1; NS.save(); let t0 = NS.day.used;
     const line = r.play === 'lines' || r.play === 'pairs', bg = BG[no % 5];
-    sc = { name: 'round', finish: true, bg, enter: () => ask(), draw(L, g) { const done = line ? cur.items.reduce((s, p) => s + p.L.filter(q => q.done).length, 0) : cur.i + (t.ok ? 1 : 0); NS.hud(L, g, NS.count(cur.items), done); IT.draw(L, g); }, tap: (k, e) => IT.tap && IT.tap(k, e), down: p => IT.down && IT.down(p), move: (...a) => IT.move && IT.move(...a), up: (...a) => IT.up && IT.up(...a), release: () => IT.release && IT.release(), hint: () => IT.hint && IT.hint(), clock() { cur.sec += Math.max(0, NS.day.used - t0); t0 = NS.day.used; } };
+    sc = { name: 'round', finish: true, bg, hill: line ? .93 : r.play === 'cross' ? .9 : r.play === 'hop' ? .9 : .84, enter: () => ask(), draw(L, g) { NS.hud(L, g, NS.count(cur.items), doneNow()); IT.draw(L, g); }, tap: (k, e) => IT.tap && IT.tap(k, e), down: p => IT.down && IT.down(p), move: (...a) => IT.move && IT.move(...a), up: (...a) => IT.up && IT.up(...a), release: () => IT.release && IT.release(), hint: () => IT.hint && IT.hint(), clock() { cur.sec += Math.max(0, NS.day.used - t0); t0 = NS.day.used; } };
     load(); NS.go(sc);
   };
-  const load = () => { t = { miss: 0, it: cur.items[cur.i] }; sc.busy = false; const p = NS.bundle().rounds[cur.no].play; IT = p === 'join' ? Join : p === 'take' ? Take : p === 'cross' ? (t.it.t === 'pad' ? Pad : Cross) : Lines; if (IT.init) IT.init(); };
+  const load = () => { t = { miss: 0, it: cur.items[cur.i] }; sc.busy = false; const p = roundOf(cur).play; IT = p === 'hop' ? Hop : p === 'join' ? Join : p === 'take' ? Take : p === 'cross' ? (t.it.t === 'pad' ? Pad : Cross) : Lines; if (IT.init) IT.init(); };
   const ask = () => { if (IT.ask) IT.ask(); };
   const wrong = (text) => { t.miss++; cur.miss++; bad(); say(text); NS.wake(4000); }, hold = (ms, f) => { sc.busy = true; NS.later(ms, () => { sc.busy = false; f(); }); };
-  // 도움 그림이 나온 문제를 적어 둔다
-  const helped = (q) => { const k = q.a + q.op + q.b; if (!cur.help.includes(k)) { cur.help.push(k); NS.save(); } };
-  const learned = (q) => { NS.fact(q); if (!cur.met.includes(q.v)) cur.met.push(q.v); };
-  // 맞음: 식을 끝까지 읽고 친구가 인사한 뒤 다음으로. 둘 다 끝나야 넘어간다
-  function right(qs, x, y) { sc.busy = true; t.ok = true; qs.forEach(learned); good(); NS.paint(); NS.greet(qs[qs.length - 1].v, x, y); let n = 2; const f = NS.safe(() => { if (--n) return; step(); }); NS.later(1900, f); say(qs.map(V.full).reduce(both), f); }
-  function step() { cur.i++; sc.clock(); NS.save(); if (cur.i >= cur.items.length) return finish(); if (NS.timeUp()) return; load(); NS.paint(); ask(); NS.wake(); }
-  // 세 문제 이상 도움을 받았으면 같은 판을 한 번 더(두 번째에는 넘어감). 묶음이 끝나면 새 묶음은 다음 날
+  // 도움 그림이 나온 문제를 적어 둔다. 한 식은 한 번만
+  const helped = (q) => { t.aided = true; const k = q.a + q.op + q.b; if (!cur.help.includes(k)) { cur.help.push(k); if (NS.crosses(q)) cur.hard++; NS.save(); } };
+  // 맞음: 식을 끝까지 읽고 동전이 칸으로 간 뒤 다음으로. 둘 다 끝나야 넘어간다
+  function right(qs, x, y) { sc.busy = true; t.ok = true; good(); NS.paint(); NS.toPip(doneNow() - 1, x, y); let n = 2; const f = NS.safe(() => { if (--n) return; step(); }); NS.later(1200, f); say(qs.map(V.full).reduce(both), f); }
+  function step() { cur.streak = t.aided ? cur.streak + 1 : 0; cur.i++; sc.clock(); NS.save(); if (cur.i >= cur.items.length) return finish(); if (NS.timeUp()) return; if (cur.streak >= 2 && !cur.asked && isPath(cur) && !isToday(cur)) return choice(); load(); NS.paint(); ask(); NS.wake(); }
+  // 골라서 연 판이 어려울 때만: 계속할지, 오늘 판으로 갈지 아이가 고른다. 찬 칸은 그대로 남는다
+  function choice() { cur.asked = true; NS.save(); const c = cur, go = NS.prog; NS.go({ name: 'choice', bg: '#C9ECFF', hill: .84, enter() { say(['Keep going? Or this one?', '계속할까? 이거 할까?']); }, tap(k) { if (k === 'keep') NS.play(c.b, c.no); if (k === 'today') NS.play(go.b, go.r); },
+    draw(L, g) { NS.hud(L, g, 0, 0); const z = Math.min(L.W * .4, L.H * .5), v = !L.wide, put = (k, i, r, m) => g.append(key(at(L.W / 2 + (v ? 0 : (i - .5) * L.W * .46), L.top + (L.bot - L.top) * (v ? .27 + i * .46 : .5), box(z * 1.06, z * 1.06, i ? '#FFE27A' : '#fff', { rx: z * .2 }), S('g', { transform: `translate(0 ${-z * .1})` }, mon(i ? 0 : 5, z * .62, { mood: m })), T(0, z * .36, r.sign, z * .22)), k)); put('keep', 0, roundOf(c), 'wink'); put('today', 1, NS.bundleOf(go.b).rounds[go.r] || roundOf(c), 'up'); } }); }
+  // 도움이 넷 이상이거나 10 을 넘는 식에서 둘 이상 막히면 오늘 판을 한 번 더(두 번까지). 숫자는 열 칸을 채울 때마다 받는다
   function finish() {
-    const go = NS.prog, met = cur.met.slice().sort((a, b) => a - b), rs = NS.bundle().rounds, bg = BG[cur.no % 5]; NS.addLog({ d: NS.today(), b: go.b, no: cur.no, miss: cur.miss, sec: cur.sec, help: cur.help });
-    if (!cur.extra) { if (cur.help.length >= 3 && !go.again) go.again = true; else { go.again = false; go.r = cur.no + 1; go.top = Math.max(go.top, go.r); } } go.day = NS.today(); go.cur = null; NS.save(); const more = go.r < rs.length;
-    NS.go({ name: 'end', bg, enter() { NS.confetti(); NS.tada(); say(V.done); }, tap(k) { if (k === 'more' && !NS.timeUp()) NS.play(go.r); },
-      draw(L, g) { NS.hud(L, g, 0, 0); const n = met.length, cols = L.wide ? Math.min(n, 6) : Math.min(n, 3), rows = Math.ceil(n / cols), s = Math.min((L.W - 40) / cols, (L.H * .56) / rows, 210), y0 = L.top + (L.H * .7 - L.top) / 2; met.forEach((v, i) => { const r = i / cols | 0, inRow = r < rows - 1 ? cols : n - cols * (rows - 1); g.append(at(L.W / 2 + (i % cols - (inRow - 1) / 2) * s, y0 + (r - (rows - 1) / 2) * s, buddy(v, s * .86))); });
-        const z = Math.min(L.H * .2, 150, L.W * .28), y = L.H * .85, dx = more ? z * .55 : 0; this.big = key(at(L.W / 2 - dx, y, box(z * 1.5, z, C.orange), icon('home', 0, 0, z * .66)), 'home'); g.append(this.big); if (more) g.append(key(at(L.W / 2 + z * .95, y, S('circle', { r: z * .33, fill: '#fff' }), icon('go', z * .02, 0, z * .42)), 'more')); }, hint() { return this.big; } });
+    const go = NS.prog, k = cur.b + '.' + cur.no, path = isPath(cur); delete go.curs[k]; if (!path) { NS.save(); const b = cur.b; return NS.finale('times', () => NS.play(b)); }
+    NS.addLog({ d: NS.today(), b: cur.b, no: cur.no, miss: cur.miss, sec: cur.sec, help: cur.help }); if (isToday(cur)) { if ((cur.help.length >= 4 || cur.hard >= 2) && go.again < 2) go.again++; else { go.again = 0; [go.b, go.r] = NS.nextOf(go.b, go.r); } go.day = NS.today(); } go.done[k] = 1; go.got += 10; NS.save();
+    let ph = 0; const n = go.got, end = { name: 'end', bg: BG[cur.no % 5], hill: .82, busy: true, enter() { NS.tone(523); NS.later(900, () => { ph = 1; NS.paint(); cls(end.o, 'pop'); NS.tada(); if (n % 100 === 0) NS.confetti(); say([n + '!', n + '!'], NS.safe(() => { ph = 2; end.busy = false; NS.paint(); })); }); },
+      tap(k) { if (k === 'more') go.b ? NS.play(go.b, go.r) : NS.home(); if (k === 'got') say(V.num(n)); }, hint: () => end.big,
+      draw(L, g) { NS.hud(L, g, 0, 0); const H = L.bot - L.top, side = L.wide && L.small, z = Math.min(H * (side ? .62 : .46), L.W * .5), cx = side ? L.W * .34 : L.W / 2, cy = L.top + H * (side ? .5 : .43), v = ph ? n : n - 10; if (!side) g.append(T(cx, L.top + H * .08, v || '', H * .13)); else g.append(T(L.W * .68, L.top + H * .28, v || '', H * .3));
+        end.o = key(at(cx, cy, tower(v, z, { mood: ph ? 'yum' : 'up' })), 'got'); g.append(end.o); if (!ph) { const r = Math.min(L.W / 26, H * .035), y = side ? L.top + H * .9 : L.top + H * .82; g.append(at(L.W / 2, y, box(r * 22.5, r * 2.6, C.tray, { rx: r * 1.3 }), NS.range(0, 9).map(i => S('g', { transform: `translate(${(i - 4.5) * r * 2.12 + (i > 4 ? 1 : -1) * r * .25} 0)` }, NS.coin(r))))); end.o.nextSibling.id = 'row'; try { g.lastChild.in.animate([{ transform: 'none' }, { transform: 'scale(1.06)', offset: .5 }, { transform: `translate(${cx - L.W / 2}px,${cy + z * .3 - y}px) scale(.35)` }], { duration: 900, easing: 'ease-in', fill: 'forwards' }); } catch {} }
+        if (ph < 2) return; const b = Math.min(H * .17, 130, L.W * .26), y = side ? L.top + H * .72 : L.top + H * .85, x = side ? L.W * .68 : L.W / 2; end.big = key(at(x - (go.b ? b * .5 : 0), y, box(b * 1.5, b, C.orange), icon('home', 0, 0, b * .66, '#fff')), 'home'); g.append(end.big); if (go.b) g.append(key(at(x + b * .85, y, S('circle', { r: b * .34, fill: '#fff' }), icon('go', b * .02, 0, b * .42)), 'more')); } }; NS.go(end);
   }
+
+  // ---- 수 길: 몬스터가 N 칸씩 뛴다. 다음에 앉을 칸을 짚는다. 두 번 틀리면 사이 칸에 1, 2, 3 이 뜬다 ----
+  const Hop = {
+    init() { const it = t.it; t.v = it.list[it.i]; t.from = it.list[it.i - 1]; t.demo = it.i === 2; t.spot = t.demo ? it.list[0] : t.from; },
+    ask() { const it = t.it, two = () => say(V.two(it.list.slice(it.i - 2, it.i))); if (!t.demo) return two(); sc.busy = true; NS.later(500, () => { t.prev = t.spot; t.spot = t.from; NS.tone(523, .2); NS.paint(); NS.later(1100, () => { t.demo = false; sc.busy = false; NS.paint(); two(); NS.wake(); }); }); },
+    draw(L, g) {
+      const it = t.it, wide = L.W / 10 >= 64, cols = wide ? 10 : 5, span = Math.abs(it.step) > 10 ? 30 : 20, rows = span / cols, lo = Math.floor((Math.min(...(t.demo ? [it.list[0], t.from] : [t.from, t.v])) - 1) / 10) * 10, cy = L.H * (L.small && L.wide ? .27 : .245), show = it.list.slice(Math.max(0, it.i - 3), it.i), z = Math.min(L.H * (L.small && L.wide ? .17 : .14), (L.W - 30) / (4 * 1.35)), gap = z * 1.35, n = show.length + 1;
+      show.concat(t.ok ? t.v : '').forEach((v, i) => g.append(at(L.W / 2 + (i - (n - 1) / 2) * gap, cy, box(gap * .9, z, i < n - 1 ? C.ySoft : t.ok ? C.gSoft : '#fff', i === n - 1 && !t.ok ? { line: C.hole, dash: '10 8' } : {}), v === '' ? null : T(0, 0, v, z * .74))));
+      const y0 = cy + z * .62, y1 = L.bot - L.H * .025, tw = Math.min((L.r - L.l - 16) / cols, 130), pitch = (y1 - y0) / rows, mz = Math.min(pitch * .58, tw * 1.15), th = Math.min(pitch - mz - 4, tw * .9), x0 = L.W / 2 - tw * cols / 2, pos = (v) => [x0 + tw * ((v - lo - 1) % cols + .5), y0 + pitch * (((v - lo - 1) / cols | 0) + 1) - th / 2 - (pitch - mz - th) / 2], done = it.list.slice(0, it.i).concat(t.ok ? t.v : []), full = v => v % 10 === 0;
+      for (let v = lo + 1; v <= lo + span; v++) { const [x, y] = pos(v), on = done.includes(v) && !(t.demo && v !== it.list[0] && v !== t.spot), o = key(at(x, y, box(tw * .92, th, on ? C.yellow : full(v) ? C.ten : '#fff', { rx: th * .3 }), T(0, 0, v, Math.min(th * .66, tw * (v > 99 ? .4 : .5)), full(v) && !on ? '#fff' : C.ink)), 'h' + v); g.append(o); if (t.bad === v) cls(o, 'no'); }
+      const up = ([x, y]) => [x, y - th / 2 - mz * .46], sgn = Math.sign(it.step), dots = (a, b) => { for (let i = 1, v = a + sgn; v * sgn <= b * sgn; v += sgn, i++) { const [x, y] = pos(v), r = Math.min(mz * .26, tw * .24); g.append(at(x, y - th / 2 - r - 2, S('circle', { r, fill: C.orange }), T(0, 0, i, r * 1.35, '#fff'))); } };
+      if (t.demo && t.prev) dots(t.prev, t.spot - sgn); if (t.help && !t.ok) dots(t.from, t.v);
+      const p = up(pos(t.spot)), m = at(p[0], p[1], mon(it.step > 0 ? 0 : 5, mz, { plate: (it.step > 0 ? '+' : '−') + Math.abs(it.step), mood: t.ok ? 'yum' : t.bad ? 'squint' : 'up' })); m.setAttribute('pointer-events', 'none'); m.id = 'hopper'; g.append(m); t.h = m;
+      if (t.prev) { const q = up(pos(t.prev)), dx = q[0] - p[0], dy = q[1] - p[1]; t.prev = 0; try { m.in.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: `translate(${dx / 2}px,${dy / 2 - mz * .7}px)`, offset: .5 }, { transform: 'translate(0,0)' }], { duration: 620, easing: 'ease-in-out' }); } catch {} }
+    },
+    hint: () => t.h,
+    tap(k) { if (k[0] !== 'h' || t.ok) return; const n = +k.slice(1), it = t.it; if (n === t.from) return;
+      if (n !== t.v) { t.bad = n; wrong(V.no(n)); if (t.miss >= 2) { t.help = true; helped({ a: t.from, op: it.step > 0 ? '+' : '−', b: Math.abs(it.step) }); } NS.paint(); return hold(800, () => { t.bad = 0; NS.paint(); }); }
+      sc.busy = true; t.ok = true; t.prev = t.from; t.spot = n; good(); NS.paint(); const last = it.i === it.list.length - 1, L0 = NS.lay(); let c = 2; const f = NS.safe(() => { if (!--c) step(); }); NS.toPip(doneNow() - 1, L0.W / 2, L0.H * .25); NS.later(last ? 1500 : 850, f); say(V.list(last && it.list.length < 8 ? it.list : it.list.slice(Math.max(0, it.i - 2), it.i + 1)), f); }
+  };
 
   // ---- 떼기 판이 함께 쓰는 자리. n = 열 칸 판이 몇 개 놓이나 ----
   const spaces = (L, q, n, now = n) => { const cy = L.H * (L.small && L.wide ? .265 : .27), z = Math.min((L.W - 36) / Math.max(5.6, eqEm(q)), L.H * .165), hh = L.H * (L.wide ? .235 : .17), hy = L.H * (L.wide ? .845 : .86), f0 = cy + z * .66, f1 = hy - hh / 2 - L.H * .02, w = L.W - 30, h = f1 - f0, f = fit(Math.max(2, n), w, h), cx = L.W / 2, my = (f0 + f1) / 2; return { cy, z, hh, hy, s: f.s, w, h, cx, my, pos: (i) => { const [x, y] = f.now(Math.max(1, now))(i); return [cx + x, my + y]; } }; };
@@ -38,7 +65,7 @@
   // 손 자리: 10 덩어리 n10 개와 낱개 n1 개를 한 줄로
   const handRow = (L, p, n10, n1) => { const s = Math.min(p.s, p.hh * .92, (L.W - 40) / (n1 + n10 * 2.4)), w = s * (n1 + n10 * 2.4), x0 = L.W / 2 - w / 2; return { s, w, x0, y: p.hy, one: (i) => [x0 + s * (n10 * 2.4 + i + .5), p.hy], big: (i) => [x0 + s * 2.4 * i, p.hy - s * .45] }; };
   // 곁에서 지켜보는 몬스터 한 명. 셈의 자리를 가리지 않는 넓은 화면에서만
-  const mate = (L, g, p) => { if (!L.wide || L.small || (t.stage === 1 && !t.ok)) return; const z = Math.min(L.H * .25, L.W * .19), sad = t.ans && !t.ans.ok || t.back; g.append(at(L.l + z * .56, L.H * .84, mon(cur.no * 2 + 1, z, { mood: t.ok ? 'yum' : sad ? 'squint' : 'look', wave: t.ok }))); };
+  const mate = (L, g, p) => { if (!L.wide || L.small || (t.stage === 1 && !t.ok)) return; const z = Math.min(L.H * .25, L.W * .19), sad = t.ans && !t.ans.ok || t.back; g.append(at(L.l + z * .56, L.H * .84, mon(cur.no * 2 + 1, z, { mood: t.ok ? 'yum' : sad ? 'squint' : 'up', wave: t.ok }))); };
   const speakEq = (L, g, p, q, ans) => { mate(L, g, p); const e = key(equation(q, L.W / 2, p.cy, p.z, ans), 'eq'); g.append(e); return e; };
   const options = (L, g, p, opts) => { const w = Math.min((L.W - 30) / 3.25, p.hh * 1.35), gap = w * 1.12, row = S('g', { class: 'a' }); opts.forEach((n, i) => { row.append(key(at(L.W / 2 + (i - 1) * gap, p.hy, holder(n, w, p.hh, (cur.i + i * 2) % 7)), 'n' + n)); t.pos = t.pos || {}; t.pos[n] = [L.W / 2 + (i - 1) * gap, p.hy]; }); g.append(row); return row; };
   function choose(k) { const q = t.it.q; if (k === 'eq') return say(V.ask(q)); if (k[0] !== 'n' || t.stage !== 1) return; const n = +k.slice(1); if (n === q.v) { t.ans = { n, ok: true }; return right([q], ...t.pos[n]); } t.ans = { n, ok: false }; wrong(V.no(n)); if (t.miss >= 2) { t.help = true; helped(q); } NS.paint(); hold(900, () => { t.ans = null; NS.paint(); }); }
@@ -96,7 +123,7 @@
     draw(L, g) {
       const pg = t.it, pair = !!t.it.R[0].q, aidH = L.wide ? 0 : L.H * .15, y0 = L.top + L.H * (L.small && L.wide ? .02 : .05), y1 = L.bot - L.H * (L.wide ? .04 : .05) - aidH, col = (n) => { const gp = (y1 - y0) / n; return { gp, h: Math.min(gp * .84, 128) }; }, a = col(pg.L.length), b = col(pg.R.length), lw = Math.min(L.W * (L.wide ? .33 : .42), a.h * 2.9), rw = pair ? lw : Math.min(L.W * .27, a.h * 1.7), off = L.W * (L.wide ? .33 : .36), lx = Math.max(L.l + lw / 2 + 10, L.W / 2 - off), rx = Math.min(L.r - rw / 2 - 10, L.W / 2 + off);
       const wires = G(); g.append(wires); t.geo = {}; const w0 = Math.min(L.W, L.H) < 500 ? 9 : 14, wire = (p, q, c, d) => { const m = (q[0] - p[0]) * .45; return S('path', { d: `M${p}C${p[0] + m} ${p[1]} ${q[0] - m} ${q[1]} ${q}`, fill: 'none', stroke: c, 'stroke-width': w0, 'stroke-linecap': 'round', 'stroke-dasharray': d }); };
-      const card = (k, c, x, y, w, h, q, v) => { const sel = t.sel === k, em = q ? .62 * (String(q.a).length + String(q.b).length) + 1.25 : 0, z = q ? Math.min(h * .74, w * .92 / Math.max(em, 2.75)) : Math.min(h * .78, w * .72), o = grab(at(x, y, box(w, h, c.done ? C.gSoft : q ? (q.op === '+' ? '#F9AE88' : '#C3B3EA') : '#fff', { line: sel ? C.ink : 'none', sw: 6 }), q ? (() => { const la = .31 * String(q.a).length, lb = .31 * String(q.b).length; return [T(z * (la - em / 2), 0, q.a, z), T(z * (la - lb), -z * .02, q.op, z * .78), T(z * (em / 2 - lb), 0, q.b, z)]; })() : T(0, 0, v, z)), k); t.geo[k] = { x, y, w, h, o, c }; g.append(o); };
+      const card = (k, c, x, y, w, h, q, v) => { const sel = t.sel === k, em = q ? .62 * (String(q.a).length + String(q.b).length) + 1.25 : 0, z = q ? Math.min(h * .74, w * .92 / Math.max(em, 2.75)) : Math.min(h * .78, w * .72), o = grab(at(x, y, box(w, h, c.done ? C.gSoft : q ? (q.op === '+' ? '#FFA77D' : '#C4A9FF') : '#fff', { line: sel ? C.ink : 'none', sw: 6 }), q ? (() => { const la = .31 * String(q.a).length, lb = .31 * String(q.b).length; return [T(z * (la - em / 2), 0, q.a, z), T(z * (la - lb), -z * .02, q.op, z * .78), T(z * (em / 2 - lb), 0, q.b, z)]; })() : T(0, 0, v, z)), k); t.geo[k] = { x, y, w, h, o, c }; g.append(o); };
       pg.L.forEach((q, i) => card('L' + i, q, lx, y0 + a.gp * (i + .5), lw, a.h, q)); pg.R.forEach((r, i) => card('R' + i, r, rx, y0 + b.gp * (i + .5), rw, b.h, pair ? r.q : null, r.v)); t.wire = wire; const pL = (o) => [o.x + o.w / 2, o.y], pR = (o) => [o.x - o.w / 2, o.y]; t.end = (k) => k[0] === 'L' ? pL(t.geo[k]) : pR(t.geo[k]);
       pg.L.forEach((q, i) => { if (q.done) wires.append(wire(t.end('L' + i), t.end('R' + pg.R.findIndex(r => r.v === q.v)), C.green)); }); if (t.bad) { const w = wire(t.end(t.bad[0]), t.end(t.bad[1]), '#A9B2D6', '4 24'); w.id = 'badwire'; wires.append(w); } if (t.pt && t.sel) { const e = t.end(t.sel); wires.append(t.sel[0] === 'L' ? wire(e, t.pt, C.yellow) : wire(t.pt, e, C.yellow)); }
       if (t.aid) { const w = L.wide ? Math.min(rx - rw / 2 - lx - lw / 2 - 24, 340) : Math.min(L.W - 24, aidH * 4), hh = L.wide ? Math.min(w * .95, L.H * .5) : aidH * .96, x = L.wide ? (lx + lw / 2 + rx - rw / 2) / 2 : L.W / 2, y = L.wide ? (y0 + y1) / 2 : y1 + aidH / 2 + L.H * .015; g.append(S('g', { transform: `translate(${x} ${y})`, id: 'aid' }, picture(t.aid, w, hh))); }
@@ -107,8 +134,8 @@
     up(p, x, y, ok) { if (p.skip) return; t.pt = null; if (!p.moved) { if (p.was) { t.sel = null; } return NS.paint(); } const k = ok && Object.keys(t.geo).find(k => k[0] !== p.k[0] && Math.abs(t.geo[k].x - x) < t.geo[k].w / 2 + 20 && Math.abs(t.geo[k].y - y) < t.geo[k].h / 2 + 4 && !t.geo[k].c.done); if (k) return this.join(p.k, k); t.sel = null; NS.paint(); },
     join(a, b) { if (a[0] === 'R') [a, b] = [b, a]; const q = t.geo[a].c, r = t.geo[b].c; t.sel = t.pt = null; if (q.done || r.done) return NS.paint();
       if (q.v !== r.v) { q.miss = (q.miss || 0) + 1; t.bad = [a, b]; if (q.miss >= 2) { t.aid = q; helped(q); } wrong(r.q ? V.same : V.no(r.v)); NS.paint(); [a, b].forEach(k => cls(t.geo[k].o, 'no')); return hold(800, () => { t.bad = null; NS.paint(); }); }
-      q.done = r.done = 1; t.aid = null; learned({ a: q.a, op: q.op, b: q.b, v: q.v }); if (r.q) learned(r.q); good(); NS.save(); NS.paint(); [a, b].forEach(k => cls(t.geo[k].o, 'ok')); const L = NS.lay(), all = t.it.L.every(x => x.done), e = t.geo[b]; NS.greet(q.v, L.W / 2, e.y, Math.min(L.W, L.H) * .2); const text = r.q ? both(V.full(q), V.full(r.q)) : V.full(q);
-      sc.busy = true; if (!all) { say(text); return NS.later(500, () => { sc.busy = false; }); } let n = 2; const f = NS.safe(() => { if (!--n) step(); }); NS.later(1900, f); say(text, f); }
+      q.done = r.done = 1; t.aid = null; good(); NS.save(); NS.paint(); [a, b].forEach(k => cls(t.geo[k].o, 'ok')); const L = NS.lay(), all = t.it.L.every(x => x.done), e = t.geo[b]; NS.toPip(doneNow() - 1, e.x, e.y); const text = r.q ? both(V.full(q), V.full(r.q)) : V.full(q);
+      sc.busy = true; if (!all) { say(text); return NS.later(500, () => { sc.busy = false; }); } let n = 2; const f = NS.safe(() => { if (!--n) step(); }); NS.later(1200, f); say(text, f); }
   };
 
   // 판 4: 가로세로 셈. 두 식이 한 칸을 함께 쓴다
@@ -130,7 +157,7 @@
     up(p, x, y, ok) { const i = +p.k.slice(1), b = this.blanks(); t.pt = null; if (!ok) { t.sel = -1; return NS.paint(); } if (!p.moved) { if (b.length === 1) { t.sel = -1; return this.put(i, b[0]); } if (p.was) t.sel = -1; return NS.paint(); } t.sel = -1; const { s, gx, gy } = t.g, k = b.find(k => { const c = t.m[k]; return Math.hypot(gx + (c.x + .5) * s - x, gy + (c.y + .5) * s - y) < s * .85; }); if (k) this.put(i, k); else NS.paint(); },
     put(i, k) { const d = t.tiles[i], c = t.m[k], n = d.v; if (n !== c.v) { t.wrong = { n, k }; c.miss = (c.miss || 0) + 1; if (c.miss >= 2) t.help = t.it.t === 'chain' && k === '4,4' ? t.it.h : t.it.t === 'open' ? t.it.h : t.it.v; if (c.miss >= 2) helped(t.help); wrong(V.no(n)); NS.paint(); return hold(900, () => { t.wrong = null; NS.paint(); }); }
       t.fill[k] = n; t.help = null; NS.save(); const o = [t.g.gx + (c.x + .5) * t.g.s, t.g.gy + (c.y + .5) * t.g.s], full = (q, key2) => !Object.values(t.m).some(x => x.blank && x.of.includes(key2) && !t.fill[x.x + ',' + x.y]); if (!this.blanks().length) { cls(c.o, 'ok'); const v = t.it.v, h = t.it.h; t.last = 1; const L = NS.lay(); return right([v, h], L.W / 2, L.wide && L.small ? L.H * .5 : L.H * .86); }
-      good(); NS.paint(); cls(t.m[k].o, 'ok'); if (full(t.it.v, 'v')) say(V.full(t.it.v)); else if (full(t.it.h, 'h')) say(V.full(t.it.h)); else say(V.yes); NS.wake(); }
+      good(); NS.paint(); NS.toPip(doneNow() - 1, ...o); cls(t.m[k].o, 'ok'); if (full(t.it.v, 'v')) say(V.full(t.it.v)); else if (full(t.it.h, 'h')) say(V.full(t.it.h)); else say(V.yes); NS.wake(); }
   };
   // 판 4 의 끝 두 문제: 숫자판
   const Pad = {
