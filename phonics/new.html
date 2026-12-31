@@ -1674,7 +1674,7 @@ function ask(q, o) {
   // 들려주기. 읽고 찾기는 그림 셋의 이름을 똑같이 한 번씩 (답을 알려 주지 않는다)
   if (o.tries && !o.check) later(500, () => help(Math.min(3, o.tries)));
   else if (k === 'read') later(o.intro ? 200 : 100, () => { const me = turn + 1, names = picks.slice(); speak(o.intro ? ko(say) : null, ...names.map(p => p.v)); names.forEach((p, i) => later((o.intro ? 1900 : 250) + i * 850, () => { if (turn === me && !over) buzz(p); })); });
-  else later(150, () => speak(o.intro ? ko(say) : null, k === 'swap' ? [q.from, rest(450)] : null, ear()));
+  else later(150, () => speak(o.intro ? ko(say) : null, k === 'swap' && q.from ? [q.from, rest(450)] : null, ear(), rail && q.easy ? [rest(350), ...picks.flatMap(p => [...bits(p.v), rest(300)]), q.w] : null)); // 쉬운 단계: 단어, 두 친구의 소리, 다시 단어
 }
 
 /* ===== 만나기: 소리 한 번, 단어 그림의 이름, 친구를 한 번 불러 보기 ===== */
