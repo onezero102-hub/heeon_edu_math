@@ -6,6 +6,8 @@
 
 ## 파닉스 앱: 고쳐서 배포함
 
+새 주소: https://onezero102-hub.github.io/phonics/ (저장소 onezero102-hub/phonics, `phonics_plan/tools/site.py`로 만듦). 고칠 때마다 이곳과 `phonics/new.html` 둘 다 올린다.
+
 2026-12-31 그림·내용 점검판: 단어 그림을 대부분 새로 그림(`phonics_plan/src/art2.js`), 2권 모음 바꾸기, 문장 85개 교체, 읽기 보기와 문장 장면 정리. 규칙은 `phonics_plan/03b_decisions.md` 마지막 절. 그림 모음: `phonics/shots/pictures.html`.
 - 앱: `phonics/new.html`. 소스: `phonics_plan/src/`, 만들기: `python3 -I phonics_plan/src/build.py phonics/new.html`. 소스와 배포본은 같다.
 - 규칙: `phonics_plan/03b_decisions.md` 맨 아래 **"짧은 미션"** 이 모든 것보다 우선한다. `03_curriculum.md` 에서는 차시 순서와 단어만 쓴다.
