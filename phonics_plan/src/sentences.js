@@ -5,7 +5,7 @@
 const SENT = {}, SENT_TEXT = `
 #2:am
 The ram has [ham].|숫양이 햄을 가졌어요.|n|ram ham
-The ram has [jam].|숫양이 잼도 가졌어요.|n|ram jam
+The ram has [jam].|숫양이 잼을 가졌어요.|n|ram jam
 The [ram] is by the man.|숫양이 아저씨 옆에 있어요.|n|ram man
 #2:am+
 The man has a [ram].|아저씨는 숫양이 있어요.|n|man ram
@@ -13,7 +13,7 @@ The [ham] is in the pan.|햄이 프라이팬 안에 있어요.|n|ham<pan
 Oh no! The cat has the [jam]!|어머나! 고양이가 잼을 가졌어요!|n|cat jam
 #2:ap
 The man has a [cap].|아저씨는 모자가 있어요.|n|man cap
-The man has a [map].|아저씨는 지도도 있어요.|n|man map
+The man has a [map].|아저씨는 지도가 있어요.|n|man map
 The map is on the [tap]!|지도가 수도꼭지 위에 있어요!|n|map>tap
 #2:ap+
 The cat has a [cap].|고양이는 모자가 있어요.|n|cat cap

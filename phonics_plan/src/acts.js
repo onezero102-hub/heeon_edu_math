@@ -8,7 +8,7 @@ const CHEER = { hear: '소리를 잘 들었네!', feed: '같은 소리를 찾았
 let cheerN = 0;
 function ask(q, o) {
   setStage(q.k); const a = area(), low = H < 500, k = q.k, picks = [], rail = ['train', 'build', 'swap'].includes(k), text = k === 'sent' ? SENT[q.set][q.i] : null; let last = null, lock = false, over = false, lv = 0, slot = -1, used = false, idleT, t0 = clock.now(), ready = false, tokens = [], paused = false;
-  const say = k === 'first' && q.u === '1:x' || k === 'train' && q.u === '1:x' ? '끝소리를 찾아요.' : SAY[k];
+  const say = k === 'swap' && q.easy ? '빈칸에 누가 탈까요?' : k === 'first' && q.u === '1:x' || k === 'train' && q.u === '1:x' ? '끝소리를 찾아요.' : SAY[k];
   const name = (v) => k === 'hear' || k === 'feed' || k === 'first' ? snd(v) : rail ? bits(v) : v;
   const ear = () => k === 'hear' ? snd(q.u) : k === 'sent' ? [text.cut[0].trim() || null, rest(500), text.cut[1].replace(/^[^A-Za-z]+$/, '').trim() || null] : k === 'read' ? null : k === 'blend' ? q.parts.flatMap((p, i) => [i ? rest(380) : null, ...bits(p)]) : q.w;
   title(say);
@@ -24,6 +24,7 @@ function ask(q, o) {
     tokens.gapTo = (gap, colors) => { let x0 = W / 2 - (sum + gap * (ch.length - 1)) / 2; tokens.forEach((it, i) => { it.hx = x0 + it.w / 2; home(it); it.hw = it.w / 2 + gap / 2; x0 += it.w + gap; if (colors) it.g.querySelector('text').setAttribute('fill', byId[q.u].pat === it.t ? '#D9573A' : INK); }); };
     tokens.caps = () => tokens.forEach(it => { if (it.g.querySelector('.cap')) return; const whole = textW(it.t); [...it.t].forEach((k0, i) => { const c0 = T(100 * (textW(it.t.slice(0, i) || '') + textW(k0) / 2 - whole / 2), -60, k0.toUpperCase(), 28, '#7F86B4'); c0.setAttribute('class', 'cap'); it.g.firstChild.append(c0); }); });
   }
+  if (k === 'read' && q.easy) tokens.gapTo(Math.min(W * .02, 16), true); // 쉬운 단계: 덩어리를 색으로 갈라 보여 준다
   let line = null; if (k === 'sent') { line = sentLine(text, a.top - (low ? 8 : 0), a.h * (low ? .27 : .25), true); picks.scene = scene(text.scene, a.top + a.h * .52, a.h * (low ? .42 : .4), q.a); }
   if (rail) {
     q = k === 'train' ? q : { ...q, cars: k === 'build' ? q.tiles.map(t => ({ t, o: 1 })) : q.tiles.map((t, i) => i === q.at ? { t, o: q.o, old: q.old } : { t }) };
@@ -59,7 +60,7 @@ function ask(q, o) {
   }
   function win(it) {
     if (rail) { const car = cars[slot]; car.full = true; it.off = 1; if (k === 'build') picks.splice(picks.indexOf(it), 1); else picks.forEach(p => { if (p !== it) p.g.style.opacity = 0; }); move(it, car.x, car.y, .2); later(260, () => { gone(it); car.draw(true); buzz(car); }); if (cars.some(c0 => !c0.full)) { lock = true; if (!isSilent(q.tiles || [], slot)) speak(bits(car.c0.t)); ding(); return later(k === 'build' ? 650 : 900, () => { lock = false; nextSlot(); }); } }
-    over = true; clearTimeout(idleT); tools.replaceChildren(...[...tools.children].filter(x => !x.classList.contains('help'))); ding(); const cheer = !o.free && ++cheerN % 3 === 0 ? ko(CHEER[k]) : null; const slow = k === 'build' || k === 'swap'; o.solved({ tap: used, ms: clock.now() - t0, long: (cheer ? 1300 : 0) + (slow ? 500 + cars.length * 520 : 0), then: k === 'sent' ? (go) => { line.fill(); line.ko(); picks.scene.forEach(gone); stage.querySelectorAll('circle[stroke-dasharray]').forEach(e => e.remove()); scene(text.scene, a.top + a.h * .58, a.h * (low ? .56 : .56)).forEach(e => e.g.firstChild.classList.add('pop')); title(''); later(650, () => readAloud(line, text.t, () => { title('따라 읽어 봐요'); later(300, () => speak(ko('따라 읽어 봐요.'))); later(3800, () => { title(''); readAloud(line, text.t, () => later(500, go), .85); }); })); } : null });
+    over = true; clearTimeout(idleT); tools.replaceChildren(...[...tools.children].filter(x => !x.classList.contains('help'))); ding(); const cheer = !o.free && ++cheerN % 3 === 0 ? ko(k === 'swap' && q.easy ? CHEER.build : CHEER[k]) : null; const slow = k === 'build' || k === 'swap'; o.solved({ tap: used, ms: clock.now() - t0, long: (cheer ? 1300 : 0) + (slow ? 500 + cars.length * 520 : 0), then: k === 'sent' ? (go) => { line.fill(); line.ko(); picks.scene.forEach(gone); stage.querySelectorAll('circle[stroke-dasharray]').forEach(e => e.remove()); scene(text.scene, a.top + a.h * .58, a.h * (low ? .56 : .56)).forEach(e => e.g.firstChild.classList.add('pop')); title(''); later(650, () => readAloud(line, text.t, () => { title('따라 읽어 봐요'); later(300, () => speak(ko('따라 읽어 봐요.'))); later(3800, () => { title(''); readAloud(line, text.t, () => later(500, go), .85); }); })); } : null });
     picks.forEach(p => { if (p !== it) p.g.style.opacity = .22; });
     if (k === 'read') { tokens.gapTo(0, true); speak(q.w, cheer); buzz(it); it.g.firstChild.classList.add('dance'); }
     else if (k === 'hear') { buzz(it); it.g.firstChild.classList.add('dance'); speak(snd(q.u), cheer); }
@@ -67,7 +68,7 @@ function ask(q, o) {
     else if (slow) { picks.forEach(p => { p.g.style.opacity = 0; p.off = 1; }); title(''); later(420, () => speak(tileSounds(q.w, q.tiles), rest(200), q.w, cheer)); cars.forEach((c0, i) => later(420 + i * 520, () => buzz(c0))); later(600 + cars.length * 520, () => { if (main) { stage.append(main.g); if (main.ko) { main.ko.setAttribute('x', 0); main.ko.setAttribute('y', 68); main.ko.setAttribute('font-size', 17); main.ko.style.textAnchor = ''; } move(main, W / 2, y2 - (low ? 0 : 14), Math.min(a.h * (ART[q.w] ? .36 : .28), 220) / 100); buzz(main); } }); }
     else if (k === 'sent') { picks.forEach(p => { p.off = 1; p.g.style.opacity = 0; }); }
     else if (k === 'train') { speak(q.w, cheer); cars.forEach((c0, i) => later(300 + i * 90, () => buzz(c0))); if (main) buzz(main); }
-    else if (k === 'new') { move(it, W / 2, y2, it.s * 1.12); it.g.firstChild.classList.add('dance'); speak(q.w, cheer); }
+    else if (k === 'new') { picks.forEach(p => { if (p !== it) p.g.style.opacity = 0; }); move(it, W / 2, y2, it.s * 1.12); it.g.firstChild.classList.add('dance'); speak(q.w, cheer); }
     else if (k === 'first') { move(it, W / 2 - main.z * .75, y1); move(main, W / 2 + main.z * .4, y1); speak(snd(q.u), q.w, cheer); }
     else { buzz(it); it.g.firstChild.classList.add('dance'); speak(q.w, cheer); }
   }
@@ -140,9 +141,9 @@ function magicE(s, done) {
 }
 
 /* ===== 이어 듣기: 세 문장을 처음부터 끝까지. 문항은 없다 ===== */
-function tell(s, done, k = 0) {
-  setStage('story'); const x = SENT[s.set][k], a = area(), low = H < 500, line = sentLine(x, a.top - (low ? 8 : 0), a.h * .32); if (x.blank) line.spans.forEach(e => { if (e.word.replace(/[^A-Za-z]/g, '') === x.blank) e.classList.add('mine'); }); line.ko(); if (!k) title('이야기를 들어요'); scene(x.scene, a.top + a.h * .68, a.h * .58).forEach(e => e.g.firstChild.classList.add('sway'));
-  probe.q = null; probe.go = () => {}; later(500, () => readAloud(line, x.t, () => later(600, () => { if (k < 2) return tell(s, done, k + 1); ding(); later(900, done); })));
+function tell(s, done, k = s.one || 0) { // one: 그 문장 하나만 듣고 한 번 더 천천히
+  setStage('story'); const x = SENT[s.set][k], a = area(), low = H < 500, line = sentLine(x, a.top - (low ? 8 : 0), a.h * .32); if (x.blank) line.spans.forEach(e => { if (e.word.replace(/[^A-Za-z]/g, '') === x.blank) e.classList.add('mine'); }); line.ko(); const one = s.one !== undefined; if (one) title('문장을 들어요'); else if (!k) title('이야기를 들어요'); scene(x.scene, a.top + a.h * .68, a.h * .58).forEach(e => e.g.firstChild.classList.add('sway'));
+  probe.q = null; probe.go = () => {}; later(500, () => readAloud(line, x.t, () => later(600, () => { if (one) { title('따라 말해 봐요'); speak(ko('따라 말해 봐요.')); return later(2600, () => readAloud(line, x.t, () => { ding(); later(700, done); }, .8)); } if (k < 2) return tell(s, done, k + 1); ding(); later(900, done); })));
 }
 
 /* ===== 오늘의 게임 (기록하지 않음) ===== */

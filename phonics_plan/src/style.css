@@ -94,3 +94,4 @@ h1, h2, p { margin: 0; }
 @media (max-width: 700px) { .todo .games { height: 84px; } .todo .song { height: 52px; } }
 @media (max-height: 500px) { .todo .games { height: 62px; } .todo .song { height: 44px; } .todo .mission .trio { display: none; } .todo .game svg { height: 56%; } }
 #stage text.ko { font-weight: 700; letter-spacing: -.02em; }
+#parent .row .on { background: #434870; color: #fff; }

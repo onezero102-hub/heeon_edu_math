@@ -18,7 +18,7 @@ const store = {
 };
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), num = (x, d, a = -1e15, b = 1e15) => typeof x === 'number' && isFinite(x) ? Math.min(b, Math.max(a, x)) : d;
 const isDay = (s) => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s), arr = (x) => Array.isArray(x) ? x : [], objs = (x) => arr(x).filter(isObj);
-const START = '2-1', FORM = 3; // FORM: 진행 중 미션의 모양. 다르면 새로 시작한다
+const START = '2-1', FORM = 4; // FORM: 진행 중 미션의 모양. 다르면 새로 시작한다
 // 어떤 값이 들어와도 쓸 수 있는 상태로 고친다
 function clean(s) {
   s = isObj(s) ? s : {}; const o = { v: 1 };
@@ -29,7 +29,7 @@ function clean(s) {
   o.side = []; o.calm = isObj(s.calm) && isDay(s.calm.d) ? { d: s.calm.d, n: num(s.calm.n, 0, 0, 9) } : null; // 예전의 1권 보충, 이어 하기는 쓰지 않는다
   o.rev = {}; if (isObj(s.rev)) for (const u in s.rev) { const r = s.rev[u]; if (byId[u] && isObj(r)) { const k = r.k === 'soft' ? 'soft' : 'pass'; o.rev[u] = { k, i: Math.round(num(r.i, 0, 0, RULE[k].length - 1)), due: isDay(r.due) ? r.due : today(), f: num(r.f, 0, 0, 9) }; } }
   o.ask = []; o.fast = []; o.sig = s.sig === true; o.vt = s.vt === true; o.vow = {}; if (isObj(s.vow)) for (const k in s.vow) if (/^[aeiou]-[aeiou]$/.test(k) && vowList(k).length && isObj(s.vow[k])) o.vow[k] = { i: Math.round(num(s.vow[k].i, 0, 0, 3)), due: isDay(s.vow[k].due) ? s.vow[k].due : today() };
-  o.log = objs(s.log).filter(x => isDay(x.d)).slice(-400); o.ses = null; const vd = s.vid; o.vid = { d: isObj(vd) && isDay(vd.d) ? vd.d : '', run: isObj(vd) ? num(vd.run, 0, 0, 99) : 0 }; o.vrest = s.vrest === true; o.askDay = isDay(s.askDay) ? s.askDay : null; o.guard = isObj(s.guard) ? { n: num(s.guard.n, 0, 0, 99), until: num(s.guard.until, 0, 0, 1e15), more: s.guard.more === true } : { n: 0, until: 0, more: false }; o.checks = objs(s.checks).filter(x => isDay(x.d) && Array.isArray(x.w)).slice(-20); o.used = isObj(s.used) ? s.used : {}; o.last = lesson[s.last] ? s.last : null; o.lastDay = isDay(s.lastDay) ? s.lastDay : null; o.lastKind = typeof s.lastKind === 'string' ? s.lastKind : ''; o.alert = isObj(s.alert) && lesson[s.alert.id] && isDay(s.alert.d) ? s.alert : null; o.doneId = typeof s.doneId === 'string' ? s.doneId : '';
+  o.log = objs(s.log).filter(x => isDay(x.d)).slice(-400); o.ses = null; const vd = s.vid; o.vid = { d: isObj(vd) && isDay(vd.d) ? vd.d : '', run: isObj(vd) ? num(vd.run, 0, 0, 99) : 0 }; o.vrest = s.vrest === true; o.hard = s.hard === true; o.askDay = isDay(s.askDay) ? s.askDay : null; o.guard = isObj(s.guard) ? { n: num(s.guard.n, 0, 0, 99), until: num(s.guard.until, 0, 0, 1e15), more: s.guard.more === true } : { n: 0, until: 0, more: false }; o.checks = objs(s.checks).filter(x => isDay(x.d) && Array.isArray(x.w)).slice(-20); o.used = isObj(s.used) ? s.used : {}; o.last = lesson[s.last] ? s.last : null; o.lastDay = isDay(s.lastDay) ? s.lastDay : null; o.lastKind = typeof s.lastKind === 'string' ? s.lastKind : ''; o.alert = isObj(s.alert) && lesson[s.alert.id] && isDay(s.alert.d) ? s.alert : null; o.doneId = typeof s.doneId === 'string' ? s.doneId : '';
   const d = s.day; o.day = isObj(d) && isDay(d.d) && arr(d.units).some(u => byId[u]) ? { d: d.d, units: arr(d.units).filter(u => byId[u]), review: d.review === true, games: arr(d.games).filter(g => ['merge', 'feed', 'draw', 'magic', 'choir'].includes(g)).slice(0, 3), magic: d.magic === true, first: lesson[d.first] ? d.first : null } : null; o.lastGames = arr(s.lastGames).filter(g => typeof g === 'string');
   return o;
 }
@@ -193,10 +193,26 @@ function buildReview(st, l, turn) { // 묶음 복습: 그 묶음의 소리끼리
   if (l.b === 2) { const vs = mix(us.flatMap(u => family(u).filter(w => VMATE[w] && !rd.some(r => r[0] === w)).map(w => [w, u]))).sort((a, b) => done.includes(a[0]) - done.includes(b[0])); if (vs[0]) steps.push(Q(4, cardQ(st, vs[0][0], vs[0][1]), { core: 1 })); }
   const s = sentence(st, [l.id, ...us.flatMap(u => [u, u + '+'])], turn, tally(steps), steps[steps.length - 1].q.w); if (s) { s.q.u = us.find(u => family(u).includes(s.q.w) || wordsOf(u).includes(s.q.w)) || us[0]; steps.push(s); } return steps;
 }
+/* ---- 쉬운 단계(기본) ---- 오늘 소리 한 칸만 채워 만들기 2, 보기 둘에서 읽기 2, 듣고 찾기 1, 문장은 듣기만.
+   어제 소리, 모음 바꾸기, 틀린 타일은 내지 않는다. 보기 둘은 첫 글자부터 다르다 */
+function easyPick(w, u, ok) { const l = [...mix(family(u)), ...mix(teamUnits(u).filter(x => x !== u).flatMap(family)), ...mix(book(byId[u].b).flatMap(x => bookWords(x.id)))].filter(x => x !== w && !AVOID.includes(x) && ok(x)); return l.find(x => x[0] !== w[0]) || l[0]; }
+function easyQ(k, w, u) {
+  if (k === 'fill') { // 나머지 글자는 채워 두고 오늘 소리 한 칸만: [gr] ill
+    const y = byId[u], tiles = chunks(w, u), at = Math.max(0, tiles.indexOf(y.pat)), a = tiles[at], far = mix(book(y.b).filter(x => x.snd !== y.snd && x.pat[0] !== a[0] && !AVOID.includes(tiles.map((t, i) => i === at ? x.pat : t).join('')))), x = far.find(z => z.pat.length === a.length && z.pat.slice(-1) !== a.slice(-1)) || far[0];
+    return Q(3, { k: 'swap', u, from: '', w, tiles, at, old: '', a, o: mix([a, x.pat]) }, { core: 1, easy: 1 }); }
+  const pic = k === 'read' && canPic(w), x = easyPick(w, u, y => pic ? canPic(y) && !lookAlike(y, w) : true); return Q(4, { k: pic ? 'read' : 'new', u, w, a: w, o: mix([w, x]) }, { core: 1, easy: 1, ...(pic ? {} : { neu: 1 }) });
+}
+function easier(st, steps, l) {
+  const head = steps.filter(s => s.a === 'song' || s.a === 'magic'), sent = steps.find(s => s.q && s.q.k === 'sent'), end = sent ? [{ a: 'tell', p: 5, set: sent.q.set, one: sent.q.i }] : [], ws = [];
+  if (l.type === 'magic') return [...head, ...steps.filter(s => s.q && s.p > 3 && s.q.k !== 'sent').map(s => ({ ...s, q: { ...s.q, easy: 1, o: mix([s.q.a, s.q.o.find(x => x !== s.q.a && x[0] === s.q.a[0]) || s.q.o.find(x => x !== s.q.a)]) } })), ...end];
+  const add = (w, u) => { if (w && !ws.some(x => x[0] === w)) ws.push([w, u]); }, qs = steps.filter(s => s.q && s.p > 1 && s.q.k !== 'sent').map(s => s.q);
+  qs.filter(q => canPic(q.w)).forEach(q => add(q.w, q.u)); qs.forEach(q => { if (bookWords(q.u).includes(q.w)) add(q.w, q.u); }); qs.forEach(q => add(q.w, q.u)); const [a, b, c0 = a] = ws;
+  return [...head, easyQ('fill', ...a), easyQ('fill', ...b), easyQ('read', ...a), easyQ('read', ...b), easyQ('new', ...c0), ...end];
+}
 function buildMission(st, pickId) { // pickId: 지도에서 직접 누른 소리
   const m = pickId && pickId !== st.pos ? { type: 'free', id: pickId } : nextMission(st), l = lesson[m.id], r = st.L[l.id] || rec0(), turn = (m.type === 'free' ? st.log.filter(x => x.id === l.id).length : r.tries) + num(st.calm && st.calm.d === today() ? st.calm.n : 0, 0), units = l.u ? [l.u] : l.type === 'magic' ? ['3:ape'] : team(l).filter(x => x.u).map(x => x.u);
   const M = { v: FORM, id: today() + '#' + clock.now().toString(36) + rnd(100, 999), d: today(), type: m.type, lid: l.id, why: '', mode: 'normal', at: 0, sec: 0, res: [], cur: null, end: '', redo: 0, sung: false, units, review: l.type === 'review' };
-  M.steps = l.type === 'magic' ? buildMagic(st, turn) : l.type === 'review' ? buildReview(st, l, turn) : buildLesson(st, l, turn, !!pickId); M.core = M.steps.filter(s => s.q && s.q.core).length; return M;
+  M.steps = l.type === 'magic' ? buildMagic(st, turn) : l.type === 'review' ? buildReview(st, l, turn) : buildLesson(st, l, turn, !!pickId); if (!st.hard && l.b > 1) M.steps = easier(st, M.steps, l); M.core = M.steps.filter(s => s.q && s.q.core).length; return M;
 }
 // 저장된 미션이 오늘 것이고 모양이 맞을 때만 이어 한다
 function okMission(M, st) { return isObj(M) && M.v === FORM && M.d === today() && typeof M.id === 'string' && M.id !== st.doneId && Array.isArray(M.steps) && M.steps.length > 0 && Number.isInteger(M.at) && M.at >= 0 && M.at <= M.steps.length && Array.isArray(M.res) && M.res.every(isObj) && Array.isArray(M.units) && M.units.length > 0 && M.units.every(u => byId[u]) && typeof M.sec === 'number' && !!lesson[M.lid] && M.steps.every(okStep) && (M.cur === null || isObj(M.cur)); }
