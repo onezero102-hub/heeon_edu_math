@@ -1,4 +1,5 @@
 /* 활동: 문항 하나 또는 짧은 놀이 하나를 그린다. 차례, 기록, 통과는 mission.js 와 core.js 가 맡는다. */
+const EARPIC = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12v8h5l7 6V6l-7 6zM22 11q4 5 0 10M25.500 7q7 9 0 18"/></svg>`;
 const probe = { q: null }; // 자동 검사용 손잡이
 
 /* ===== 문항 하나 =====
@@ -60,7 +61,7 @@ function ask(q, o) {
   }
   function win(it) {
     if (rail) { const car = cars[slot]; car.full = true; it.off = 1; if (k === 'build') picks.splice(picks.indexOf(it), 1); else picks.forEach(p => { if (p !== it) p.g.style.opacity = 0; }); move(it, car.x, car.y, .2); later(260, () => { gone(it); car.draw(true); buzz(car); }); if (cars.some(c0 => !c0.full)) { lock = true; if (!isSilent(q.tiles || [], slot)) speak(bits(car.c0.t)); ding(); return later(k === 'build' ? 650 : 900, () => { lock = false; nextSlot(); }); } }
-    over = true; clearTimeout(idleT); tools.replaceChildren(...[...tools.children].filter(x => !x.classList.contains('help'))); ding(); const cheer = !o.free && ++cheerN % 3 === 0 ? ko(k === 'swap' && q.easy ? CHEER.build : CHEER[k]) : null; const slow = k === 'build' || k === 'swap'; o.solved({ tap: used, ms: clock.now() - t0, long: (cheer ? 1300 : 0) + (slow ? 500 + cars.length * 520 : 0), then: k === 'sent' ? (go) => { line.fill(); line.ko(); picks.scene.forEach(gone); stage.querySelectorAll('circle[stroke-dasharray]').forEach(e => e.remove()); scene(text.scene, a.top + a.h * .58, a.h * (low ? .56 : .56)).forEach(e => e.g.firstChild.classList.add('pop')); title(''); later(650, () => readAloud(line, text.t, () => { title('따라 읽어 봐요'); later(300, () => speak(ko('따라 읽어 봐요.'))); later(3800, () => { title(''); readAloud(line, text.t, () => later(500, go), .85); }); })); } : null });
+    over = true; clearTimeout(idleT); tools.replaceChildren(...[...tools.children].filter(x => !x.classList.contains('help'))); ding(); const cheer = !o.free && ++cheerN % 3 === 0 ? ko(k === 'swap' && q.easy ? CHEER.build : CHEER[k]) : null; const slow = k === 'build' || k === 'swap'; o.solved({ tap: used, ms: clock.now() - t0, long: (cheer ? 1300 : 0) + (slow ? 500 + cars.length * 520 : 0), then: k === 'sent' ? (go) => { line.fill(); line.ko(); picks.scene.forEach(gone); stage.querySelectorAll('circle[stroke-dasharray]').forEach(e => e.remove()); scene(text.scene, a.top + a.h * .58, a.h * (low ? .56 : .56)).forEach(e => e.g.firstChild.classList.add('pop')); title(''); later(650, () => readAloud(line, text.t, () => ender(line, text.t, go))); } : null });
     picks.forEach(p => { if (p !== it) p.g.style.opacity = .22; });
     if (k === 'read') { tokens.gapTo(0, true); speak(q.w, cheer); buzz(it); it.g.firstChild.classList.add('dance'); }
     else if (k === 'hear') { buzz(it); it.g.firstChild.classList.add('dance'); speak(snd(q.u), cheer); }
@@ -143,7 +144,13 @@ function magicE(s, done) {
 /* ===== 이어 듣기: 세 문장을 처음부터 끝까지. 문항은 없다 ===== */
 function tell(s, done, k = s.one || 0) { // one: 그 문장 하나만 듣고 한 번 더 천천히
   setStage('story'); const x = SENT[s.set][k], a = area(), low = H < 500, line = sentLine(x, a.top - (low ? 8 : 0), a.h * .32); if (x.blank) line.spans.forEach(e => { if (e.word.replace(/[^A-Za-z]/g, '') === x.blank) e.classList.add('mine'); }); line.ko(); const one = s.one !== undefined; if (one) title('문장을 들어요'); else if (!k) title('이야기를 들어요'); scene(x.scene, a.top + a.h * .68, a.h * .58).forEach(e => e.g.firstChild.classList.add('sway'));
-  probe.q = null; probe.go = () => {}; later(500, () => readAloud(line, x.t, () => later(600, () => { if (one) { title('따라 말해 봐요'); speak(ko('따라 말해 봐요.')); return later(2600, () => readAloud(line, x.t, () => { ding(); later(700, done); }, .8)); } if (k < 2) return tell(s, done, k + 1); ding(); later(900, done); })));
+  probe.q = null; probe.go = () => {}; later(500, () => readAloud(line, x.t, () => later(600, () => { if (!one && k < 2) return tell(s, done, k + 1); ender(line, x.t, done); })));
+}
+// 문장 끝: 저절로 넘어가지 않는다. 단어를 마음껏 눌러 보고 '다 했어요'를 누르면 끝난다
+function ender(line, text, done) {
+  let quit = false; const finish = () => { if (quit) return; quit = true; hush(); ding(); later(500, done); }, read = () => { line.touched = false; readAloud(line, text, () => {}, .8); }, box = el('div', 'enders');
+  box.append(btn('help again', EARPIC, read), btn('help fin', '다 했어요', finish)); box.firstChild.setAttribute('aria-label', '다시 듣기'); tools.append(box); title('단어를 눌러 봐요'); probe.q = null; probe.go = finish; line.touched = false;
+  speak(ko('따라 말해 봐요.')); later(2400, () => { if (!line.touched && !quit) read(); });
 }
 
 /* ===== 오늘의 게임 (기록하지 않음) ===== */

@@ -20,7 +20,7 @@ The cat has a [cap].|고양이는 모자가 있어요.|n|cat cap
 The cat is by the [tap].|고양이가 수도꼭지 옆에 있어요.|n|cat tap
 The cat is on the [map]!|고양이가 지도 위에 있어요!|n|cat>map
 #2:at
-The [cat] is on the mat.|고양이가 매트 위에 있어요.|n|cat
+The [cat] is on the mat.|고양이가 매트 위에 있어요.|n|cat>mat
 The [rat] is on the cat!|쥐가 고양이 위에 있어요!|n|rat>cat
 The [bat] is by the cat.|박쥐가 고양이 옆에 있어요.|n|bat cat
 #2:at+

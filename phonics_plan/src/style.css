@@ -95,3 +95,5 @@ h1, h2, p { margin: 0; }
 @media (max-height: 500px) { .todo .games { height: 62px; } .todo .song { height: 44px; } .todo .mission .trio { display: none; } .todo .game svg { height: 56%; } }
 #stage text.ko { font-weight: 700; letter-spacing: -.02em; }
 #parent .row .on { background: #434870; color: #fff; }
+.enders { grid-column: 3; justify-self: end; display: flex; gap: 10px; pointer-events: auto; } .help.fin { background: #434870; color: #fff; } .help.again { padding: 0 16px; display: grid; place-items: center; } .again svg { width: 30px; height: 30px; fill: none; stroke: #434870; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .line .w { cursor: pointer; }
+@media (max-width: 700px) { .enders { grid-column: 2; } }
