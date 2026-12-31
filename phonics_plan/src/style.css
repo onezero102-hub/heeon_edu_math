@@ -97,3 +97,5 @@ h1, h2, p { margin: 0; }
 #parent .row .on { background: #434870; color: #fff; }
 .enders { grid-column: 3; justify-self: end; display: flex; gap: 10px; pointer-events: auto; } .help.fin { background: #434870; color: #fff; } .help.again { padding: 0 16px; display: grid; place-items: center; } .again svg { width: 30px; height: 30px; fill: none; stroke: #434870; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .line .w { cursor: pointer; }
 @media (max-width: 700px) { .enders { grid-column: 2; } }
+.frame { position: relative; } .cover0 { position: absolute; inset: 0; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+.tap0 { position: absolute; inset: 0; pointer-events: none; display: grid; place-items: center; } .tap0 svg { width: 24%; animation: tap0 1.1s ease-in-out infinite alternate; } .tap0 circle { fill: #434870; } .tap0 path { fill: #fff; stroke: #fff; stroke-width: 6; stroke-linejoin: round; } @keyframes tap0 { to { transform: scale(1.12); } }
