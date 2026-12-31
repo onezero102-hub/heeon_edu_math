@@ -36,8 +36,7 @@
     { play: 'split', sign: '7', label: '6, 7 가르기', of: () => [...some(parts(6), 5), ...some(parts(7), 5)] },
     { play: 'split', sign: '9', label: '8, 9 가르기', of: () => [...some(parts(8), 5), ...some(parts(9), 5)] },
     { play: 'split', sign: '10', label: '10 가르기', of: () => [...mix(parts(10)), [10, pick([3, 4, 6, 7])]] },
-    { play: 'lines', sign: '+', label: '모으기', free: 'join' },
-    { play: 'split', sign: '?', label: '숨은 수', hide: true, of: () => [...some(parts(7, 8), 3), ...some(parts(9), 3), ...some(parts(10), 4)] } ] };
+    { play: 'gather', sign: '+', label: '모으기' } ] };
   const BUNDLES = [family(3), TEEN, ...[2, 4, 5, 9, 8, 7, 6].map(family)];
   // 구구단 뛰기는 지도 밖의 판. id 는 t1~t12
   const bundleOf = (id) => BUNDLES.find(b => b.id === id) || (id === 'split' ? SPLIT : null) || (/^t\d+$/.test(id) ? { id, name: id.slice(1) + '단', rounds: [{ play: 'hop', sign: '×' + id.slice(1), label: id.slice(1) + '단', starts: [+id.slice(1)], step: +id.slice(1), len: 11 }] } : BUNDLES[0]);
@@ -54,14 +53,15 @@
   function build(r) {
     // 수 길: 첫 걸음은 몬스터가 보여 주고 다음부터 아이가 짚는다
     if (r.play === 'hop') return r.starts.flatMap(s => { const list = range(0, (r.len || 6)).map(i => s + i * r.step); return range(2, list.length - 1).map(i => ({ t: 'hop', list, i, step: r.step })); });
-    if (r.play === 'split') return r.of().map(([n, a], i) => ({ t: 'split', n, a, v: n - a, hide: !!r.hide, beads: !!r.hide || i < 5, opts: mix([n - a, ...mix(range(1, Math.max(n, 4)).filter(x => x !== n - a && (x !== a || n < 4))).sort((x, y) => Math.abs(x - n + a) - Math.abs(y - n + a)).slice(0, 2)]) }));
+    if (r.play === 'split') return r.of().map(([n, a], i) => ({ t: 'split', n, a, v: n - a, beads: i < 5, opts: mix([n - a, ...mix(range(1, Math.max(n, 4)).filter(x => x !== n - a && (x !== a || n < 4))).sort((x, y) => Math.abs(x - n + a) - Math.abs(y - n + a)).slice(0, 2)]) }));
     if (r.play === 'stair') return r.eqs().map(q => ({ t: 'stair', q, opts: mix([q.v, ...near(q.v, 2)]) }));
     // 벌집 하나를 열 문제가 함께 쓴다. 다음 답은 늘 옆 칸에 있어 꿀길이 이어진다. 갈 수 있는 옆 칸은 되도록 둘 이상
     if (r.play === 'comb') { let path; for (let tries = 0; ; tries++) { path = [5 * R(0, 2)]; let ok = true; while (path.length < 10) { const c = beside(path[path.length - 1]).filter(x => !path.includes(x)); if (!c.length || (path.length < 8 && c.length < 2 && tries < 3000)) { ok = false; break; } path.push(pick(c)); } if (ok) break; }
       const qs = mix(r.eqs()), vs = qs.map(q => q.v), lo = Math.min(...vs), hi = Math.max(...vs), more = mix(range(1, hi + 6).filter(x => !vs.includes(x))).sort((a, b) => Math.min(Math.abs(a - lo), Math.abs(a - hi)) - Math.min(Math.abs(b - lo), Math.abs(b - hi))).slice(0, 5), board = []; path.forEach((c, i) => { board[c] = vs[i]; }); const rest = mix(more); for (let i = 0; i < 15; i++) if (board[i] === undefined) board[i] = rest.pop(); return qs.map(q => ({ t: 'comb', q, board })); }
     if (r.play === 'join' || r.play === 'take') return r.eqs().map(q => ({ q, opts: mix([q.v, ...near(q.v, 2)]) }));
     const lone = (used) => pick(near(pick(used), 9, used, 4).filter(x => x <= Math.max(...used) + 2).slice(0, 3));
-    if (r.free === 'join') return [4, 3, 3].map(k => linePage(mix(range(4, 10)).slice(0, k).map(v => { const a = R(1, v - 1); return add(a, v - a); }), v => ({ v }), (u) => pick(range(4, 10).filter(x => !u.includes(x)))));
+    // 모으기: 4 부터 10 까지. 앞 여섯은 구슬을 붓고 뒤 넷은 숫자만
+    if (r.play === 'gather') { const vs = [4, 5, 6, 7, 8, 9, 10, 10, 8, 9], seen = []; return vs.map((v, i) => { let a; do { a = R(1, v - 1); } while (seen.includes(a + '+' + v)); seen.push(a + '+' + v); return { t: 'gather', a, b: v - a, v, beads: i < 6, opts: mix([v, ...near(v, 2, [v], Math.max(a, v - a) + 1)]) }; }); }
     if (r.free === '+') return [4, 3, 3].map(k => linePage(mix(range(13, 19)).slice(0, k).map(v => { const b = R(2, Math.min(6, v - 11)); return add(v - b, b); }), v => ({ v }), lone));
     // 답이 같은 식: 더하기는 답에 미리 이어져 있고 아이는 다른 식 다섯만 잇는다. 쉬운 답 셋, 그다음 둘
     if (r.play === 'pairs') { const qs = r.free ? mix(range(12, 17)).slice(0, 5).map(v => { const b = R(1, Math.min(5, v - 11)); return add(v - b, b); }) : (() => { const all = mix(r.eqs()), hi = all.filter(crosses), lo = all.filter(q => !crosses(q)), h = Math.max(2, 5 - lo.length); return lo.slice(0, 5 - h).concat(hi.slice(0, h)); })(); qs.sort((x, y) => x.v - y.v); const mate = (v) => { if (!r.free) return twin(v, r.eqs()[0].b); const b = R(1, 19 - v); return sub(v + b, b); };
@@ -83,6 +83,7 @@
   if (old && !(old.v >= 3)) { const to = [0, 3, 5, 6, 7, 8], n = to[Math.max(0, Math.min(5, old.r | 0))]; [2, 3, 5, 6, 7].slice(0, Math.min(5, old.r | 0)).forEach(i => { go.done['n3.' + i] = 1; go.got += 10; }); if (n > 7) { go.b = 'teen'; go.r = 0; } else go.r = n; go.day = old.day || ''; log.forEach(l => { l.no = [2, 3, 5, 6, 7][l.no]; }); store.set('log', JSON.stringify(log)); }
   // 4~9 묶음 맨 앞에 가르기가 생겨 판 번호가 하나씩 밀렸다
   if (old && old.v === 3) { const to = [0, 2, 3, 4, 5, 6, 7], up = (k) => { const [b, n] = k.split('.'), m = b.match(/^n(\d)$/); return m ? b + '.' + (to[+n] + (+m[1] > 3 ? 1 : 0)) : k; }, map = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => k.slice(0, 5) !== 'split').map(([k, v]) => [up(k), v])); go.done = map(go.done); go.been = map(go.been); go.curs = {}; if (go.b === 'split') { go.b = 'n2'; go.r = 0; } else go.r = +up(go.b + '.' + go.r).split('.')[1]; const keep = log.filter(l => l.b !== 'split'); keep.forEach(l => { l.no = +up(l.b + '.' + l.no).split('.')[1]; }); log.splice(0, log.length, ...keep); store.set('log', JSON.stringify(log)); go.v = 4; }
+  if (!go.g5) { Object.keys(go.curs).filter(k => k.slice(0, 5) === 'split').forEach(k => delete go.curs[k]); go.g5 = 1; }
   const save = () => store.set('go', JSON.stringify(go)); save();
   // 하루를 시작할 때의 모습을 적어 두고, 오늘만 지울 때 그리로 돌아간다. 암호와 설정은 어느 쪽도 건드리지 않는다
   const snap = () => { const d = today(), s = store.json('snap'); if (!s || s.d !== d) store.set('snap', JSON.stringify({ d, go, log })); };

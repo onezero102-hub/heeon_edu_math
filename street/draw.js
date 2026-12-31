@@ -31,7 +31,7 @@
     full: (q) => [`${q.a} ${OPS[q.op][0]} ${q.b} equals ${q.v}!`, `${q.a} ${OPS[q.op][1]} ${q.b}${eun(q.b)} ${q.v}!`],
     no: (n) => [`Not ${n}. Try again!`, `${n} 아니야. 다시 해 보자!`], nope: ['Not that one. Try again!', '그거 아니야. 다시 해 보자!'],
     same: ['Not the same. Try again!', '답이 달라. 다시 해 보자!'], list: (a) => [a.join(', ') + '!', a.join(', ') + '!'], two: (a) => [a.join(', ') + '...', a.join(', ') + '...'],
-    num: (n) => [String(n), String(n)], cut: (n, a) => [`${n} is ${a} and...`, `${n}${eun(n)} ${a}하고...`], cutFull: (n, a, v) => [`${n} is ${a} and ${v}!`, `${n}${eun(n)} ${a}하고 ${v}!`], hid: (n, a) => [`${n}. How many are hiding?`, `모두 ${n}. 숨은 건 몇?`], hidFull: (n, a, v) => [`${a} and ${v} make ${n}!`, `${a}하고 ${v}${eun(v)} ${n}!`], done: ['Great job!', '참 잘했어!'], bye: ['Great day! See you tomorrow!', '오늘도 즐거웠어! 내일 또 만나!'], first: ['Not yet. Little ones first!', '아직이야. 작은 것 먼저!'], yes: ['Yes!', '맞아!'], stay: ['Ten stays closed!', '10은 그대로 있어!'], opened: ['Open!', '열렸다!']
+    num: (n) => [String(n), String(n)], cut: (n, a) => [`${n} is ${a} and...`, `${n}${eun(n)} ${a}하고...`], cutFull: (n, a, v) => [`${n} is ${a} and ${v}!`, `${n}${eun(n)} ${a}하고 ${v}!`], mix: (a, b) => [`${a} and ${b} make...`, `${a}하고 ${b}, 모으면?`], mixFull: (n, a, v) => [`${a} and ${v} make ${n}!`, `${a}하고 ${v}${eun(v)} ${n}!`], done: ['Great job!', '참 잘했어!'], bye: ['Great day! See you tomorrow!', '오늘도 즐거웠어! 내일 또 만나!'], first: ['Not yet. Little ones first!', '아직이야. 작은 것 먼저!'], yes: ['Yes!', '맞아!'], stay: ['Ten stays closed!', '10은 그대로 있어!'], opened: ['Open!', '열렸다!']
   }, both = (x, y) => [x[0] + ' ' + y[0], x[1] + ' ' + y[1]];
 
   // ---- SVG ----
