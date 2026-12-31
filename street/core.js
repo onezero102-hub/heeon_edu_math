@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const NS = window.NS, { C, S, G, T, at, key, cls, icon, store } = NS, stage = document.getElementById('stage'), base = document.getElementById('base'), fx = document.getElementById('fx'), inset = document.getElementById('inset');
-  let sc = null, run = 0, P = null, guard = 0, idle = 0, L = null;
+  let sc = null, bonus5 = false, run = 0, P = null, guard = 0, idle = 0, L = null;
   const layout = () => { const c = getComputedStyle(inset), p = (k) => parseFloat(c['padding' + k]) || 0, W = innerWidth, H = innerHeight, small = Math.min(W, H) < 500, t = p('Top'), b = small ? 46 : 62; return { W, H, small, wide: W > H, t, bot: H - p('Bottom'), l: p('Left'), r: W - p('Right'), b, pad: small ? 10 : 18, top: t + (small ? 8 : 16) + b }; };
   const draw = () => { if (!sc) return; P = null; if (sc.release) sc.release(); L = layout(); stage.setAttribute('viewBox', `0 0 ${L.W} ${L.H}`); paint(); };
   // 하늘 장식. 낮에는 구름, 밤에는 별. 세는 화면에는 쓰지 않는다
@@ -14,7 +14,7 @@
   const later = (ms, f) => { const r = run; return setTimeout(() => { if (r === run) f(); }, ms); }, safe = (f) => { const r = run; return (...a) => { if (r === run) f(...a); }; };
   // 마지막으로 머문 큰 화면. 놀이를 하다가 뒤로 가면 거기로 돌아간다
   let hub = null; NS.hub = (name, f) => { hub = { name, f }; }; NS.back = () => hub && hub.name !== 'home' && sc.name !== hub.name ? hub.f() : NS.home();
-  const go = (s) => { run++; NS.hush(); fx.replaceChildren(); sc = s; NS.scene = s; guard = Date.now() + 320; document.querySelectorAll('.over,#parent').forEach(e => e.remove()); draw(); wake(); if (s.enter) s.enter(); };
+  const go = (s) => { run++; NS.hush(); fx.replaceChildren(); if (bonus5 && !['round', 'end'].includes(s.name)) bonus5 = false; sc = s; NS.scene = s; guard = Date.now() + 320; document.querySelectorAll('.over,#parent').forEach(e => e.remove()); draw(); wake(); if (s.enter) s.enter(); };
   // 3초 쉬면 다음에 만질 것 하나만 세 번 움직이고 8초 쉰다
   const wake = (ms = 3000) => { clearTimeout(idle); idle = later(ms, () => { const e = !P && sc.hint && !sc.busy && sc.hint(); if (e) cls(e, 'pulse'); wake(11300); }); };
 
@@ -53,11 +53,11 @@
   NS.tick = () => {
     if (day.d !== NS.today()) { day = newDay(); keep(); NS.snap(); late = 0; if (sc && ['lock', 'bye', 'home'].includes(sc.name)) NS.home(); return; }
     const n = performance.now(); if (n - last < 700) return; last = n; if (document.hidden || !sc || sc.free || document.querySelector('.over,#parent')) return;
-    if (!over()) { day.used++; keep(); setSun(); } if (over()) { late++; if (!sc.finish || late > 60) NS.bye(); }
+    if (!over()) { day.used++; keep(); setSun(); } if (over() && !bonus5) { late++; if (!sc.finish || late > 60) NS.bye(); }
   };
   // 문제 하나가 끝날 때마다 부른다. 시간이 다 됐으면 마무리로 간다
-  const timeUp = () => { if (!over()) return false; NS.bye(); return true; };
-  NS.day = { get used() { return day.used; }, left, over, limit, setLimit(m) { store.set('limit', m); setSun(); }, more(m) { day.extra = Math.max(day.extra, day.used - limit()) + m * 60; day.end = false; late = 0; keep(); setSun(); }, stop() { day.end = true; keep(); } };
+  const timeUp = () => { if (!over() || bonus5) return false; NS.bye(); return true; };
+  NS.day = { get used() { return day.used; }, left, over, limit, setLimit(m) { store.set('limit', m); setSun(); }, more(m) { day.extra = Math.max(day.extra, day.used - limit()) + m * 60; day.end = false; late = 0; keep(); setSun(); }, stop() { day.end = true; keep(); }, get run() { return bonus5; }, set run(v) { bonus5 = v; }, offer: () => over() && !day.end && !day.bonus && !!NS.prog.b, grant() { day.extra = Math.max(day.extra, day.used - limit()) + 300; day.bonus = true; bonus5 = false; late = 0; keep(); setSun(); } };
   document.addEventListener('visibilitychange', () => { if (document.hidden) { NS.hush(); keep(); NS.save(); } else NS.tick(); });
   Object.assign(NS, { cloud, star, go, draw, paint, later, safe, wake, sun, hud, toPip, confetti, timeUp, lay: () => L, resetLate: () => { late = 0; } });
 })();

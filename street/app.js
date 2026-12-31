@@ -9,6 +9,8 @@
   const openExtra = (k) => k === 'clock' ? NS.clock(prog.ck) : k === 'times' ? NS.play('t' + NS.fresh('times', NS.range(2, 9), 5)) : k === 'big' ? NS.bigSum() : NS.yard('pattern');
   const start = () => { if (needExtra()) return openExtra(extra()); if (prog.b) return NS.play(prog.b, prog.r); const [b, r] = NS.fresh('free', Object.keys(prog.done), 8).split('.'); NS.play(b, +r); };
 
+  // 놀이터는 오늘 미션을 끝내야 열린다. 부모 메뉴에서 끌 수 있다
+  NS.gated = () => store.get('gate') !== '0'; const locked = () => NS.gated() && !playedToday();
   const ko = (...a) => { const t = T(...a); t.setAttribute('class', 'ko'); return t; };
   // ---- 작은 그림표. z = 폭 ----
   const dotsIn = (z, f) => G(NS.range(0, 9).map(i => S('circle', { cx: (i % 5 - 2) * z * .2, cy: (i > 4 ? .1 : -.1) * z, r: z * .078, ...f(i) })));
@@ -56,9 +58,9 @@
   // 메뉴 카드: 몸 없이 색 바탕에 작은 눈과 입만
   function card(w, hh, o) {
     const dark = o.bg === '#FFA800' || o.bg === C.yellow, fz = Math.min(hh * .15, w * .15, 46, w * 1.02 / o.label.length), f = Math.min(w * .0046, hh * .0052);
-    return G(S('rect', { x: -w / 2, y: -hh / 2, width: w, height: hh, rx: 28, fill: o.bg }), face(o.mood, 0, -hh * .04, f), ko(0, hh / 2 - fz * 1.15, o.label, fz, dark ? K : '#fff'), S('g', { transform: `translate(${-w / 2 + fz * 1.35} ${-hh / 2 + fz * 1.35})` }, MARK[o.g](Math.max(30, fz * 1.5), dark ? K : '#fff', o.min)));
+    return G(S('rect', { x: -w / 2, y: -hh / 2, width: w, height: hh, rx: 28, fill: o.bg }), face(o.mood, 0, -hh * .04, f), ko(0, hh / 2 - fz * 1.15, o.label, fz, dark ? K : '#fff'), S('g', { transform: `translate(${-w / 2 + fz * 1.35} ${-hh / 2 + fz * 1.35})` }, MARK[o.g](Math.max(30, fz * 1.5), dark ? K : '#fff', o.min)), o.lock ? S('g', { transform: `translate(${w / 2 - fz * 1.35} ${-hh / 2 + fz * 1.35})` }, S('circle', { r: Math.max(17, fz * .85), fill: '#fff' }), icon('lock', 0, 0, Math.max(20, fz))) : null);
   }
-  const HOME = () => [['num', { bg: C.orange, mood: 'sly', label: '숫자 여행', g: 'plus' }], ['yard', { bg: C.yard, mood: 'wink', label: '맘껏 노는 놀이터', g: 'hive' }]];
+  const HOME = () => [['num', { bg: C.orange, mood: 'sly', label: '숫자 여행', g: 'plus' }], ['yard', { bg: C.yard, mood: 'wink', label: '맘껏 노는 놀이터', g: 'hive', lock: locked() }]];
   // 놀이터의 갈래. 구구단은 열두 친구가 바로 나온다
   const YARD = () => [
     { id: 'num', name: '숫자 놀이', items: [['lift', { bg: C.green, mood: 'up', label: '엘리베이터', g: 'lift' }], ['hive', { bg: '#FFA800', mood: 'grin', label: '벌집', g: 'hive' }], ['dots', { bg: C.yard, mood: 'wink', label: '점 잇기', g: 'dots' }]] },
@@ -67,6 +69,10 @@
     { id: 'clock', name: '시계', items: ['몇 시', '몇 시 반', '5분씩'].map((t, i) => ['clock:' + i, { bg: ['#FFA800', C.green, C.orange][i], mood: ['grin', 'up', 'sly'][i], label: t, g: 'clock', min: [0, 30, 5][i] }]) },
     { id: 'shape', name: '패턴', items: [['pattern:shape', { bg: C.green, mood: 'grin', label: '모양 패턴', g: 'pattern' }], ['pattern:num', { bg: C.yard, mood: 'up', label: '숫자 패턴', g: 'num' }]] },
     { id: 'split', name: '가르기·모으기', items: [['split:3', { bg: C.orange, mood: 'up', label: '10 가르기', g: 'split' }], ['split:4', { bg: '#FFA800', mood: 'grin', label: '모으기', g: 'join' }]] } ];
+  const mission = () => prog.b ? (prog.b === 'teen' ? '십몇 ' : '') + roundAt(prog.b, prog.r).label : '숫자 여행 한 판';
+  const need = (then) => NS.go({ name: 'need', air: true, get bg() { return C.sky; }, enter() { say(["Let's do today's mission first!", '오늘의 미션을 먼저 하자!']); }, hint() { return this.big; },
+    draw(L, g) { NS.hud(L, g, 0, 0); const H = L.bot - L.top, side = L.wide && L.small, w = Math.min(L.W - 36, 620), hh = Math.min(H * (side ? .92 : .74), 540), cx = L.W / 2, cy = L.top + H * .48, m = hh * (side ? .34 : .36), z = Math.min(w * .072, hh * .085), bw = Math.min(w * .82, 420), bh = Math.min(hh * .19, 92); g.append(at(cx, cy, box(w, hh, '#fff')), at(cx, cy - hh * .3, mon(0, m, { mood: 'wink' })), ko(cx, cy - hh * .06, '오늘의 미션을 먼저 해요!', z), ko(cx, cy + hh * .045, `끝나면 놀이터가 열려요`, z * .72)); this.big = key(at(cx, cy + hh * .28, S('g', { class: 'a breathe' }, box(bw, bh, C.yellow), icon('go', -bw * .38, 0, bh * .5), ko(bw * .06, -bh * .16, '하러 갈래?', bh * .36), ko(bw * .06, bh * .24, mission(), bh * .24))), 'do'); g.append(this.big); },
+    tap(k) { if (k === 'do') start(); } });
   NS.home = () => {
     if (day.over()) return NS.lock(); NS.theme(); NS.hub('home', NS.home); let big;
     NS.go({ name: 'home', bg: C.frame, hint: () => big,
@@ -81,7 +87,7 @@
   };
   const open = (k) => { const [a, b] = k.split(':'); if (a === 'clock') return NS.clock(+b); if (a === 'pattern') return NS.yard('pattern', b); if (a === 'split') return NS.play('split', +b); if (a === 'lift') return NS.lift(); if (a === 'bigsum') return NS.bigSum(); NS.yard(a); };
   // 놀이터: 위에서 갈래를 고르면 아래 카드가 바뀐다. 마지막에 본 갈래에서 시작
-  NS.play0 = (tab) => { tab = tab || prog.tab || 'num'; NS.hub('yard', () => NS.play0(tab)); NS.go({ name: 'yard', air: true, get bg() { return C.sky; },
+  NS.play0 = (tab) => { if (locked()) return need(); tab = tab || prog.tab || 'num'; NS.hub('yard', () => NS.play0(tab)); NS.go({ name: 'yard', air: true, get bg() { return C.sky; },
     draw(L, g) {
       NS.hud(L, g, 0, 0); const Y = YARD(), cur = Y.find(y => y.id === tab) || Y[0], narrow = L.W < 600, per = narrow ? 3 : Y.length, gap = L.small ? 8 : 14, X0 = L.l + gap, W = L.r - L.l - gap * 2, th = L.small ? 42 : 64, rowsT = Math.ceil(Y.length / per), tw = (W - gap * (per - 1)) / per, ty = L.top + gap;
       Y.forEach((y, i) => { const row = i / per | 0, n = Math.min(per, Y.length - row * per), on = y === cur, e = ko(0, 0, y.name, Math.min(th * .42, tw * .19), on ? '#fff' : C.ink); g.append(key(at(L.W / 2 + (i % per - (n - 1) / 2) * (tw + gap), ty + th / 2 + row * (th + gap), box(tw, th, on ? C.orange : '#fff'), e), 'tab' + y.id)); });
@@ -104,7 +110,7 @@
       stones.forEach((id, i) => { const row = i / per | 0, n = Math.min(per, stones.length - row * per), x = L.W / 2 + (i % per - (n - 1) / 2) * sw, y = sy - (srow - 1 - row) * sr * 2.15, on = id === B.id, side = id === 'times' || id === 'big', t = id === 'teen' ? '10+' : id === 'times' ? '×' : id === 'big' ? '100' : id.slice(1); g.append(key(at(x, y, S('circle', { r: sr, fill: on ? C.orange : side ? C.yellow : '#fff' }), prog.b === id && !on ? S('circle', { cx: sr * .72, cy: -sr * .72, r: sr * .26, fill: C.orange }) : null, T(0, 0, t, sr * (t.length > 2 ? .72 : t === '×' ? 1.2 : 1.05), on ? '#fff' : C.ink)), 's' + id)); });
     },
     hint() { return prog.b === B.id ? this.now : null; },
-    tap(k) { NS.tone(523, .1); if (k[0] === 'r') return NS.play(B.id, +k.slice(1)); if (k[0] !== 's') return; const id = k.slice(1); if (id === 'big') return NS.yard('pattern', 'big'); if (id === 'times') return NS.times(); B = NS.bundleOf(id); NS.paint(); } }); };
+    tap(k) { NS.tone(523, .1); if (k[0] === 'r') return NS.play(B.id, +k.slice(1)); if (k[0] !== 's') return; const id = k.slice(1); if (id === 'big') return locked() ? need() : NS.yard('pattern', 'big'); if (id === 'times') return NS.times(); B = NS.bundleOf(id); NS.paint(); } }); };
   NS.times = () => NS.play0('times');
 
   // 남은 시간을 누르면 시간 추가, 톱니바퀴를 누르면 어른 화면. 둘 다 암호를 거친다. 하던 문제는 그대로 남는다
@@ -115,8 +121,11 @@
   }
 
   // ==== 마무리와 잠금 ====
-  NS.bye = () => { NS.resetLate(); NS.go({ name: 'bye', free: true, bg: '#FFD9A8', enter() { say(V.bye); NS.later(5000, NS.lock); }, draw(L, g) { const z = Math.min(L.W, L.H); g.append(S('circle', { cx: L.W / 2, cy: L.H * .62, r: z * .2, fill: C.yellow }), S('path', { d: `M0 ${L.H * .62}Q${L.W * .3} ${L.H * .52} ${L.W * .6} ${L.H * .64}T${L.W} ${L.H * .6}V${L.H}H0z`, fill: '#8C9AD0' }), at(L.W / 2, L.H * .36, tower(prog.got, z * .4, { mood: 'yum' })), T(L.W / 2, L.H * .8, '내일 또 만나!', Math.min(z * .1, 64), '#fff')); } }); };
-  NS.lock = () => NS.go({ name: 'lock', free: true, bg: '#5A669F', draw(L, g) { const z = Math.min(L.W, L.H); g.append(S('path', { d: `M${L.W * .8} ${L.H * .12}a${z * .07} ${z * .07} 0 10${z * .08} ${z * .1} ${z * .09} ${z * .09} 0 01${-z * .08} ${-z * .1}z`, fill: C.yellow }), at(L.W / 2, L.H * .42, tower(prog.got, z * .42, { mood: 'calm' })), T(L.W / 2, L.H * .72, '내일 또 만나', Math.min(z * .09, 56), '#fff'), key(at(L.r - 70, L.bot - 44, box(108, 56, '#7884BC'), icon('lock', -26, 0, 26, '#fff'), T(18, 0, '어른', 20, '#fff')), 'adult')); }, tap(k) { if (k === 'adult') gate(parent); } });
+  // 하루 한 번: 한 판 더 하면 5분
+  const more5 = (L, g, y) => { if (!day.offer()) return; const w = Math.min(L.W * .8, 380), h2 = Math.min(L.H * .13, 84); g.append(key(at(L.W / 2, y, S('g', { class: 'a breathe' }, box(w, h2, C.yellow), icon('go', -w * .39, 0, h2 * .46), ko(w * .06, 0, '한 판 더 하면 5분 더!', Math.min(h2 * .34, w * .082)))), 'more5')); };
+  const go5 = () => { day.run = true; NS.play(prog.b, prog.r); };
+  NS.bye = () => { NS.resetLate(); NS.go({ name: 'bye', free: true, bg: '#FFD9A8', enter() { say(V.bye); NS.later(5000, NS.lock); }, draw(L, g) { const z = Math.min(L.W, L.H); g.append(S('circle', { cx: L.W / 2, cy: L.H * .62, r: z * .2, fill: C.yellow }), S('path', { d: `M0 ${L.H * .62}Q${L.W * .3} ${L.H * .52} ${L.W * .6} ${L.H * .64}T${L.W} ${L.H * .6}V${L.H}H0z`, fill: '#8C9AD0' }), at(L.W / 2, L.H * .36, tower(prog.got, z * .4, { mood: 'yum' })), T(L.W / 2, L.H * .8, '내일 또 만나!', Math.min(z * .1, 64), '#fff')); more5(L, g, L.H * .92 - 10); }, tap(k) { if (k === 'more5') go5(); } }); };
+  NS.lock = () => NS.go({ name: 'lock', free: true, bg: '#5A669F', enter() { if (day.offer()) say(['One more round, five more minutes!', '한 판 더 하면 5분 더 놀 수 있어!']); }, draw(L, g) { const of = day.offer(); const z = Math.min(L.W, L.H); g.append(S('path', { d: `M${L.W * .8} ${L.H * .12}a${z * .07} ${z * .07} 0 10${z * .08} ${z * .1} ${z * .09} ${z * .09} 0 01${-z * .08} ${-z * .1}z`, fill: C.yellow }), at(L.W / 2, L.H * (of ? .34 : .42), tower(prog.got, z * (of ? .36 : .42), { mood: 'calm' })), T(L.W / 2, L.H * (of ? .6 : .72), '내일 또 만나', Math.min(z * .09, 56), '#fff'), key(at(L.r - 70, L.bot - 44, box(108, 56, '#7884BC'), icon('lock', -26, 0, 26, '#fff'), T(18, 0, '어른', 20, '#fff')), 'adult')); more5(L, g, L.H * .76); }, tap(k) { if (k === 'adult') gate(parent); if (k === 'more5') go5(); } });
 
   // ==== 암호와 어른 확인 ====
   const mask = (p) => { let x = 7; for (const c of 'st' + p) x = (x * 131 + c.charCodeAt(0)) % 1000003; return String(x); };
@@ -142,6 +151,7 @@ const MAP = [['1', '3씩 뛰기 → +3 → 거꾸로 뛰기 → −3 (이어서 
       sec('시계', h('p', '', `지금 단계: ${['몇 시', '몇 시 반', '5분씩'][prog.ck]}. 많이 틀리지 않고 세 번 하면 다음 단계로 넘어갑니다.`), row(['몇 시', '몇 시 반', '5분씩'].map((t, i) => B(t, () => { prog.ck = i; prog.cw = 0; NS.save(); re(); }, i === prog.ck, 'ck' + i)))),
       sec('이달의 달력', calendar(log)),
       sec('기록', log.length ? log.slice(-14).reverse().map(l => h('p', '', `${l.d.slice(5)}  ${(b => b.title + ' · ' + (b.rounds[l.no] || {}).label)(NS.bundleOf(l.b))} · ${Math.max(1, Math.round(l.sec / 60))}분 · 틀린 횟수 ${l.miss} · 도움 본 식 ${l.help.length ? l.help.join(', ') : '없음'}`)) : h('p', '', '아직 기록이 없습니다.')),
+      sec('놀이터', h('p', '', '오늘의 미션을 끝내야 놀이터가 열립니다. 시간이 다 된 뒤에는 하루 한 번, 한 판을 더 하면 5분이 늘어납니다.'), row([['미션 먼저', '1'], ['항상 열기', '0']].map(([t, v]) => B(t, () => { store.set('gate', v); re(); }, (store.get('gate') === '0' ? '0' : '1') === v, 'gate' + v)))),
       sec('낮과 밤', h('p', '', '자동이면 저녁 7시부터 아침 6시까지 밤하늘이 됩니다.'), row([['자동', ''], ['낮', 'day'], ['밤', 'night']].map(([t, v]) => B(t, () => { store.set('sky', v); NS.theme(); re(); }, (store.get('sky') || '') === v, 'sky' + v)))),
       sec('초기화', h('p', '', '암호와 하루 시간, 소리 설정은 남습니다. 이 기기에서만 바뀌고 되돌릴 수 없습니다.'), row(sure('오늘만 초기화', 'today', () => NS.wipe(true)), sure('전부 초기화', 'wipe', () => NS.wipe())), h('p', '', '오늘만: 오늘 받은 숫자, 오늘 한 판과 기록, 오늘 쓴 시간을 지우고 오늘 처음 켰을 때로 돌아갑니다.'), h('p', '', '전부: 처음 설치한 것처럼 모든 숫자와 기록을 지웁니다.')),
       sec('소리와 말', row(B(NS.sound ? '소리 켜짐' : '소리 꺼짐', () => { NS.sound = !NS.sound; re(); }, NS.sound, 'sound'), B('영어 숫자', () => { NS.lang = 'en'; say(['One, two, three!', '']); re2(); }, NS.lang === 'en', 'en'), B('한국어 숫자', () => { NS.lang = 'ko'; say(['', '하나, 둘, 셋!']); re2(); }, NS.lang === 'ko', 'ko'))), sec('암호', row(B('암호 바꾸기', () => setPin(null), false, 'pin')), h('p', '', '암호는 이 기기에만 있습니다. 잊으면 암호 화면의 "암호를 잊었어요"에서 어른 확인을 거쳐 새로 정합니다.')));
