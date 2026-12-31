@@ -12,6 +12,8 @@
   const paint = () => { base.replaceChildren(S('rect', { width: L.W, height: L.H, fill: sc.bg }), ...(sc.air ? air(L.W, L.H) : [])); sc.draw(L, base); };
   // f 는 화면이 바뀌면 부르지 않는다
   const later = (ms, f) => { const r = run; return setTimeout(() => { if (r === run) f(); }, ms); }, safe = (f) => { const r = run; return (...a) => { if (r === run) f(...a); }; };
+  // 마지막으로 머문 큰 화면. 놀이를 하다가 뒤로 가면 거기로 돌아간다
+  let hub = null; NS.hub = (name, f) => { hub = { name, f }; }; NS.back = () => hub && hub.name !== 'home' && sc.name !== hub.name ? hub.f() : NS.home();
   const go = (s) => { run++; NS.hush(); fx.replaceChildren(); sc = s; NS.scene = s; guard = Date.now() + 320; document.querySelectorAll('.over,#parent').forEach(e => e.remove()); draw(); wake(); if (s.enter) s.enter(); };
   // 3초 쉬면 다음에 만질 것 하나만 세 번 움직이고 8초 쉰다
   const wake = (ms = 3000) => { clearTimeout(idle); idle = later(ms, () => { const e = !P && sc.hint && !sc.busy && sc.hint(); if (e) cls(e, 'pulse'); wake(11300); }); };
@@ -19,7 +21,7 @@
   stage.addEventListener('pointerdown', (e) => { wake(); if (P || !sc.down || sc.busy || Date.now() < guard) return; const el = e.target.closest('[data-d]'); if (!el) return; P = { id: e.pointerId, k: el.getAttribute('data-d'), x: e.clientX, y: e.clientY, moved: false }; try { stage.setPointerCapture(e.pointerId); } catch {} sc.down(P); });
   stage.addEventListener('pointermove', (e) => { if (!P || e.pointerId !== P.id) return; if (Math.hypot(e.clientX - P.x, e.clientY - P.y) > 12) P.moved = true; if (sc.move) sc.move(P, e.clientX, e.clientY); });
   const up = (ok) => (e) => { if (!P || e.pointerId !== P.id) return; const p = P; P = null; sc.up(p, e.clientX, e.clientY, ok); }; stage.addEventListener('pointerup', up(true)); stage.addEventListener('pointercancel', up(false));
-  stage.addEventListener('click', (e) => { const el = e.target.closest('[data-k]'); if (!el || Date.now() < guard) return; const k = el.getAttribute('data-k'); if (k === 'time') return NS.askTime(); if (k === 'gear') return NS.askParent(); if (k === 'home') { NS.tick(); return NS.home(); } if (!sc.busy && sc.tap) sc.tap(k, el); });
+  stage.addEventListener('click', (e) => { const el = e.target.closest('[data-k]'); if (!el || Date.now() < guard) return; const k = el.getAttribute('data-k'); if (k === 'time') return NS.askTime(); if (k === 'gear') return NS.askParent(); if (k === 'back') { NS.tick(); return NS.back(); } if (k === 'home') { NS.tick(); return NS.home(); } if (!sc.busy && sc.tap) sc.tap(k, el); });
   document.addEventListener('touchmove', (e) => { if (!e.target.closest || !e.target.closest('.scroll')) e.preventDefault(); }, { passive: false });
   ['contextmenu', 'dblclick', 'gesturestart'].forEach(n => document.addEventListener(n, e => e.preventDefault(), { passive: false }));
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (L && L.W === innerWidth && L.H === innerHeight) return; fx.replaceChildren(); draw(); }, 150); });
@@ -35,7 +37,7 @@
 
   // 윗줄. n 칸 가운데 done 칸이 찼다
   function hud(L, g, n, done) {
-    const y = L.top - L.b / 2, hx = L.l + L.pad + L.b / 2, sw = L.b * 2; g.append(key(at(hx, y, S('circle', { r: L.b / 2, fill: '#fff' }), icon('home', 0, 0, L.b * .6)), 'home'), sun(L.r - L.pad - sw, y - L.b / 2, sw, L.b)); L.home = [hx, y];
+    const y = L.top - L.b / 2, hx = L.l + L.pad + L.b / 2, sw = L.b * 2; g.append(key(at(hx, y, S('circle', { r: L.b / 2, fill: '#fff' }), icon('back', 0, 0, L.b * .56)), 'back'), sun(L.r - L.pad - sw, y - L.b / 2, sw, L.b)); L.home = [hx, y];
     if (!n) return; const x0 = hx + L.b * .8, x1 = L.r - L.pad - sw - L.b * .35, five = n === 10 ? .5 : 0, st = Math.min((x1 - x0) / (n + five), L.b * .72), r = st * .4, m = (x0 + x1) / 2 - st * (n - 1 + five) / 2; L.pip = (i) => [m + st * (i + (i > 4 ? five : 0)), y, r];
     { const [a] = L.pip(0), [b] = L.pip(n - 1); g.append(S('rect', { x: a - r * 1.5, y: y - r * 1.5, width: b - a + r * 3, height: r * 3, rx: r * 1.5, fill: C.pill })); }
     for (let i = 0; i < n; i++) { const [x] = L.pip(i); g.append(S('g', { transform: `translate(${x} ${y})`, class: 'pip' + (i < done ? ' on' : '') }, i < done ? NS.coin(r) : S('circle', { r, fill: i === done ? '#fff' : C.pip }))); }

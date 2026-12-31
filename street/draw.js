@@ -69,7 +69,8 @@
 
   // 10 은 늘 같은 한 덩어리, 낱개는 늘 같은 동그라미. 둘 다 얼굴이 없다. s = 한 칸
   const plank = (s, f) => S('rect', { x: -s * .08, y: -s * .08, width: s * 5.16, height: s * 2.16, rx: Math.min(28, s * .55), fill: f });
-  const ten = (s) => G(plank(s, C.ten), T(s * 2.5, s, '10', s * 1.35, '#fff'));
+  // 꽉 찬 열 칸: 구슬 열 개가 그대로 보이고 판이 진해지며 위에 10 이름표가 붙는다. own = 처음부터 있던 주황의 수
+  const ten = (s, own = 10) => G(plank(s, C.ten), Array.from({ length: 10 }, (_, i) => S('circle', { cx: (i % 5 + .5) * s, cy: ((i / 5 | 0) + .5) * s, r: s * .4, fill: i < own ? C.orange : C.yellow })), S('rect', { x: s * 1.72, y: -s * .46, width: s * 1.56, height: s * .78, rx: s * .39, fill: '#fff', stroke: C.ten, 'stroke-width': s * .08 }), T(s * 2.5, -s * .07, '10', s * .62));
   const bit = (r, fill = C.orange, line) => S('circle', { r, fill, stroke: line === C.ink ? C.ink : 'none', 'stroke-width': line === C.ink ? Math.max(3, r * .12) : 0 });
   const hole = (r) => S('circle', { r, fill: C.pit });
   const spot = (i, s) => [((i % 5) + .5) * s, ((i / 5 | 0) + .5) * s];
@@ -78,7 +79,7 @@
   const BODY = [['wave', -8, .56], ['arch', -8, .58], ['tall', 3, .5]];
   function mon(i, size, o = {}) {
     const sk = o.skin || [C.orange, C.green, '#FFA800'][i % 3], mood = o.mood || MOODS[i % 5], num = o.plate !== undefined;
-    if (num) return S('g', { transform: `scale(${size / 108})` }, SHAPES[i % 2 ? 'arch' : 'wave'](sk), face(mood, 0, -18, .46), T(0, 25, o.plate, String(o.plate).length > 2 ? 38 : 47, sk === '#FFA800' || sk === C.yellow ? C.ink : '#fff'));
+    if (num) return S('g', { transform: `scale(${size / 108})` }, SHAPES[i % 2 ? 'arch' : 'wave'](sk), face(mood, 0, -18, .46), T(0, 25, o.plate, String(o.plate).length > 3 ? 31 : String(o.plate).length > 2 ? 38 : 47, sk === '#FFA800' || sk === C.yellow ? C.ink : '#fff'));
     const [b, y0, z] = BODY[i % 3], y = y0; return S('g', { transform: `scale(${size / 108})` }, SHAPES[b](sk), face(mood, 0, y, z));
   }
   // 받은 숫자: 닫힌 열 칸이 한 줄씩 몸이 된다. 30 은 세 줄, 100 은 열 줄. 100 이 넘으면 백 덩어리가 아래에 깔린다
@@ -111,7 +112,7 @@
     for (let i = 0; i < (n - f0) * 10; i++) { const [x, y] = f.pos(f0 + (i / 10 | 0)), [u, v] = spot(i % 10, s), old = plus ? i < a1 : i < ones - b1, e = i >= ones ? hole(s * .4) : plus ? bit(s * .4, old ? C.orange : C.yellow, old ? C.oLine : C.yLine) : old ? bit(s * .4) : G(S('circle', { r: s * .4, fill: '#DCCBFF' }), cross(s * .2)); e.setAttribute('transform', `translate(${x + u} ${y + v})`); g.append(e); }
     return g;
   }
-  const ICON = { go: 'M8 5l9 7-9 7z', ok: 'M5 13l4.5 4.5L19 7', del: 'M9 6h11v12H9l-6-6zM12.5 9.5l5 5M17.5 9.5l-5 5', home: 'M4 12l8-8 8 8M6.5 10.5V20h11v-9.5', lock: 'M7 11V8a5 5 0 0110 0v3M6 11h12v9H6z' };
+  const ICON = { go: 'M8 5l9 7-9 7z', ok: 'M5 13l4.5 4.5L19 7', del: 'M9 6h11v12H9l-6-6zM12.5 9.5l5 5M17.5 9.5l-5 5', home: 'M4 12l8-8 8 8M6.5 10.5V20h11v-9.5', back: 'M20 12H5M11.5 5L4.5 12l7 7', lock: 'M7 11V8a5 5 0 0110 0v3M6 11h12v9H6z' };
   const icon = (k, x, y, z, c = C.ink) => S('g', { transform: `translate(${x - z / 2} ${y - z / 2}) scale(${z / 24})` }, S('path', { d: ICON[k], fill: k === 'go' ? c : 'none', stroke: c, 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
   const h = (t, c = '', ...k) => { const e = document.createElement(t); if (c) e.className = c; if (t === 'button') e.type = 'button'; k.flat().forEach(x => x !== null && x !== undefined && e.append(x)); return e; };
   Object.assign(NS, { C, tone, good, bad, tick, tada, say, hush, V, both, S, G, T, at, key, grab, cls, fly, goBack, box, face, MOODS, ten, bit, hole, spot, theme, coin, tower, mon, holder, equation, eqEm, fit, tray, picture, icon, h });

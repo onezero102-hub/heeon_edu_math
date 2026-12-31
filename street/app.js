@@ -67,7 +67,7 @@
     { id: 'shape', name: '패턴', items: [['pattern:shape', { bg: C.green, mood: 'grin', label: '모양 패턴', g: 'pattern' }], ['pattern:num', { bg: C.yard, mood: 'up', label: '숫자 패턴', g: 'num' }]] },
     { id: 'split', name: '가르기', items: [['split:3', { bg: C.orange, mood: 'up', label: '10 가르기', g: 'split' }], ['split:4', { bg: '#FFA800', mood: 'grin', label: '모으기', g: 'plus' }], ['split:5', { bg: C.green, mood: 'wink', label: '숨은 수', g: 'what' }]] } ];
   NS.home = () => {
-    if (day.over()) return NS.lock(); NS.theme(); let big;
+    if (day.over()) return NS.lock(); NS.theme(); NS.hub('home', NS.home); let big;
     NS.go({ name: 'home', bg: C.frame, hint: () => big,
       draw(L, g) {
         const m = L.small ? 8 : 14, x0 = L.l + m, w = L.r - L.l - m * 2, y0 = L.t + (L.small ? 6 : 10), sh = L.small ? 36 : 52, gz = Math.max(sh, 44), top = y0 + sh + 8, rest = L.bot - m - top, two = !L.wide && L.small, ch = rest * (two ? .27 : L.wide ? .33 : .28), hh = rest - ch - 10;
@@ -80,7 +80,7 @@
   };
   const open = (k) => { const [a, b] = k.split(':'); if (a === 'clock') return NS.clock(+b); if (a === 'pattern') return NS.yard('pattern', b); if (a === 'split') return NS.play('split', +b); if (a === 'lift') return NS.lift(); NS.yard(a); };
   // 놀이터: 위에서 갈래를 고르면 아래 카드가 바뀐다. 마지막에 본 갈래에서 시작
-  NS.play0 = (tab) => { tab = tab || prog.tab || 'num'; NS.go({ name: 'yard', air: true, get bg() { return C.sky; },
+  NS.play0 = (tab) => { tab = tab || prog.tab || 'num'; NS.hub('yard', () => NS.play0(tab)); NS.go({ name: 'yard', air: true, get bg() { return C.sky; },
     draw(L, g) {
       NS.hud(L, g, 0, 0); const Y = YARD(), cur = Y.find(y => y.id === tab) || Y[0], narrow = L.W < 600, per = narrow ? 3 : Y.length, gap = L.small ? 8 : 14, X0 = L.l + gap, W = L.r - L.l - gap * 2, th = L.small ? 42 : 64, rowsT = Math.ceil(Y.length / per), tw = (W - gap * (per - 1)) / per, ty = L.top + gap;
       Y.forEach((y, i) => { const row = i / per | 0, n = Math.min(per, Y.length - row * per), on = y === cur, e = ko(0, 0, y.name, Math.min(th * .42, tw * .19), on ? '#fff' : C.ink); g.append(key(at(L.W / 2 + (i % per - (n - 1) / 2) * (tw + gap), ty + th / 2 + row * (th + gap), box(tw, th, on ? C.orange : '#fff'), e), 'tab' + y.id)); });
@@ -91,7 +91,7 @@
     tap(k) { NS.tone(523, .1); if (k.slice(0, 3) === 'tab') { tab = prog.tab = k.slice(3); NS.save(); return NS.paint(); } if (k[0] === 'x') return NS.play('t' + k.slice(1)); open(k); } }); };
 
   // ---- 더하기·빼기 길. 한 화면에 묶음 하나, 아래 돌을 누르면 다른 묶음. 모두 열려 있다 ----
-  NS.path = (b) => { let B = NS.bundleOf(b); NS.go({ name: 'path', air: true, bg: C.sky,
+  NS.path = (b) => { let B = NS.bundleOf(b); NS.hub('path', () => NS.path(B.id)); NS.go({ name: 'path', air: true, bg: C.sky,
     draw(L, g) {
       NS.hud(L, g, 0, 0); const rounds = B.rounds, stones = [2, 3, 4, 5, 6, 7, 8, 9].map(n => 'n' + n).concat('teen', 'times', 'big'), per = L.W / stones.length < 60 ? 6 : stones.length, srow = Math.ceil(stones.length / per), sw = Math.min((L.r - L.l - 12) / per, 92), sr = Math.min(sw * .43, L.small && L.wide ? 25 : 38), sy = L.bot - 8 - sr;
       const y0 = L.top + 4, y1 = sy - (srow - 1) * sr * 2.15 - sr * 1.35, cols = L.wide ? (rounds.length > 8 ? 5 : 4) : L.small && rounds.length < 9 ? 2 : 3, rows = Math.ceil(rounds.length / cols), cw = (L.r - L.l) / cols, rh = (y1 - y0) / rows, d = Math.min(rh * .56, cw * .56, 134), pt = rounds.map((_, i) => { const r = i / cols | 0, c = i % cols; return [L.l + cw * ((r % 2 ? cols - 1 - c : c) + .5), y0 + rh * (r + .5) - d * .06]; });
