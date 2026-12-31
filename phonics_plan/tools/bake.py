@@ -13,20 +13,21 @@ function bake(w) {
   const solid = [], out = []; let runPaint = null, runEls = null;
   const flush = () => { if (runEls) { out.push(runEls.map(x => x.under).join('') + runEls.map(x => x.top).join('')); runEls = null; runPaint = null; } };
   const doneClip = new Set();
+  let uni = null; const uniEnd = () => { if (uni) { out.push(uni.under.join('') + uni.top.join('')); uni = null; } };
   for (const L of leaves) {
-    const e = L.e, m = base.multiply(e.getCTM()), sc = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)), id = Math.abs(m.a - 1) < .001 && Math.abs(m.d - 1) < .001 && Math.abs(m.b) < .001 && Math.abs(m.c) < .001 && Math.abs(m.e) < .01 && Math.abs(m.f) < .01, tf = id ? '' : ` transform="matrix(${[m.a, m.b, m.c, m.d].map(v => +v.toFixed(4)).join(' ')} ${nn(m.e)} ${nn(m.f)})"`;
+    const e = L.e, ug = (() => { let z = null; for (let q = e.parentNode; q && q !== root; q = q.parentNode) if (q.getAttribute('class') === 'u') z = q; return z; })(); if (uni && uni.g !== ug) uniEnd(); if (ug && !uni) { flush(); uni = { g: ug, under: [], top: [] }; } const m = base.multiply(e.getCTM()), sc = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)), id = Math.abs(m.a - 1) < .001 && Math.abs(m.d - 1) < .001 && Math.abs(m.b) < .001 && Math.abs(m.c) < .001 && Math.abs(m.e) < .01 && Math.abs(m.f) < .01, tf = id ? '' : ` transform="matrix(${[m.a, m.b, m.c, m.d].map(v => +v.toFixed(4)).join(' ')} ${nn(m.e)} ${nn(m.f)})"`;
     if (L.clip) { if (doneClip.has(L.clip)) continue; doneClip.add(L.clip); const cid = L.clip.getAttribute('clip-path').slice(5, -1), cp = root.querySelector('#' + CSS.escape(cid)); const M = base.multiply(L.clip.getCTM()), t2 = `matrix(${[M.a, M.b, M.c, M.d].map(v => +v.toFixed(4)).join(' ')} ${nn(M.e)} ${nn(M.f)})`; flush(); out.push(`<g transform="${t2}">${cp.outerHTML.replace(/ xmlns="[^"]*"/g, '')}${L.clip.outerHTML.replace(/ xmlns="[^"]*"/g, '')}</g>`); continue; }
     const at = (n) => e.getAttribute(n), fill = at('fill') || '#000', stroke = at('stroke'), sw = +(at('stroke-width') || 0), len = e.getTotalLength(), N0 = 40; let inside = 0;
     for (let i = 0; i < N0; i++) { let q = e.getPointAtLength(len * i / N0).matrixTransform(m); if (solid.some(o => { const z = q.matrixTransform(o.inv); return o.fill && o.e.isPointInFill(z) || o.sw && o.e.isPointInStroke(z); })) inside++; }
     const thin = !at('stroke-dasharray') && stroke && fill === 'none' && sw * sc < 6.6 && !KEEP.includes(stroke), faint = +(at('opacity') || 1) < 1, bb = e.getBBox(), small = fill !== 'none' && Math.max(bb.width, bb.height) * sc < 6.5, detail = faint || small || fill === C.Q || !!at('stroke-dasharray') || inside >= N0 * .9 || (stroke && fill === 'none' && sw * sc < 3.2);
     let html = e.outerHTML.replace(/ xmlns="[^"]*"/g, '').replace(/ transform="[^"]*"/, ''); const put = (h) => h.replace(/^<(\w+)/, `<$1${tf}`);
-    if (thin && inside < N0 * .9) { flush(); html = html.replace(/stroke="[^"]*"/, `stroke="${INK}"`).replace(/stroke-width="[^"]*"/, `stroke-width="${nn(Math.max(3, Math.min(LW, sw * sc)) / sc)}"`); out.push(put(html)); continue; }
-    if (detail) { flush(); out.push(put(html)); if (!faint && fill !== 'none') solid.push({ e, inv: m.inverse(), fill: true, sw: 0 }); continue; }
-    const paint = fill + '|' + (stroke || ''); if (paint !== runPaint) { flush(); runPaint = paint; runEls = []; }
+    if (thin && inside < N0 * .9) { if (!uni) flush(); html = html.replace(/stroke="[^"]*"/, `stroke="${INK}"`).replace(/stroke-width="[^"]*"/, `stroke-width="${nn(Math.max(3, Math.min(LW, sw * sc)) / sc)}"`); (uni ? uni.top : out).push(put(html)); continue; }
+    if (detail) { if (!uni) flush(); (uni ? uni.top : out).push(put(html)); if (!faint && fill !== 'none') solid.push({ e, inv: m.inverse(), fill: true, sw: 0 }); continue; }
+    const paint = fill + '|' + (stroke || ''); if (!uni && paint !== runPaint) { flush(); runPaint = paint; runEls = []; }
     let under = html; if (fill === 'none') under = under.replace(/stroke="[^"]*"/, `stroke="${INK}"`).replace(/stroke-width="[^"]*"/, `stroke-width="${nn(sw + LW * 2 / sc)}"`); else under = under.replace(/ stroke(-width|-linejoin|-linecap)?="[^"]*"/g, '').replace(/fill="[^"]*"/, `fill="${INK}" stroke="${INK}" stroke-width="${nn(LW * 2 / sc)}" stroke-linejoin="round"`);
-    runEls.push({ under: put(under), top: put(html) }); solid.push({ e, inv: m.inverse(), fill: fill !== 'none', sw });
+    if (uni) { uni.under.push(put(under)); uni.top.push(put(html)); } else runEls.push({ under: put(under), top: put(html) }); solid.push({ e, inv: m.inverse(), fill: fill !== 'none', sw });
   }
-  flush(); return out.join('');
+  uniEnd(); flush(); return out.join('');
 }
 window.GO = () => JSON.stringify(Object.fromEntries(Object.keys(ART).map(w => [w, OBJ.has(w) ? ART[w] : bake(w)])));
 '''
