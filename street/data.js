@@ -82,12 +82,14 @@
   const today = () => { const n = iso(), s = store.get('seen') || ''; if (n > s) { store.set('seen', n); return n; } return s; };
 
   // ---- 놀이터: 규칙과 줄 ----
-  const RULES = () => ['odd', 'even', ...range(1, 12).map(n => 't' + n), ...range(2, 9).map(n => 'p' + n)], stepOf = (r) => r === 'odd' || r === 'even' ? 2 : +r.slice(1);
+  const RULES = () => ['odd', 'even', ...range(1, 12).map(n => 't' + n)], stepOf = (r) => r === 'odd' || r === 'even' ? 2 : +r.slice(1);
   // 외운 첫머리를 피해 가운데 수에서 출발한다(7단이면 35부터). 간격은 끝까지 같다
   const series = (r, len, top = 240) => { const s = stepOf(r), room = Math.floor(top / s) - len, m = R(3, Math.max(4, Math.min(s === 1 ? 40 : s === 2 ? 20 : 7, room))), a = r === 'odd' ? 2 * m + 1 : r[0] === 'p' ? pick(range(1, 2 * s).filter(q => q % s)) : s * m; return { step: s, list: range(0, len - 1).map(i => a + i * s) }; };
+  // 벌집: 수 순서대로, 아니면 구구단을 처음부터
+  const EASY = ['s1', 's1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 't9', 't10', 't11', 't12'], climb = (r, len) => { const s = +r.slice(1), a = r[0] === 's' ? pick([1, 1, 11, 21, 31, 45, 58, 67, 88, 95]) : s; return { step: s, list: range(0, len - 1).map(i => a + i * s) }; };
   const fresh = (key, all, keep) => { const old = recent[key] || []; let c = all.filter(x => !old.includes(x)); if (!c.length) c = all; const x = pick(c); recent[key] = [x, ...old].slice(0, keep); store.set('recent', JSON.stringify(recent)); return x; };
   // 틀린 후보: 정답 가까이, 그러나 줄에 있는 수와는 겹치지 않는다
   const decoy = (v, s) => { const c = [v - 1, v + 1, v + 2, v - 2, v + s.step - 1, v + s.step + 1, v + 3, v - 3].filter(x => x > 0 && !s.list.includes(x)); return pick(c.slice(0, 4).length ? c.slice(0, 4) : [s.list[s.list.length - 1] + R(1, 9)]); };
 
-  Object.assign(NS, { store, R, pick, range, mix, add, sub, near, BUNDLES, bundleOf, nextOf, build, count, weigh, filled, crosses, prog: go, log, addLog, save, today, RULES, stepOf, series, fresh, decoy });
+  Object.assign(NS, { store, R, pick, range, mix, add, sub, near, BUNDLES, bundleOf, nextOf, build, count, weigh, filled, crosses, prog: go, log, addLog, save, today, RULES, EASY, climb, stepOf, series, fresh, decoy });
 })();
