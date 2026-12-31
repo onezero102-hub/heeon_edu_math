@@ -26,9 +26,10 @@
   // 문장. 한 문장은 한 언어
   const eun = (n) => '136780'.includes(String(n).slice(-1)) ? '은' : '는';
   const OPS = { '+': ['plus', '더하기'], '−': ['minus', '빼기'], '×': ['times', '곱하기'] };
+  const words = (q) => [0, 1].map(k => q.xs[0] + q.ops.map((o, i) => ` ${OPS[o][k]} ${q.xs[i + 1]}`).join(''));
   const V = { eun,
-    ask: (q) => [`${q.a} ${OPS[q.op][0]} ${q.b}`, `${q.a} ${OPS[q.op][1]} ${q.b}`],
-    full: (q) => [`${q.a} ${OPS[q.op][0]} ${q.b} equals ${q.v}!`, `${q.a} ${OPS[q.op][1]} ${q.b}${eun(q.b)} ${q.v}!`],
+    ask: (q) => q.xs ? words(q) : [`${q.a} ${OPS[q.op][0]} ${q.b}`, `${q.a} ${OPS[q.op][1]} ${q.b}`],
+    full: (q) => q.xs ? [`${words(q)[0]} equals ${q.v}!`, `${words(q)[1]}${eun(q.xs[2])} ${q.v}!`] : [`${q.a} ${OPS[q.op][0]} ${q.b} equals ${q.v}!`, `${q.a} ${OPS[q.op][1]} ${q.b}${eun(q.b)} ${q.v}!`],
     no: (n) => [`Not ${n}. Try again!`, `${n} 아니야. 다시 해 보자!`], nope: ['Not that one. Try again!', '그거 아니야. 다시 해 보자!'],
     same: ['Not the same. Try again!', '답이 달라. 다시 해 보자!'], list: (a) => [a.join(', ') + '!', a.join(', ') + '!'], two: (a) => [a.join(', ') + '...', a.join(', ') + '...'],
     num: (n) => [String(n), String(n)], cut: (n, a) => [`${n} is ${a} and...`, `${n}${eun(n)} ${a}하고...`], cutFull: (n, a, v) => [`${n} is ${a} and ${v}!`, `${n}${eun(n)} ${a}하고 ${v}!`], mix: (a, b) => [`${a} and ${b} make...`, `${a}하고 ${b}, 모으면?`], mixFull: (n, a, v) => [`${a} and ${v} make ${n}!`, `${a}하고 ${v}${eun(v)} ${n}!`], done: ['Great job!', '참 잘했어!'], bye: ['Great day! See you tomorrow!', '오늘도 즐거웠어! 내일 또 만나!'], first: ['Not yet. Little ones first!', '아직이야. 작은 것 먼저!'], yes: ['Yes!', '맞아!'], stay: ['Ten stays closed!', '10은 그대로 있어!'], opened: ['Open!', '열렸다!']
@@ -97,13 +98,13 @@
   // 식. ans: undefined 빈칸, {n, ok}
   const wOf = (n, z) => z * (.62 * String(n).length + .42);
   function equation(q, cx, cy, z, ans) {
-    const wa = wOf(q.a, z), wb = wOf(q.b, z), wv = wOf(88, z), o = z * .72, tot = wa + wb + wv + o * 2, h = z * 1.16, g = G(); let x = cx - tot / 2;
+    const ns = q.xs || [q.a, q.b], os = q.ops || [q.op], wv = wOf(88, z), o = z * .72, tot = ns.reduce((s, n) => s + wOf(n, z), 0) + wv + o * ns.length, h = z * 1.16, g = G(); let x = cx - tot / 2;
     const num = (w, n, f, l) => { const e = at(x + w / 2, cy, box(f === 'none' ? w : w * .88, h, f, l || {}), n === '' ? null : T(0, 0, n, f !== 'none' && String(n).length > 2 ? z * .78 : z, f === 'none' ? C.on : C.ink)); x += w; g.append(e); return e; }, sym = (s) => { g.append(T(x + o / 2, cy - z * .02, s, z * .8, C.on)); x += o; };
-    num(wa, q.a, 'none'); sym(q.op); num(wb, q.b, 'none'); sym('='); g.ans = num(wv, ans ? ans.n : '', ans && ans.ok ? C.gSoft : '#fff', ans && ans.ok ? {} : { line: C.hole, dash: ans ? null : '10 8' }); if (ans && ans.n !== '' && ans.ok === false) { cls(g.ans, 'no'); g.ans.in.append(S('path', { d: `M${-wv * .34} ${h * .3}L${wv * .34} ${-h * .3}`, stroke: C.hole, 'stroke-width': z * .07, 'stroke-linecap': 'round', opacity: .75 })); } return g;
+    ns.forEach((n, i) => { if (i) sym(os[i - 1]); num(wOf(n, z), n, 'none'); }); sym('='); g.ans = num(wv, ans ? ans.n : '', ans && ans.ok ? C.gSoft : '#fff', ans && ans.ok ? {} : { line: C.hole, dash: ans ? null : '10 8' }); if (ans && ans.n !== '' && ans.ok === false) { cls(g.ans, 'no'); g.ans.in.append(S('path', { d: `M${-wv * .34} ${h * .3}L${wv * .34} ${-h * .3}`, stroke: C.hole, 'stroke-width': z * .07, 'stroke-linecap': 'round', opacity: .75 })); } return g;
   }
-  const eqEm = (q) => .62 * (String(q.a).length + String(q.b).length) + .84 + 1.66 + 1.44;
+  const eqEm = (q) => q.xs ? q.xs.reduce((s, n) => s + .62 * String(n).length + .42 + .72, 1.66) : .62 * (String(q.a).length + String(q.b).length) + .84 + 1.66 + 1.44;
   // 열 칸 판(폭 5칸, 높이 2칸) n 개를 w x h 안에 가장 크게 놓는다. 가운데가 (0,0). 돌려주는 것은 한 칸 크기와 판마다 왼쪽 위
-  const fit = (n, w, h, max = 104) => { let best = null; for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), s = Math.min(w / (5.35 * c), h / (2.35 * r), max); if (!best || s > best.s + .5) best = { s, c, r }; } const { s: z, c, r } = best; const put = (c, r) => (i) => [((i % c) - (c - 1) / 2) * z * 5.35 - z * 2.5, ((i / c | 0) - (r - 1) / 2) * z * 2.35 - z]; return { s: z, pos: put(c, r), now: (m) => put(Math.min(c, m), Math.ceil(m / c)) }; };
+  const fit = (n, w, h, max = 104) => { let best = null; for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), s = Math.min(w / (5.35 * c), h / (2.6 * r), max); if (!best || s > best.s + .5) best = { s, c, r }; } const { s: z, c, r } = best; const put = (c, r) => (i) => [((i % c) - (c - 1) / 2) * z * 5.35 - z * 2.5, ((i / c | 0) - (r - 1) / 2) * z * 2.6 - z]; return { s: z, pos: put(c, r), now: (m) => put(Math.min(c, m), Math.ceil(m / c)) }; };
   const tray = (s) => plank(s, C.tray);
   const cross = (r, c = C.violet) => S('path', { d: `M${-r} ${r}L${r} ${-r}`, stroke: c, 'stroke-width': r * .4, 'stroke-linecap': 'round' });
   // 도움 그림: 식을 그대로 보인다. 닫힌 10 은 닫힌 채, 넘거나 여는 곳만 낱개로. 뺀 것은 금을 긋는다
