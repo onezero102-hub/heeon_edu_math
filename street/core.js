@@ -51,7 +51,7 @@
   if (!day || day.d !== NS.today()) day = newDay(); const keep = () => store.set('day', JSON.stringify(day)); keep();
   const total = () => limit() + day.extra, left = () => total() - day.used, over = () => day.end || left() <= 0;
   NS.tick = () => {
-    if (day.d !== NS.today()) { day = newDay(); keep(); late = 0; if (sc && ['lock', 'bye', 'home'].includes(sc.name)) NS.home(); return; }
+    if (day.d !== NS.today()) { day = newDay(); keep(); NS.snap(); late = 0; if (sc && ['lock', 'bye', 'home'].includes(sc.name)) NS.home(); return; }
     const n = performance.now(); if (n - last < 700) return; last = n; if (document.hidden || !sc || sc.free || document.querySelector('.over,#parent')) return;
     if (!over()) { day.used++; keep(); setSun(); } if (over()) { late++; if (!sc.finish || late > 60) NS.bye(); }
   };

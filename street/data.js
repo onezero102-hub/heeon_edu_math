@@ -84,6 +84,9 @@
   // 4~9 묶음 맨 앞에 가르기가 생겨 판 번호가 하나씩 밀렸다
   if (old && old.v === 3) { const to = [0, 2, 3, 4, 5, 6, 7], up = (k) => { const [b, n] = k.split('.'), m = b.match(/^n(\d)$/); return m ? b + '.' + (to[+n] + (+m[1] > 3 ? 1 : 0)) : k; }, map = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => k.slice(0, 5) !== 'split').map(([k, v]) => [up(k), v])); go.done = map(go.done); go.been = map(go.been); go.curs = {}; if (go.b === 'split') { go.b = 'n2'; go.r = 0; } else go.r = +up(go.b + '.' + go.r).split('.')[1]; const keep = log.filter(l => l.b !== 'split'); keep.forEach(l => { l.no = +up(l.b + '.' + l.no).split('.')[1]; }); log.splice(0, log.length, ...keep); store.set('log', JSON.stringify(log)); go.v = 4; }
   const save = () => store.set('go', JSON.stringify(go)); save();
+  // 하루를 시작할 때의 모습을 적어 두고, 오늘만 지울 때 그리로 돌아간다. 암호와 설정은 어느 쪽도 건드리지 않는다
+  const snap = () => { const d = today(), s = store.json('snap'); if (!s || s.d !== d) store.set('snap', JSON.stringify({ d, go, log })); };
+  const wipe = (onlyToday) => { const s = store.json('snap'), put = (k, v) => { try { localStorage.setItem(P + k, JSON.stringify(v)); } catch {} }, cut = (...k) => k.forEach(x => { try { localStorage.removeItem(P + x); } catch {} }); store.set = () => {}; cut('day'); if (onlyToday && s) { put('go', s.go); put('log', s.log); } else cut('go', 'log', 'recent', 'homes', 'seen', 'snap'); location.reload(); };
   const addLog = (e) => { log.push(e); log.splice(0, log.length - 200); store.set('log', JSON.stringify(log)); };
   // 날짜. 가장 늦게 본 날짜보다 앞으로는 돌아가지 않는다
   const iso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -99,5 +102,6 @@
   // 틀린 후보: 정답 가까이, 그러나 줄에 있는 수와는 겹치지 않는다
   const decoy = (v, s) => { const c = [v - 1, v + 1, v + 2, v - 2, v + s.step - 1, v + s.step + 1, v + 3, v - 3].filter(x => x > 0 && !s.list.includes(x)); return pick(c.slice(0, 4).length ? c.slice(0, 4) : [s.list[s.list.length - 1] + R(1, 9)]); };
 
-  Object.assign(NS, { store, R, pick, range, mix, add, sub, near, BUNDLES, bundleOf, nextOf, build, count, weigh, filled, crosses, prog: go, log, addLog, save, today, RULES, beside, EASY, climb, stepOf, series, fresh, decoy });
+  snap();
+  Object.assign(NS, { store, R, pick, range, mix, add, sub, near, BUNDLES, bundleOf, nextOf, build, count, weigh, filled, crosses, prog: go, log, addLog, save, wipe, snap, today, RULES, beside, EASY, climb, stepOf, series, fresh, decoy });
 })();
