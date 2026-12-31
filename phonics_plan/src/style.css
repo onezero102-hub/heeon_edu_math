@@ -88,3 +88,8 @@ h1, h2, p { margin: 0; }
 #tv.solo { grid-template: minmax(0, 1fr) / minmax(0, 1fr); } #tv.solo .vlist { display: none; } #tv.solo .screen { container-type: size; height: 100%; } #tv.solo .frame { width: min(100cqw, 100cqh * 16 / 9); }
 #skip { position: absolute; right: max(20px, env(safe-area-inset-right)); top: max(20px, env(safe-area-inset-top)); display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 0 16px 0 20px; border: 0; border-radius: 26px; background: #fff; color: #434870; font: inherit; font-weight: 800; font-size: 18px; } #skip[hidden] { display: none; } #skip svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
 .mission .trio { display: flex; justify-content: center; gap: 4%; width: 78%; } .mission .trio svg { width: 27%; flex: 0 1 auto; }
+
+/* 미션 전 화면: 미션, 놀이 셋, 영상 */
+.todo .mission { flex: 1 1 0; } .todo .games { flex: none; height: clamp(96px, 16vh, 134px); grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 100%; gap: 10px; } .todo .game { flex-direction: column; gap: 4px; border-radius: 26px; } .todo .game svg { flex: 0 1 auto; min-height: 0; height: 62%; } .todo .game b { min-width: 0; text-align: center; font-size: clamp(15px, 2.3vmin, 21px); } .todo .song { height: clamp(64px, 10vh, 86px); }
+@media (max-width: 700px) { .todo .games { height: 84px; } .todo .song { height: 52px; } }
+@media (max-height: 500px) { .todo .games { height: 62px; } .todo .song { height: 44px; } .todo .mission .trio { display: none; } .todo .game svg { height: 56%; } }

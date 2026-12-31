@@ -104,6 +104,11 @@ h1, h2, p { margin: 0; }
 #skip { position: absolute; right: max(20px, env(safe-area-inset-right)); top: max(20px, env(safe-area-inset-top)); display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 0 16px 0 20px; border: 0; border-radius: 26px; background: #fff; color: #434870; font: inherit; font-weight: 800; font-size: 18px; } #skip[hidden] { display: none; } #skip svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
 .mission .trio { display: flex; justify-content: center; gap: 4%; width: 78%; } .mission .trio svg { width: 27%; flex: 0 1 auto; }
 
+/* 미션 전 화면: 미션, 놀이 셋, 영상 */
+.todo .mission { flex: 1 1 0; } .todo .games { flex: none; height: clamp(96px, 16vh, 134px); grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 100%; gap: 10px; } .todo .game { flex-direction: column; gap: 4px; border-radius: 26px; } .todo .game svg { flex: 0 1 auto; min-height: 0; height: 62%; } .todo .game b { min-width: 0; text-align: center; font-size: clamp(15px, 2.3vmin, 21px); } .todo .song { height: clamp(64px, 10vh, 86px); }
+@media (max-width: 700px) { .todo .games { height: 84px; } .todo .song { height: 52px; } }
+@media (max-height: 500px) { .todo .games { height: 62px; } .todo .song { height: 44px; } .todo .mission .trio { display: none; } .todo .game svg { height: 56%; } }
+
 </style>
 </head>
 <body>
@@ -1394,8 +1399,8 @@ function buildReview(st, l, turn) { // 묶음 복습: 그 묶음의 소리끼리
   if (l.b === 2) { const vs = mix(us.flatMap(u => family(u).filter(w => VMATE[w] && !rd.some(r => r[0] === w)).map(w => [w, u]))).sort((a, b) => done.includes(a[0]) - done.includes(b[0])); if (vs[0]) steps.push(Q(4, cardQ(st, vs[0][0], vs[0][1]), { core: 1 })); }
   const s = sentence(st, [l.id, ...us.flatMap(u => [u, u + '+'])], turn, tally(steps), steps[steps.length - 1].q.w); if (s) { s.q.u = us.find(u => family(u).includes(s.q.w) || wordsOf(u).includes(s.q.w)) || us[0]; steps.push(s); } return steps;
 }
-function buildMission(st) {
-  const m = nextMission(st), l = lesson[m.id], r = st.L[l.id] || rec0(), turn = r.tries + num(st.calm && st.calm.d === today() ? st.calm.n : 0, 0), units = l.u ? [l.u] : l.type === 'magic' ? ['3:ape'] : team(l).filter(x => x.u).map(x => x.u);
+function buildMission(st, pickId) { // pickId: 지도에서 고른 소리
+  const m = pickId && pickId !== st.pos ? { type: 'free', id: pickId } : nextMission(st), l = lesson[m.id], r = st.L[l.id] || rec0(), turn = (m.type === 'free' ? st.log.filter(x => x.id === l.id).length : r.tries) + num(st.calm && st.calm.d === today() ? st.calm.n : 0, 0), units = l.u ? [l.u] : l.type === 'magic' ? ['3:ape'] : team(l).filter(x => x.u).map(x => x.u);
   const M = { v: FORM, id: today() + '#' + clock.now().toString(36) + rnd(100, 999), d: today(), type: m.type, lid: l.id, why: '', mode: 'normal', at: 0, sec: 0, res: [], cur: null, end: '', redo: 0, sung: false, units, review: l.type === 'review' };
   M.steps = l.type === 'magic' ? buildMagic(st, turn) : l.type === 'review' ? buildReview(st, l, turn) : buildLesson(st, l, turn); M.core = M.steps.filter(s => s.q && s.q.core).length; return M;
 }
@@ -1422,7 +1427,7 @@ const rushed = (M) => { const n = M.res.length, s = M.res.filter(x => x.s).lengt
 function finish(st, M) { frozen = M.d; try { return finish1(st, M); } finally { frozen = null; } } // 자정을 넘겨도 시작한 날의 것
 function finish1(st, M) {
   const day = today(), l = lesson[M.lid], res = M.res, core = res.filter(r => r.core), k = core.filter(r => r.s).length; let out = M.type; if (st.doneId === M.id) return out;
-  if (!st.calm || st.calm.d !== day) st.calm = { d: day, n: 0 }; if (rushed(M) && st.calm.n < 2) { st.calm.n++; st.doneId = M.id; return 'rush'; } // 천천히 한 번 더. 하루 두 번까지만
+  if (!st.calm || st.calm.d !== day) st.calm = { d: day, n: 0 }; if (M.type !== 'free' && rushed(M) && st.calm.n < 2) { st.calm.n++; st.doneId = M.id; return 'rush'; } // 천천히 한 번 더. 하루 두 번까지만
   res.filter(x => x.due || M.review && st.rev[x.u] && st.rev[x.u].due <= day).forEach(x => { const R = st.rev[x.u]; if (!R || R.due > day) return; const d = RULE[R.k]; if (!x.s) { if (R.i + 1 < d.length) { R.due = plus(day, d[R.i + 1] - d[R.i]); R.i++; } else delete st.rev[x.u]; } else { R.f++; R.due = plus(day, 1); if (R.f > 1) { R.f = 0; R.k = 'soft'; R.i = 0; } } });
   Object.keys(st.rev).forEach(u => { if (gapDays(st.rev[u].due, day) > 12) delete st.rev[u]; });
   res.filter(x => x.k === 'new').forEach(x => { const miss = (x.wrong || []).map(w => vowelPair(x.w, w)).find(Boolean); if (miss) st.vow[miss.key] = { i: 0, due: plus(day, 1) }; else if (x.vow && !x.s) delete st.vow[x.pair]; });
@@ -1432,14 +1437,15 @@ function finish1(st, M) {
   const reads = res.filter(x => x.k === 'read' && !x.s && x.ms > 0 && x.ms < 60000).map(x => x.ms), conf = []; res.forEach(x => (x.wrong || []).forEach(w => { if (w && conf.length < 6) conf.push([['build', 'swap'].includes(x.k) ? (x.miss || [])[0] || x.w : x.k === 'first' ? byId[x.u].pat : x.w, byId[w] ? byId[w].pat : w]); }));
   const cnt = (ks) => [res.filter(x => ks.includes(x.k) && x.s).length, res.filter(x => ks.includes(x.k)).length];
   st.log.push({ d: day, type: M.type, id: M.lid, mode: 'normal', out, end: '', sec: Math.round(M.sec), S: cnt(['new', 'first']), T: cnt(['build', 'swap']), R: cnt(['read', 'sent']), nb: core.filter(x => !x.neu && x.s).length, nn: core.filter(x => x.neu && x.s).length, nw: core.filter(x => x.neu).length, conf, tap: res.filter(x => x.tap).length, ms: reads.length ? Math.round(reads.reduce((a, b) => a + b, 0) / reads.length) : 0 }); st.log = st.log.slice(-400);
+  const pd = { d: day, units: M.units, review: M.review, magic: l.b === 3, first: l.id, games: chooseGames(M.units, M.review, l.b === 3, st.lastGames) }; st.play = pd; st.lastGames = pd.games; st.doneId = M.id; if (M.type === 'free') return out;
   st.first = st.first || day; st.checked = st.checked || day; st.lastDay = day; st.lastKind = M.type; st.doneId = M.id;
-  st.day = { d: day, units: M.units, review: M.review, magic: l.b === 3, first: l.id, games: chooseGames(M.units, M.review, l.b === 3, st.lastGames) }; st.lastGames = st.day.games; return out;
+  st.day = pd; return out;
 }
 // 오늘의 게임 3개: 오늘 차시에서 쓸 수 있는 것만, 날마다 다른 차례와 조합
 function chooseGames(units, review, magic, last) {
   const has = mix(['merge', 'feed', 'draw', ...(magic ? ['magic'] : [])]), g = review ? ['choir', ...has.slice(0, 2)] : has.slice(0, 3), all = g.flatMap(a => g.filter(b => b !== a).map(b => [a, b, g.find(c0 => c0 !== a && c0 !== b)])).filter(a => !last || a.join() !== last.join()); return pick(all); }
 function moveTo(st, id) { // 부모가 옮긴다: 앞은 지나온 길, 여기부터 다시 차례로
-  if (!lesson[id]) return; const at = lesson[id].i; LESSONS.forEach(l => { if (l.i < at) { if (!doneLesson(st, l.id)) st.L[l.id] = rec0('skip'); } else delete st.L[l.id]; }); st.pos = id; st.alert = null; st.checked = st.checked || today(); st.first = st.first || today(); st.lastDay = null;
+  if (!lesson[id]) return; const at = lesson[id].i; LESSONS.forEach(l => { if (l.i < at) { if (!doneLesson(st, l.id)) st.L[l.id] = rec0('skip'); } else delete st.L[l.id]; }); st.pos = id; st.play = null; st.alert = null; st.checked = st.checked || today(); st.first = st.first || today(); st.lastDay = null;
   Object.keys(st.rev).forEach(u => { if (UNIT_OF[u] && lesson[UNIT_OF[u]].i >= at) delete st.rev[u]; });
 }
 
@@ -1722,12 +1728,13 @@ const PAGES = ['home', 'map', 'play', 'tv', 'lock', 'parent', 'pin']; let page =
 const COVER = { 1: '#FCF3D2', 2: '#FBE9F0', 3: '#E7F4F9', 4: '#FCEEE0', 5: '#EEF5E0' }, HUE = { 1: C.Y, 2: C.R, 3: C.C, 4: C.O, 5: C.G };
 const show = (id) => { run++; hush(); stopVideo(); page = id; tvFrom = ''; probe.q = null; probe.go = null; if (id !== 'play') { game = null; } PAGES.forEach(q => { $(q).hidden = q !== id; }); $('close').hidden = !['map', 'play', 'tv'].includes(id); $('gear').hidden = !['home', 'map'].includes(id); $('note').hidden = true; $('skip').hidden = true; $('tv').classList.remove('solo'); };
 const doneToday = () => !!(st.day && st.day.d === today());
-const saveM = () => M ? store.set('mission', M) : store.del('mission');
+const isFree = () => !!M && M.type === 'free'; // 지도에서 골라 누른 소리. 오늘의 미션과 따로 저장한다
+const saveM = () => M ? store.set(isFree() ? 'free' : 'mission', M) : store.del('mission');
+const backToMain = () => { if (!isFree()) return; M = store.get('mission'); if (!okMission(M, st)) M = null; };
 const svgOf = (inner, vb = '-56 -56 112 112') => `<svg viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
 const face0 = (id, kind) => svgOf(label(id, kind).innerHTML);
 const PLAYICON = '<svg class="go" viewBox="0 0 40 40" aria-hidden="true"><path d="M13 8l18 12-18 12z" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></svg>';
 const TVPIC = `<rect x="-46" y="-30" width="92" height="64" rx="18" fill="${C.C}"/><path d="M-10 -14v32l28-16z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>`;
-const LOCKPIC = `<path d="M-17 -6v-14a17 17 0 0134 0v14" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><rect x="-30" y="-10" width="60" height="48" rx="16" fill="${C.Y}"/>${faceStr('calm', 0, 13, .34)}`;
 
 /* ---- 첫 화면: 실제 책 표지 ---- */
 const herePos = () => lesson[st.pos] || LESSONS[LESSONS.length - 1];
@@ -1741,14 +1748,13 @@ const listBtn = (b) => { const x = btn('song more', `${svgOf(TVPIC)}<b>${b}권 �
 const nextUnits = () => { if (M && okMission(M, st)) return M.units; const l = lesson[nextMission(st).id]; return l.u ? [l.u] : l.type === 'magic' ? ['3:ape'] : team(l).filter(x => x.u).map(x => x.u); };
 const themeWords = () => { const us = nextUnits(), l = us.length > 1 ? us.map(u => bookWords(u)[0]) : bookWords(us[0]); return l.filter(w => ART[w]).slice(0, us.length > 1 ? 4 : 3); };
 function openMap(b, step) {
-  if (locked()) return; show('map'); nowBook = b; $('map').style.setProperty('--c', COVER[b]); const done = doneToday(), hero = el('div', 'hero' + (done ? ' done' : ''));
-  if (!done) {
-    const us = nextUnits(), begun = M && okMission(M, st) && (M.at > 0 || M.sung), start = btn('mission', `<span class="pics">${us.slice(0, 1).map(u => face0(u, 'up')).join('')}</span><span class="trio">${themeWords().map(w => svgOf(ART[w])).join('')}</span><b>${begun ? '이어서 하기' : '오늘의 미션'}</b>${PLAYICON}`, () => { tone(587); startMission(); }); start.id = 'start';
-    const lk = btn('locked', `${svgOf(LOCKPIC)}<b>놀이</b>`, () => { again(start, 'nod'); tone(330); again(lk, 'nod'); speak(ko('오늘의 미션을 하면 놀이가 열려요.')); note(begun ? '조금만 더 하면 놀이가 열려요' : '미션을 하면 놀이가 열려요', 2600); }); lk.id = 'games'; const two = el('div', 'pair'); two.append(lk, listBtn(b)); hero.append(start, two);
+  if (locked()) return; backToMain(); show('map'); nowBook = b; $('map').style.setProperty('--c', COVER[b]); const done = doneToday(), hero = el('div', 'hero ' + (done ? 'done' : 'todo'));
+  const d = playDay(), pics = { merge: `<g transform="translate(-26 0) scale(.55)">${friend('', 0, 'grin').innerHTML}</g><g transform="translate(28 0) scale(.55)">${friend('', 3, 'up').innerHTML}</g>`, feed: `<g transform="translate(-8 8) scale(.82)">${friend('', 2, 'yum').innerHTML}</g><g transform="translate(36 -30) scale(.36)">${ART.apple}</g>`, draw: `<g transform="rotate(38) scale(1.02)">${ART.pencil.replace('<g transform="rotate(35)">', '<g>')}</g>`, magic: pal('e', 'wink').innerHTML, choir: [[-26, 14, 0], [26, 14, 2], [0, -22, 3]].map(([x, y, n]) => `<g transform="translate(${x} ${y}) scale(.48)">${friend('', n, 'up').innerHTML}</g>`).join('') };
+  const g = el('div', 'games'); d.games.forEach(k => { const x = btn('game', `${svgOf(pics[k])}<b>${GAME[k]}</b>`, () => { tone(587); startGame(k); }); x.dataset.k = k; g.append(x); });
+  if (!done) { // 놀이와 영상은 미션 전에도 열려 있다
+    const us = nextUnits(), begun = M && okMission(M, st) && (M.at > 0 || M.sung), start = btn('mission', `<span class="pics">${us.slice(0, 1).map(u => face0(u, 'up')).join('')}</span><span class="trio">${themeWords().map(w => svgOf(ART[w])).join('')}</span><b>${begun ? '이어서 하기' : '오늘의 미션'}</b>${PLAYICON}`, () => { tone(587); startMission(); }); start.id = 'start'; hero.append(start, g, listBtn(b));
   } else {
-    const d = st.day, pics = { merge: `<g transform="translate(-26 0) scale(.55)">${friend('', 0, 'grin').innerHTML}</g><g transform="translate(28 0) scale(.55)">${friend('', 3, 'up').innerHTML}</g>`, feed: `<g transform="translate(-8 8) scale(.82)">${friend('', 2, 'yum').innerHTML}</g><g transform="translate(36 -30) scale(.36)">${ART.apple}</g>`, draw: `<g transform="rotate(38) scale(1.02)">${ART.pencil.replace('<g transform="rotate(35)">', '<g>')}</g>`, magic: pal('e', 'wink').innerHTML, choir: [[-26, 14, 0], [26, 14, 2], [0, -22, 3]].map(([x, y, n]) => `<g transform="translate(${x} ${y}) scale(.48)">${friend('', n, 'up').innerHTML}</g>`).join('') };
-    const g = el('div', 'games'); d.games.forEach(k => { const x = btn('game', `${svgOf(pics[k])}<b>${GAME[k]}</b>`, () => { tone(587); startGame(k); }); x.dataset.k = k; g.append(x); });
-    const sg = btn('song', `${svgOf(TVPIC)}<b>오늘의 영상</b>`, () => { if (needRest(sg)) return; tone(587); tv(todayVideos(), 0, 'map'); }); sg.id = 'song'; const all = listBtn(b), two = el('div', 'pair'); two.append(sg, all); if (tired()) two.classList.add('rest');
+    const sg = btn('song', `${svgOf(TVPIC)}<b>오늘의 영상</b>`, () => { if (needRest(sg)) return; tone(587); tv(todayVideos(), 0, 'map'); }); sg.id = 'song'; const two = el('div', 'pair'); two.append(sg, listBtn(b)); if (tired()) two.classList.add('rest');
     hero.append(el('h1', '', '오늘의 게임'), g, two);
   }
   const land = el('div', 'land'); $('map').replaceChildren(hero, land); drawLand(land, b, step);
@@ -1760,11 +1766,22 @@ function drawLand(box, b, step) {
   const rows = teams.length, rh = h / rows, most = Math.max(...teams.map(t => t.length)), cw = w / (most + .25), R = Math.min(rh * .36, cw * .43, 54), pts = [];
   teams.forEach((t, i) => { s.append(S('rect', { x: 4, y: i * rh + 5, width: w - 8, height: rh - 10, rx: Math.min(30, rh * .3), fill: '#fff', opacity: .62 })); const gap = (w - cw * 1.25) / (t.length - 1), row = t.map((l, k) => ({ l, x: cw * .625 + gap * k, y: rh * (i + .5), bridge: l.type === 'review' })); s.append(S('path', { d: `M${row[0].x} ${row[0].y}H${row[row.length - 1].x - R}`, fill: 'none', stroke: HUE[b], 'stroke-width': Math.max(6, R * .22), 'stroke-linecap': 'round', 'stroke-dasharray': '.1 ' + Math.max(13, R * .42) })); pts.push(...row); });
   // 친구의 색과 모양은 늘 같다. 지나온 곳은 그대로, 지금 자리는 크게 테두리, 앞으로 갈 곳은 옅게
-  let cur = null; pts.forEach(q => { const { l, x, y } = q, ok = doneLesson(st, l.id), now = l.id === st.pos, g = G(G()), t = l.u ? byId[l.u].label : 'e', n = numOf(t), ring = now ? `stroke="${INK}" stroke-width="7" stroke-linejoin="round"` : ''; g.dataset.id = l.id; g.setAttribute('class', 'stone');
+  let cur = null, picked = false; pts.forEach(q => { const { l, x, y } = q, ok = doneLesson(st, l.id), now = l.id === st.pos, g = G(G()), t = l.u ? byId[l.u].label : 'e', n = numOf(t), ring = now ? `stroke="${INK}" stroke-width="7" stroke-linejoin="round"` : ''; g.dataset.id = l.id; g.setAttribute('class', 'stone');
     if (q.bridge) g.firstChild.innerHTML = `<path d="M-46 26q46 -56 92 0v14h-14q-32 -36 -64 0h-14z" fill="${HUE[b]}" ${ring}/><path d="M-24 8v-20M0 -2v-22M24 8v-20M-30 -10q30 -22 60 0" stroke="${now ? INK : HUE[b]}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
     else g.firstChild.innerHTML = `<path d="${shapeOf(n)}" fill="${colorOf(n)}" ${ring}/>${pal(t, now ? 'up' : undefined).firstChild.innerHTML.replace(/^<path[^>]*>(<\/path>)?/, '')}`;
-    if (!ok && !now) { if (q.bridge) g.firstChild.style.opacity = .38; else { const f = g.firstChild, tx = f.querySelector('text'), dim = S('g', { opacity: .36 }, ...[...f.childNodes].filter(z => z !== tx)); tx.setAttribute('opacity', .6); f.append(S('path', { d: shapeOf(n), fill: '#fff' }), dim, tx); } } put(g, x, y, R / 50 * (now ? 1.14 : .94)); if (now) { g.firstChild.classList.add('sway'); cur = q; } s.append(g); g.addEventListener('click', () => { again(g.firstChild, 'boing'); if (ok && l.u) speak(snd(l.u)); else if (ok) tone(523); }); });
+    if (!ok && !now) { if (q.bridge) g.firstChild.style.opacity = .72; else { const f = g.firstChild, tx = f.querySelector('text'), dim = S('g', { opacity: .72 }, ...[...f.childNodes].filter(z => z !== tx)); tx.setAttribute('opacity', .85); f.append(S('path', { d: shapeOf(n), fill: '#fff' }), dim, tx); } } put(g, x, y, R / 50 * (now ? 1.14 : .94)); if (now) { g.firstChild.classList.add('sway'); cur = q; } s.append(g); g.addEventListener('click', () => { again(g.firstChild, 'boing'); if (l.u) speak(snd(l.u)); else tone(523); if (picked) return; picked = true; later(750, () => startLesson(l.id)); }); });
   if (step) { const from = pts.find(q => q.l.id === step), to = cur || from; if (from && to) { const n = 3; for (let i = 0; i < n; i++) { const k = (i + 1) / (n + 1), f = G(G(S('path', { d: 'M-9 0q-7-16 0-26 8-6 14 4 4 12-2 22-6 8-12 0zM-6 12q6 6 12 0 2 14-6 14t-6-14z', fill: INK }))); const same = from === to; same ? put(f, from.x + (i - 1) * R * .5, from.y + R * .98 + (i % 2 ? 5 : 0), R / 70) : put(f, from.x + (to.x - from.x) * k, from.y + (to.y - from.y) * k + (i % 2 ? 6 : -6), R / 62, Math.atan2(to.y - from.y, to.x - from.x) * 57.3 + 90); f.style.opacity = 0; f.style.pointerEvents = 'none'; s.insertBefore(f, s.querySelector('.stone')); later(500 + i * 380, () => { f.style.opacity = .75; f.firstChild.classList.add('pop'); tone(SC[i + 2], .1, .07); }); } } }
+}
+
+// 놀이에 쓰는 소리: 방금 한 소리, 오늘 미션의 소리, 아직 안 했으면 오늘 할 소리
+function playDay() {
+  if (st.play && st.play.d === today()) return st.play; if (doneToday()) return st.day;
+  const l = lesson[nextMission(st).id], units = nextUnits(), review = l.type === 'review', magic = l.b === 3; return st.play = { d: today(), units, review, magic, games: chooseGames(units, review, magic, st.lastGames) };
+}
+// 지도에서 아무 소리나 눌러 하기. 지금 차례인 소리면 오늘의 미션, 아니면 자유롭게 한 판(순서와 통과에는 넣지 않는다)
+function startLesson(id) {
+  if (locked()) return; if (id === st.pos) { if (!M || !okMission(M, st)) M = buildMission(st); } else { M = store.get('free'); if (!okMission(M, st) || M.lid !== id) M = buildMission(st, id); }
+  saveM(); show('play'); $('play').dataset.mode = 'mission'; run1();
 }
 
 /* ---- 오늘의 미션 ---- */
@@ -1787,9 +1804,9 @@ function run1(intro) {
 let qSeen = true; // 화면이 숨겨졌던 문항의 시간은 세지 않는다
 function trail() { const d = el('div', 'trail'), n = M.steps.length - 1; for (let i = 1; i <= n; i++) d.append(el('i', i < M.at ? 'ok' : i === M.at ? 'on' : '')); tools.prepend(d); }
 function complete() {
-  const was = M, out = finish(st, M); M = null; saveM(); save(); store.set('backup', st); if (locked()) return;
+  const was = M, free = isFree(), out = finish(st, M); if (free) { store.del('free'); M = store.get('mission'); if (!okMission(M, st)) M = null; } else { M = null; saveM(); } save(); store.set('backup', st); if (locked()) return;
   if (out === 'rush') { M = buildMission(st); M.sung = true; saveM(); return calmDown(); }
-  const l = lesson[was.lid]; openMap(l.b, l.id); tada(); later(700, () => speak(ko('오늘의 미션을 다 했어요! 놀이가 열렸어요.')));
+  const l = lesson[was.lid]; openMap(l.b, free ? undefined : l.id); tada(); later(700, () => speak(ko(free ? '다 했어요! 참 잘했어요.' : '오늘의 미션을 다 했어요!')));
 }
 function calmDown() { show('play'); setStage('meet'); const a = area(), me = item(pal(byId[nextUnits()[0]].label, 'calm'), W / 2, a.cy, Math.min(a.h * .56, W * .5, 300)); me.g.firstChild.classList.add('sway'); title('천천히 한 번 더 해 봐요'); later(400, () => speak(ko('천천히 한 번 더 해 봐요.'))); probe.q = null; probe.go = null; later(3400, () => run1()); }
 // 미션의 첫 순서: 오늘 소리의 공식 노래 한 편. 끝나면 저절로 문제로. 오른쪽 위 단추로 언제든 건너뛸 수 있고, 영상이 안 되면 저절로 넘어간다
@@ -1802,9 +1819,9 @@ function songStep(step, next) {
 
 /* ---- 오늘의 게임과 노래 ---- */
 function startGame(k) {
-  if (locked() || !doneToday() || !st.day.games.includes(k)) return; show('play'); $('play').dataset.mode = 'game'; game = k; const back = () => { vids().run = 0; save(); if (game === k && !locked()) openMap(nowBook); };
+  const day = playDay(); if (locked() || !day.games.includes(k)) return; show('play'); $('play').dataset.mode = 'game'; game = k; const back = () => { vids().run = 0; save(); if (game === k && !locked()) openMap(nowBook); };
   // 게임은 오늘 차시의 소리와 단어만
-  const us = k === 'magic' ? st.day.units.filter(u => byId[u].b === 3).concat('3:ape') : st.day.units.filter(u => k !== 'merge' || byId[u].b === 1 || byId[u].words.some(w => w !== byId[u].pat)); games[k](us, back);
+  const us = k === 'magic' ? day.units.filter(u => byId[u].b === 3).concat('3:ape') : day.units.filter(u => k !== 'merge' || byId[u].b === 1 || byId[u].words.some(w => w !== byId[u].pat)); games[k](us, back);
 }
 // 영상: 기본은 편수 제한 없음(하루 시간에는 들어간다). 부모가 켜면 이어서 3편을 본 뒤 쉬고, 놀이를 하나 하면 다시 열린다
 const vids = () => { if (st.vid.d !== today()) st.vid = { d: today(), run: 0 }; return st.vid; }, tired = () => st.vrest && vids().run >= RULE.videos;
@@ -1868,7 +1885,7 @@ function adult(next, sub = '') { if (waiting(() => adult(next))) return; const n
 
 /* ---- 부모 화면 ---- */
 const nameOf = (l) => !l ? '모두 마침' : l.type === 'review' ? `${l.b}권 ${l.v || '묶음 ' + (l.team + 1)}${l.v ? ' 마을' : ''} 복습` : l.type === 'magic' ? '3권 매직 e 만나기' : `${l.b}권 ${byId[l.u].key}`;
-const OUT = { check: '확인 놀이', pass: '통과', soft: '임시 통과', easy: '다음은 쉬운 판', normal: '쉬운 판 마침', again: '한 번 더', detour: '앞 소리로 다지기', cut: '내일 이어서', more: '아는 소리 복습', side: '다지기', main: '연습', catch: '밀린 복습', rest: '아는 소리로 쉬기' };
+const OUT = { free: '골라서 하기', check: '확인 놀이', pass: '통과', soft: '임시 통과', easy: '다음은 쉬운 판', normal: '쉬운 판 마침', again: '한 번 더', detour: '앞 소리로 다지기', cut: '내일 이어서', more: '아는 소리 복습', side: '다지기', main: '연습', catch: '밀린 복습', rest: '아는 소리로 쉬기' };
 function openParent() {
   show('parent'); const box = el('div', 'sheet'), sec = (h, ...k) => { const s = el('section', '', `<h2>${h}</h2>`); s.append(...k.filter(Boolean)); box.append(s); return s; }, para = (t, c0) => { const x = el('p', c0 || ''); x.textContent = t; return x; }, redraw = () => { const y = $('parent').scrollTop; openParent(); $('parent').scrollTop = y; };
   const week = st.log.filter(x => gapDays(x.d, today()) < 7 && x.type !== 'check'), sum = (k) => week.reduce((n, x) => { const v = Array.isArray(x[k]) ? x[k] : [0, 0]; return [n[0] + num(v[0], 0), n[1] + num(v[1], 0)]; }, [0, 0]), word = ([s, n]) => n < 4 ? '아직 볼 만큼 하지 않았어요' : s / n <= .1 ? '편안해요' : s / n <= .3 ? '연습하는 중이에요' : '도움이 필요해요';
@@ -1902,7 +1919,7 @@ function weekly(sec) {
 }
 
 /* ---- 시작 ---- */
-$('close').onclick = () => { tone(330); if (page === 'map' || page === 'tv' && tvFrom === 'parent') goHome(); else { if (M) saveM(); openMap(page === 'play' && !game ? herePos().b : nowBook); } };
+$('close').onclick = () => { tone(330); if (page === 'map' || page === 'tv' && tvFrom === 'parent') goHome(); else { if (M) saveM(); openMap(page === 'play' && !game && !isFree() ? herePos().b : nowBook); } };
 $('gear').onclick = () => gate(() => openParent());
 let rt; const redraw = () => { if (page === 'play') { if (Math.abs(innerWidth - W) < 40 && Math.abs(innerHeight - H) < 90) return; if (game) { const k = game; startGame(k); } else if (M) run1(true); } else if (page === 'map') openMap(nowBook); };
 addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(redraw, 220); });
@@ -1911,7 +1928,7 @@ document.addEventListener('visibilitychange', () => { lastT = 0; if (document.vi
 setInterval(tick, 1000);
 function boot() { M = store.get('mission'); if (!okMission(M, st)) { M = null; saveM(); } if (st.day && st.day.d === today() && st.day.games.length < 1) st.day.games = chooseGames(st.day.units, st.day.review, st.day.magic); save(); if (!st.intro && !Time.over(st)) { const skip = () => btn('text', '나중에 정하기', () => { st.intro = true; save(); goHome(); }); return newPin(() => goHome(), skip); } goHome(); }
 boot();
-window.SF = { st, clock, Time, store, LESSONS, lesson, UNITS, byId, READ, NEU, ART, MAGIC, TABLE, SAME, RULE, WORDS, LISTEN, SENT, BASE, VMATE, XTRA, AVOID, SONGS, EXTRA, probe, heard, core: { nextMission, buildMission, buildLesson, buildReview, buildMagic, finish, answered, moveTo, dueList, clean, contains, chunks, bits, okMission, rushed, oneStep, family, teamUnits, today, colorOf, shapeOf, numOf, resetTop: () => { topDay = ''; seeDay(); }, topDay: () => topDay, feedQ, readQ, buildQ, swapQ, tilesOf, tileSnd, wordBits, FORM, schedule, rec0, plus, gapDays, sameSnd, vowelOf, learned, chooseGames }, ui: { goHome, openMap, startMission, startGame, tv, todayVideos, bookVideos, tired, openParent, showLock, tick, run1, items: () => items, page: () => page, M: () => M, setM: (x) => { M = x; saveM(); }, game: () => game, save, clean, gate, ask, games, load } };
+window.SF = { st, clock, Time, store, LESSONS, lesson, UNITS, byId, READ, NEU, ART, MAGIC, TABLE, SAME, RULE, WORDS, LISTEN, SENT, BASE, VMATE, XTRA, AVOID, SONGS, EXTRA, probe, heard, core: { nextMission, buildMission, buildLesson, buildReview, buildMagic, finish, answered, moveTo, dueList, clean, contains, chunks, bits, okMission, rushed, oneStep, family, teamUnits, today, colorOf, shapeOf, numOf, resetTop: () => { topDay = ''; seeDay(); }, topDay: () => topDay, feedQ, readQ, buildQ, swapQ, tilesOf, tileSnd, wordBits, FORM, schedule, rec0, plus, gapDays, sameSnd, vowelOf, learned, chooseGames }, ui: { goHome, openMap, startMission, startLesson, playDay, startGame, tv, todayVideos, bookVideos, tired, openParent, showLock, tick, run1, items: () => items, page: () => page, M: () => M, setM: (x) => { M = x; saveM(); }, game: () => game, save, clean, gate, ask, games, load } };
 
 })();
 </script>

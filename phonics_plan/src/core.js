@@ -190,8 +190,8 @@ function buildReview(st, l, turn) { // 묶음 복습: 그 묶음의 소리끼리
   if (l.b === 2) { const vs = mix(us.flatMap(u => family(u).filter(w => VMATE[w] && !rd.some(r => r[0] === w)).map(w => [w, u]))).sort((a, b) => done.includes(a[0]) - done.includes(b[0])); if (vs[0]) steps.push(Q(4, cardQ(st, vs[0][0], vs[0][1]), { core: 1 })); }
   const s = sentence(st, [l.id, ...us.flatMap(u => [u, u + '+'])], turn, tally(steps), steps[steps.length - 1].q.w); if (s) { s.q.u = us.find(u => family(u).includes(s.q.w) || wordsOf(u).includes(s.q.w)) || us[0]; steps.push(s); } return steps;
 }
-function buildMission(st) {
-  const m = nextMission(st), l = lesson[m.id], r = st.L[l.id] || rec0(), turn = r.tries + num(st.calm && st.calm.d === today() ? st.calm.n : 0, 0), units = l.u ? [l.u] : l.type === 'magic' ? ['3:ape'] : team(l).filter(x => x.u).map(x => x.u);
+function buildMission(st, pickId) { // pickId: 지도에서 고른 소리
+  const m = pickId && pickId !== st.pos ? { type: 'free', id: pickId } : nextMission(st), l = lesson[m.id], r = st.L[l.id] || rec0(), turn = (m.type === 'free' ? st.log.filter(x => x.id === l.id).length : r.tries) + num(st.calm && st.calm.d === today() ? st.calm.n : 0, 0), units = l.u ? [l.u] : l.type === 'magic' ? ['3:ape'] : team(l).filter(x => x.u).map(x => x.u);
   const M = { v: FORM, id: today() + '#' + clock.now().toString(36) + rnd(100, 999), d: today(), type: m.type, lid: l.id, why: '', mode: 'normal', at: 0, sec: 0, res: [], cur: null, end: '', redo: 0, sung: false, units, review: l.type === 'review' };
   M.steps = l.type === 'magic' ? buildMagic(st, turn) : l.type === 'review' ? buildReview(st, l, turn) : buildLesson(st, l, turn); M.core = M.steps.filter(s => s.q && s.q.core).length; return M;
 }
@@ -218,7 +218,7 @@ const rushed = (M) => { const n = M.res.length, s = M.res.filter(x => x.s).lengt
 function finish(st, M) { frozen = M.d; try { return finish1(st, M); } finally { frozen = null; } } // 자정을 넘겨도 시작한 날의 것
 function finish1(st, M) {
   const day = today(), l = lesson[M.lid], res = M.res, core = res.filter(r => r.core), k = core.filter(r => r.s).length; let out = M.type; if (st.doneId === M.id) return out;
-  if (!st.calm || st.calm.d !== day) st.calm = { d: day, n: 0 }; if (rushed(M) && st.calm.n < 2) { st.calm.n++; st.doneId = M.id; return 'rush'; } // 천천히 한 번 더. 하루 두 번까지만
+  if (!st.calm || st.calm.d !== day) st.calm = { d: day, n: 0 }; if (M.type !== 'free' && rushed(M) && st.calm.n < 2) { st.calm.n++; st.doneId = M.id; return 'rush'; } // 천천히 한 번 더. 하루 두 번까지만
   res.filter(x => x.due || M.review && st.rev[x.u] && st.rev[x.u].due <= day).forEach(x => { const R = st.rev[x.u]; if (!R || R.due > day) return; const d = RULE[R.k]; if (!x.s) { if (R.i + 1 < d.length) { R.due = plus(day, d[R.i + 1] - d[R.i]); R.i++; } else delete st.rev[x.u]; } else { R.f++; R.due = plus(day, 1); if (R.f > 1) { R.f = 0; R.k = 'soft'; R.i = 0; } } });
   Object.keys(st.rev).forEach(u => { if (gapDays(st.rev[u].due, day) > 12) delete st.rev[u]; });
   res.filter(x => x.k === 'new').forEach(x => { const miss = (x.wrong || []).map(w => vowelPair(x.w, w)).find(Boolean); if (miss) st.vow[miss.key] = { i: 0, due: plus(day, 1) }; else if (x.vow && !x.s) delete st.vow[x.pair]; });
@@ -228,13 +228,14 @@ function finish1(st, M) {
   const reads = res.filter(x => x.k === 'read' && !x.s && x.ms > 0 && x.ms < 60000).map(x => x.ms), conf = []; res.forEach(x => (x.wrong || []).forEach(w => { if (w && conf.length < 6) conf.push([['build', 'swap'].includes(x.k) ? (x.miss || [])[0] || x.w : x.k === 'first' ? byId[x.u].pat : x.w, byId[w] ? byId[w].pat : w]); }));
   const cnt = (ks) => [res.filter(x => ks.includes(x.k) && x.s).length, res.filter(x => ks.includes(x.k)).length];
   st.log.push({ d: day, type: M.type, id: M.lid, mode: 'normal', out, end: '', sec: Math.round(M.sec), S: cnt(['new', 'first']), T: cnt(['build', 'swap']), R: cnt(['read', 'sent']), nb: core.filter(x => !x.neu && x.s).length, nn: core.filter(x => x.neu && x.s).length, nw: core.filter(x => x.neu).length, conf, tap: res.filter(x => x.tap).length, ms: reads.length ? Math.round(reads.reduce((a, b) => a + b, 0) / reads.length) : 0 }); st.log = st.log.slice(-400);
+  const pd = { d: day, units: M.units, review: M.review, magic: l.b === 3, first: l.id, games: chooseGames(M.units, M.review, l.b === 3, st.lastGames) }; st.play = pd; st.lastGames = pd.games; st.doneId = M.id; if (M.type === 'free') return out;
   st.first = st.first || day; st.checked = st.checked || day; st.lastDay = day; st.lastKind = M.type; st.doneId = M.id;
-  st.day = { d: day, units: M.units, review: M.review, magic: l.b === 3, first: l.id, games: chooseGames(M.units, M.review, l.b === 3, st.lastGames) }; st.lastGames = st.day.games; return out;
+  st.day = pd; return out;
 }
 // 오늘의 게임 3개: 오늘 차시에서 쓸 수 있는 것만, 날마다 다른 차례와 조합
 function chooseGames(units, review, magic, last) {
   const has = mix(['merge', 'feed', 'draw', ...(magic ? ['magic'] : [])]), g = review ? ['choir', ...has.slice(0, 2)] : has.slice(0, 3), all = g.flatMap(a => g.filter(b => b !== a).map(b => [a, b, g.find(c0 => c0 !== a && c0 !== b)])).filter(a => !last || a.join() !== last.join()); return pick(all); }
 function moveTo(st, id) { // 부모가 옮긴다: 앞은 지나온 길, 여기부터 다시 차례로
-  if (!lesson[id]) return; const at = lesson[id].i; LESSONS.forEach(l => { if (l.i < at) { if (!doneLesson(st, l.id)) st.L[l.id] = rec0('skip'); } else delete st.L[l.id]; }); st.pos = id; st.alert = null; st.checked = st.checked || today(); st.first = st.first || today(); st.lastDay = null;
+  if (!lesson[id]) return; const at = lesson[id].i; LESSONS.forEach(l => { if (l.i < at) { if (!doneLesson(st, l.id)) st.L[l.id] = rec0('skip'); } else delete st.L[l.id]; }); st.pos = id; st.play = null; st.alert = null; st.checked = st.checked || today(); st.first = st.first || today(); st.lastDay = null;
   Object.keys(st.rev).forEach(u => { if (UNIT_OF[u] && lesson[UNIT_OF[u]].i >= at) delete st.rev[u]; });
 }
