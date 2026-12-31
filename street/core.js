@@ -19,7 +19,7 @@
   stage.addEventListener('pointerdown', (e) => { wake(); if (P || !sc.down || sc.busy || Date.now() < guard) return; const el = e.target.closest('[data-d]'); if (!el) return; P = { id: e.pointerId, k: el.getAttribute('data-d'), x: e.clientX, y: e.clientY, moved: false }; try { stage.setPointerCapture(e.pointerId); } catch {} sc.down(P); });
   stage.addEventListener('pointermove', (e) => { if (!P || e.pointerId !== P.id) return; if (Math.hypot(e.clientX - P.x, e.clientY - P.y) > 12) P.moved = true; if (sc.move) sc.move(P, e.clientX, e.clientY); });
   const up = (ok) => (e) => { if (!P || e.pointerId !== P.id) return; const p = P; P = null; sc.up(p, e.clientX, e.clientY, ok); }; stage.addEventListener('pointerup', up(true)); stage.addEventListener('pointercancel', up(false));
-  stage.addEventListener('click', (e) => { const el = e.target.closest('[data-k]'); if (!el || Date.now() < guard) return; const k = el.getAttribute('data-k'); if (k === 'home') { NS.tick(); return NS.home(); } if (!sc.busy && sc.tap) sc.tap(k, el); });
+  stage.addEventListener('click', (e) => { const el = e.target.closest('[data-k]'); if (!el || Date.now() < guard) return; const k = el.getAttribute('data-k'); if (k === 'time') return NS.askTime(); if (k === 'gear') return NS.askParent(); if (k === 'home') { NS.tick(); return NS.home(); } if (!sc.busy && sc.tap) sc.tap(k, el); });
   document.addEventListener('touchmove', (e) => { if (!e.target.closest || !e.target.closest('.scroll')) e.preventDefault(); }, { passive: false });
   ['contextmenu', 'dblclick', 'gesturestart'].forEach(n => document.addEventListener(n, e => e.preventDefault(), { passive: false }));
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (L && L.W === innerWidth && L.H === innerHeight) return; fx.replaceChildren(); draw(); }, 150); });
@@ -27,7 +27,7 @@
   // ---- 남은 시간: 홈에서는 글자와 줄어드는 막대, 판에서는 해와 분 ----
   const mins = () => Math.max(0, Math.ceil(left() / 60)) + '분';
   function sun(x, y, w, h, wide) {
-    const g = S('g', { transform: `translate(${x} ${y})`, id: 'sun', 'data-w': 0 }); g.append(S('rect', { width: w, height: h, rx: h / 2, fill: wide ? '#fff' : '#fff' })); const z = h * .42, num = (tx, a) => { const t = T(tx, h / 2, mins(), z); t.setAttribute('class', 'left'); t.style.textAnchor = a; g.append(t); };
+    const g = S('g', { transform: `translate(${x} ${y})`, id: 'sun', 'data-w': 0, 'data-k': 'time' }); g.append(S('rect', { width: w, height: h, rx: h / 2, fill: wide ? '#fff' : '#fff' })); const z = h * .42, num = (tx, a) => { const t = T(tx, h / 2, mins(), z); t.setAttribute('class', 'left'); t.style.textAnchor = a; g.append(t); };
     if (!wide) { num(w / 2, 'middle'); g.lastChild.dataset.t = ' 남음'; g.lastChild.setAttribute('font-size', h * .34); setSun(g); return g; }
     const a = T(h * .55, h / 2, '남은 시간', z); a.style.textAnchor = 'start'; a.setAttribute('class', 'ko'); const x0 = h * .55 + z * 4.5, x1 = w - h * .5 - z * 2.6; g.append(a, S('rect', { x: x0, y: h * .33, width: x1 - x0, height: h * .34, rx: h * .17, fill: '#E3E8F4' }), S('rect', { x: x0, y: h * .33, height: h * .34, rx: h * .17, fill: C.yellow, class: 'bar' })); g.dataset.w = x1 - x0; num(w - h * .5, 'end'); setSun(g); return g;
   }

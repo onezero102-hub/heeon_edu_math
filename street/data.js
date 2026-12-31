@@ -11,7 +11,7 @@
   // 숫자 N 하나에 일곱 판. 한 판은 모두 그 N 으로만, 답을 열 번 낸다
   // hop 수 길 · join 떼어 채우기 · lines 선 잇기 · take 떼어 내기 · cross 가로세로 셈(끝 두 문제는 숫자판) · pairs 답이 같은 식
   const OFF = { 2: 1, 3: 2, 4: 3, 5: 3, 6: 5, 7: 4, 8: 5, 9: 4 }; // 구구단에서 밀린 길의 첫 수
-  const family = (n) => ({ id: 'n' + n, name: String(n), n, rounds: [
+  const family = (n) => ({ id: 'n' + n, title: '숫자 ' + n, name: String(n), n, rounds: [
     { play: 'hop', sign: '+' + n, label: n + '씩 뛰기', starts: [n, OFF[n]], step: n },
     { play: 'join', sign: '+' + n, label: '+' + n, eqs: () => range(1, 10).map(a => add(a, n)) },
     { play: 'lines', sign: '+' + n, label: '+' + n + ' 섞기', eqs: () => range(1, 10).map(a => add(a, n)) },
@@ -21,13 +21,22 @@
     { play: 'pairs', sign: '=', label: '답이 같은 식', eqs: () => range(1, 10).map(a => add(a, n)) } ] });
   // 십몇: 10 은 그대로 두고 낱개만
   const two = (f, a, b) => [f(a, b), f(a + 10, b)], ones = (op, k) => { const out = []; for (const b of mix(range(2, 7))) for (const a of mix(range(1, 9))) { const q = op === '+' ? add(10 + a, b) : sub(10 + a, b); if ((op === '+' ? a + b <= 9 : a > b) && !out.some(x => x.v === q.v && out.filter(y => y.v === q.v).length > 1) && !out.some(x => x.a === q.a && x.b === q.b)) out.push(q); } return mix(out).slice(0, k); };
-  const TEEN = { id: 'teen', name: '십몇', rounds: [
+  const TEEN = { id: 'teen', title: '십몇', name: '십몇', rounds: [
     { play: 'join', sign: '13+3', label: '3+3, 13+3', eqs: () => range(2, 6).flatMap(a => two(add, a, 3)) },
     { play: 'take', sign: '19−3', label: '9−3, 19−3', eqs: () => [5, 6, 7, 8, 9].flatMap(a => two(sub, a, 3)) },
     { play: 'lines', sign: '13+4', label: '십몇 더하기', free: '+' },
     { play: 'take', sign: '19−6', label: '십몇 빼기', eqs: () => [sub(19, 6)].concat(ones('−', 12).filter(q => !(q.a === 19 && q.b === 6)).slice(0, 9)) },
     { play: 'pairs', sign: '=', label: '답이 같은 식', free: '±' } ] };
-  const BUNDLES = [family(3), TEEN, ...[2, 4, 5, 9, 8, 7, 6].map(family)];
+  // 가르기·모으기. [전체, 한쪽] 의 목록. 앞 다섯은 구슬을 직접 나누고 뒤 다섯은 숫자만 본다
+  const parts = (...ns) => ns.flatMap(n => range(1, n - 1).map(a => [n, a])), some = (a, k) => mix(a).slice(0, k);
+  const SPLIT = { id: 'split', title: '가르기·모으기', name: '가르기', rounds: [
+    { play: 'split', sign: '5', label: '5까지 가르기', of: () => [...parts(3, 4), ...some(parts(5), 4), [5, pick([2, 3])]] },
+    { play: 'split', sign: '7', label: '6, 7 가르기', of: () => [...some(parts(6), 5), ...some(parts(7), 5)] },
+    { play: 'split', sign: '9', label: '8, 9 가르기', of: () => [...some(parts(8), 5), ...some(parts(9), 5)] },
+    { play: 'split', sign: '10', label: '10 가르기', of: () => [...mix(parts(10)), [10, pick([3, 4, 6, 7])]] },
+    { play: 'lines', sign: '+', label: '모으기', free: 'join' },
+    { play: 'split', sign: '?', label: '숨은 수', hide: true, of: () => [...some(parts(7, 8), 3), ...some(parts(9), 3), ...some(parts(10), 4)] } ] };
+  const BUNDLES = [family(3), TEEN, SPLIT, ...[2, 4, 5, 9, 8, 7, 6].map(family)];
   // 구구단 뛰기는 지도 밖의 판. id 는 t1~t12
   const bundleOf = (id) => BUNDLES.find(b => b.id === id) || (/^t\d+$/.test(id) ? { id, name: id.slice(1) + '단', rounds: [{ play: 'hop', sign: '×' + id.slice(1), label: id.slice(1) + '단', starts: [+id.slice(1)], step: +id.slice(1), len: 11 }] } : BUNDLES[0]);
   const crosses = (q) => q.op === '+' ? q.a % 10 + q.b % 10 > 9 : q.a % 10 < q.b % 10;
@@ -43,8 +52,10 @@
   function build(r) {
     // 수 길: 첫 걸음은 몬스터가 보여 주고 다음부터 아이가 짚는다
     if (r.play === 'hop') return r.starts.flatMap(s => { const list = range(0, (r.len || 6)).map(i => s + i * r.step); return range(2, list.length - 1).map(i => ({ t: 'hop', list, i, step: r.step })); });
+    if (r.play === 'split') return r.of().map(([n, a], i) => ({ t: 'split', n, a, v: n - a, hide: !!r.hide, beads: !!r.hide || i < 5, opts: mix([n - a, ...mix(range(1, Math.max(n, 4)).filter(x => x !== n - a && (x !== a || n < 4))).sort((x, y) => Math.abs(x - n + a) - Math.abs(y - n + a)).slice(0, 2)]) }));
     if (r.play === 'join' || r.play === 'take') return r.eqs().map(q => ({ q, opts: mix([q.v, ...near(q.v, 2)]) }));
     const lone = (used) => pick(near(pick(used), 9, used, 4).filter(x => x <= Math.max(...used) + 2).slice(0, 3));
+    if (r.free === 'join') return [0, 1].map(() => linePage(mix(range(4, 10)).slice(0, 5).map(v => { const a = R(1, v - 1); return add(a, v - a); }), v => ({ v }), (u) => pick(range(4, 10).filter(x => !u.includes(x)))));
     if (r.free) { const half = (k) => mix(range(13, 19)).slice(0, 5).map(v => { let b = R(2, Math.min(7, v - 11)); if (k) b = R(1, Math.min(6, v - 11)); return add(v - b, b); });
       return [0, 1].map(k => r.free === '+' ? linePage(half(k), v => ({ v }), lone) : linePage(mix(range(12, 17)).slice(0, 5).map(v => { const b = R(1, Math.min(5, v - 11)); return add(v - b, b); }), v => { const b = R(1, 19 - v); return { v, q: sub(v + b, b) }; }, (u) => pick(range(12, 17).filter(x => !u.includes(x))))); }
     if (r.play === 'lines') return pages(r.eqs()).map(p => linePage(p, v => ({ v }), lone));

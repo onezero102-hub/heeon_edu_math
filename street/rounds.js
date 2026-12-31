@@ -14,13 +14,13 @@
     sc = { name: 'round', finish: true, bg: C.sky, enter: () => ask(), draw(L, g) { NS.hud(L, g, NS.count(cur.items), doneNow()); IT.draw(L, g); }, tap: (k, e) => IT.tap && IT.tap(k, e), down: p => IT.down && IT.down(p), move: (...a) => IT.move && IT.move(...a), up: (...a) => IT.up && IT.up(...a), release: () => IT.release && IT.release(), hint: () => IT.hint && IT.hint(), clock() { cur.sec += Math.max(0, NS.day.used - t0); t0 = NS.day.used; } };
     load(); NS.go(sc);
   };
-  const load = () => { t = { miss: 0, it: cur.items[cur.i] }; sc.busy = false; const p = roundOf(cur).play; IT = p === 'hop' ? Hop : p === 'join' ? Join : p === 'take' ? Take : p === 'cross' ? (t.it.t === 'pad' ? Pad : Cross) : Lines; if (IT.init) IT.init(); };
+  const load = () => { t = { miss: 0, it: cur.items[cur.i] }; sc.busy = false; const p = roundOf(cur).play; IT = p === 'hop' ? Hop : p === 'split' ? Split : p === 'join' ? Join : p === 'take' ? Take : p === 'cross' ? (t.it.t === 'pad' ? Pad : Cross) : Lines; if (IT.init) IT.init(); };
   const ask = () => { if (IT.ask) IT.ask(); };
   const wrong = (text) => { t.miss++; cur.miss++; bad(); say(text); NS.wake(4000); }, hold = (ms, f) => { sc.busy = true; NS.later(ms, () => { sc.busy = false; f(); }); };
   // 도움 그림이 나온 문제를 적어 둔다. 한 식은 한 번만
-  const helped = (q) => { t.aided = true; const k = q.a + q.op + q.b; if (!cur.help.includes(k)) { cur.help.push(k); if (NS.crosses(q)) cur.hard++; NS.save(); } };
+  const helped = (q) => { t.aided = true; const k = q.a + q.op + q.b; if (!cur.help.includes(k)) { cur.help.push(k); if (!t.it.n && NS.crosses(q)) cur.hard++; NS.save(); } };
   // 맞음: 식을 끝까지 읽고 동전이 칸으로 간 뒤 다음으로. 둘 다 끝나야 넘어간다
-  function right(qs, x, y) { sc.busy = true; t.ok = true; good(); NS.paint(); NS.toPip(doneNow() - 1, x, y); let n = 2; const f = NS.safe(() => { if (--n) return; step(); }); NS.later(1200, f); say(qs.map(V.full).reduce(both), f); }
+  function right(qs, x, y) { sc.busy = true; t.ok = true; good(); NS.paint(); NS.toPip(doneNow() - 1, x, y); let n = 2; const f = NS.safe(() => { if (--n) return; step(); }); NS.later(1200, f); say(qs.map(q => q.say || V.full(q)).reduce(both), f); }
   function step() { cur.streak = t.aided ? cur.streak + 1 : 0; cur.i++; sc.clock(); NS.save(); if (cur.i >= cur.items.length) return finish(); if (NS.timeUp()) return; if (cur.streak >= 2 && !cur.asked && isPath(cur) && !isToday(cur)) return choice(); load(); NS.paint(); ask(); NS.wake(); }
   // 골라서 연 판이 어려울 때만: 계속할지, 오늘 판으로 갈지 아이가 고른다. 찬 칸은 그대로 남는다
   function choice() { cur.asked = true; NS.save(); const c = cur, go = NS.prog; NS.go({ name: 'choice', air: true, bg: C.sky, enter() { say(['Keep going? Or this one?', '계속할까? 이거 할까?']); }, tap(k) { if (k === 'keep') NS.play(c.b, c.no); if (k === 'today') NS.play(go.b, go.r); },
@@ -54,6 +54,31 @@
     tap(k) { if (k[0] !== 'h' || t.ok) return; const n = +k.slice(1), it = t.it; if (n === t.from) return;
       if (n !== t.v) { t.bad = n; wrong(V.no(n)); if (t.miss >= 2) { t.help = true; helped({ a: t.from, op: it.step > 0 ? '+' : '−', b: Math.abs(it.step) }); } NS.paint(); return hold(800, () => { t.bad = 0; NS.paint(); }); }
       sc.busy = true; t.ok = true; t.prev = t.from; t.spot = n; good(); NS.paint(); const last = it.i === it.list.length - 1, L0 = NS.lay(); let c = 2; const f = NS.safe(() => { if (!--c) step(); }); NS.toPip(doneNow() - 1, L0.W / 2, L0.H * .25); NS.later(last ? 1500 : 850, f); say(V.list(last && it.list.length < 8 ? it.list : it.list.slice(Math.max(0, it.i - 2), it.i + 1)), f); }
+  };
+
+  // ---- 가르기: 위의 수가 두 그릇으로 갈라진다. 왼쪽 몫을 떼어 주면 나머지가 오른쪽으로 간다. hide: 오른쪽은 친구가 숨긴다 ----
+  const Split = {
+    init() { const it = t.it; t.stage = it.beads && !it.hide ? 0 : 1; t.sel = 0; }, release() { t.sel = 0; },
+    ask() { const it = t.it; say(it.hide ? V.hid(it.n, it.a) : V.cut(it.n, it.a)); },
+    draw(L, g) {
+      const it = t.it, H = L.bot - L.top, X = L.W / 2, z = Math.min(H * .17, L.W * .2), y0 = L.top + H * .13, bw = Math.min(L.W * .44, H * .62), bh = Math.min(H * .3, bw * .8), y1 = L.top + H * .5, dx = bw * .5 + Math.min(L.W * .03, 24), y2 = L.top + H * .85, open = it.beads || t.help, line = t.ok ? C.green : C.road, wide = Math.min(L.W, L.H) < 500 ? 10 : 16;
+      g.append(S('path', { d: `M${X - dx} ${y1}V${y0 + z * .95}Q${X - dx} ${y0} ${X - dx + z * .8} ${y0}H${X + dx - z * .8}Q${X + dx} ${y0} ${X + dx} ${y0 + z * .95}V${y1}`, fill: 'none', stroke: line, 'stroke-width': wide }));
+      const top = at(X, y0, box(z * 1.5, z, C.ten), T(0, 0, it.n, z * .8, '#fff')); g.append(top); t.top = [X, y0];
+      const s = Math.min(bw / 5.5, bh * .29), spots = (n, x, y, big) => { const rows = Math.ceil(n / 5); return NS.range(0, n - 1).map(i => { const r = i / 5 | 0, c = r < rows - 1 ? 5 : n - 5 * (rows - 1); return [x + (i % 5 - (c - 1) / 2) * s, y + (r - (rows - 1) / 2) * s]; }); };
+      const bowl = (x, num, n, col, pit) => { g.append(at(x, y1, box(bw, bh, '#fff'))); const bare = n === null, ny = bare ? y1 : y1 - bh * .29; if (num !== null) g.append(T(x, ny, num, bare ? bh * .6 : bh * .36, num === '?' ? C.hole : C.ink)); if (bare) return []; const at0 = spots(n, x, num === null ? y1 : y1 + bh * .19); at0.forEach(([a, b]) => g.append(at(a, b, pit ? hole(s * .42) : bit(s * .42, col)))); return at0; };
+      t.left = bowl(X - dx, it.hide && !t.ok ? null : it.a, open ? it.a : null, C.orange, t.stage === 0);
+      const known = t.ok ? it.v : '?', shown = t.ok ? open : it.hide ? t.help : open && t.stage === 1; if (it.hide && !t.ok && !t.help) { const m = at(X + dx, y1 - bh * .06, mon(1, Math.min(bh * 1.12, bw), { plate: '?', mood: t.bad ? 'squint' : 'wink' })); g.append(m); t.right = []; } else t.right = bowl(X + dx, known, shown ? it.v : null, C.yellow, false);
+      const row = S('g', { class: 'a' }); t.h = row; g.append(row); if (t.ok) return;
+      if (t.stage === 0) { const b = Math.min((L.W - 60) / it.n, H * .15, 92), x0 = X - b * (it.n - 1) / 2; t.row = { b, x0, y: y2 }; row.append(S('rect', { x: x0 - b / 2 - 8, y: y2 - b / 2 - 8, width: b * it.n + 16, height: b + 16, rx: Math.min(28, b * .5), fill: '#fff' })); for (let i = 0; i < it.n; i++) { const on = i < t.sel, o = grab(at(x0 + b * i, y2 - (on ? b * .12 : 0), S('rect', { x: -b / 2, y: -b / 2 - 8, width: b, height: b + 16, fill: 'transparent' }), bit(b * .42, C.orange, on ? C.ink : undefined)), 'b' + (i + 1)); if (t.back && i < t.back) goBack(o, X - dx - x0 - b * i, y1 - y2); row.append(o); } if (t.miss >= 2) row.append(S('path', { d: `M${x0 - b / 2 + b * it.a} ${y2 - b * .62}v${b * 1.24}`, stroke: C.ink, 'stroke-width': 6, 'stroke-linecap': 'round' })); t.back = 0; return; }
+      if (t.wait) return; const hh = H * .25, w = Math.min((L.W - 30) / 3.25, hh * 1.3); t.pos = {}; it.opts.forEach((n, i) => { t.pos[n] = [X + (i - 1) * w * 1.14, y2]; row.append(key(at(...t.pos[n], holder(n, w, hh, i)), 'n' + n)); });
+    },
+    hint: () => t.h,
+    down(p) { if (t.stage) return; t.sel = +p.k.slice(1); tick(); NS.paint(); }, move(p, x, y) { if (t.stage) return; const { b, x0, y: y2 } = t.row; if (Math.abs(y - y2) > b * .75) return; const n = Math.max(1, Math.min(t.it.n, Math.floor((x - x0) / b + .5) + 1)); if (n !== t.sel) { t.sel = n; tick(); NS.paint(); } },
+    up(p, x, y, ok) { if (t.stage) return; const k = t.sel, it = t.it, { b, x0, y: y2 } = t.row; t.sel = 0; if (!k || !ok || y > y2 + b * 1.3) return NS.paint(); if (k !== it.a) { t.back = k; wrong(V.no(k)); if (t.miss >= 2) helped({ a: it.n, op: '−', b: it.a }); NS.paint(); return hold(850, () => NS.paint()); }
+      t.stage = 1; t.wait = true; t.miss = 0; sc.busy = true; NS.tone(587, .2); NS.paint(); const go = (list, off) => document.querySelectorAll('#base circle').length && list.forEach(([a, c], i) => { const o = at(a, c, bit(b * .42, C.orange)); document.getElementById('fx').append(o); fly(o, x0 + b * (off + i) - a, y2 - c, 520); setTimeout(() => o.remove(), 530); }); go(t.left, 0); go(t.right, it.a); NS.later(620, () => { t.wait = false; sc.busy = false; NS.paint(); NS.wake(); }); },
+    tap(k) { if (k[0] !== 'n' || t.stage !== 1 || t.ok) return; const n = +k.slice(1), it = t.it;
+      if (n !== it.v) { t.bad = true; wrong(V.no(n)); if (t.miss >= 2) { t.help = true; helped({ a: it.n, op: '−', b: it.a }); } NS.paint(); const e = document.querySelector(`[data-k="${k}"]`); if (e) cls(e, 'no'); return hold(900, () => { t.bad = false; NS.paint(); }); }
+      const [x, y] = t.pos[n]; right([{ say: it.hide ? V.hidFull(it.n, it.a, it.v) : V.cutFull(it.n, it.a, it.v) }], x, y); [...t.left, ...t.right].forEach(([a, c]) => { const o = at(t.top[0], t.top[1], bit(12, C.yellow)), f = document.getElementById('fx'); NS.later(450, () => { f.append(o); fly(o, a - t.top[0], c - t.top[1], 480); setTimeout(() => o.remove(), 490); }); }); }
   };
 
   // ---- 떼기 판이 함께 쓰는 자리. n = 열 칸 판이 몇 개 놓이나 ----
