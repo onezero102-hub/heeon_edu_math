@@ -99,9 +99,9 @@ function feedQ(st, u, o = {}) {
 const pickWord = (ws, seen) => { const f = seen ? ws.filter(w => !seen.includes(w)) : ws, w = pick(f.length ? f : ws); if (seen) { if (!f.length) seen.length = 0; seen.push(w); } return w; };
 const CONS = 'bcdfghjklmnprstvw'.split('');
 const near3 = (ans, pool, review) => { const out = []; for (const k of mix(pool)) { if (out.length === 2) break; if (k !== ans && [ans, ...out].every(y => y !== k && !sameSnd(y, k) && (review || !confused(y, k)))) out.push(k); } return out; };
-// 단어를 글자 타일로. 두 글자가 한 소리면 한 타일, 소리가 같은 타일이 둘이면 덩어리로 묶는다
+// 단어를 글자 타일로. 두 글자가 한 소리이거나 첫머리 이중자음(gr, bl)이면 한 타일, 소리가 같은 타일이 둘이면 덩어리로 묶는다
 function tilesOf(w) {
-  const out = []; for (let i = 0; i < w.length;) { const two = w.slice(i, i + 2), dig = ['ck', 'ss', 'll', 'ai', 'ay', 'ee', 'ea', 'oa', 'ow', 'ue', 'ui', 'ch', 'sh'].includes(two) && !(two === 'ue' && i === 0); out.push(dig ? two : w[i]); i += dig ? 2 : 1; }
+  const out = []; for (let i = 0; i < w.length;) { const two = w.slice(i, i + 2), dig = i === 0 && w.length > 3 && BLENDS.includes(two) || ['ck', 'ss', 'll', 'ai', 'ay', 'ee', 'ea', 'oa', 'ow', 'ue', 'ui', 'ch', 'sh'].includes(two) && !(two === 'ue' && i === 0); out.push(dig ? two : w[i]); i += dig ? 2 : 1; }
   const same = out.some((a, i) => out.some((b, j) => i < j && a !== b && tileSnd(a) === tileSnd(b))); if (same || out.length > 5) { const m = w.match(/^([^aeiou]+)(.+)$/); if (m && same) return [m[1], m[2]]; if (m && m[1].length > 1) return [m[1], ...tilesOf(m[2])]; }
   return out;
 }
@@ -134,8 +134,10 @@ function rivalTiles(units, w, tiles, at, n, not = []) {
   for (const list of !units.length ? [mix([...'aeiou'])] : [spot(own), spot(wide), any(own), any(wide), kind(a) === 'v' ? mix([...'aeiou']) : kind(a) === 'r' ? teamUnits(units[0]).map(u => byId[u].pat) : mix(['m', 't', 'p', 's', 'n'])]) for (const t of list) if (out.length < n && ok(t)) out.push(t);
   return out;
 }
+// 이 타일들로 단어를 만드는 길이 몇 가지인지: 둘 이상이면(gr 과 g r) 맞게 놓고도 틀렸다고 나온다
+const ways = (w, pool) => { const s = new Set(), go = (rest, left, done) => { if (!rest) return s.add(done.join('|')); left.forEach((t, i) => { if (rest.startsWith(t)) go(rest.slice(t.length), left.filter((_, j) => j !== i), [...done, t]); }); }; go(w, pool, []); return s.size; };
 function buildQ(st, w, u, o = {}) { // 글자를 차례로 놓아 단어 만들기
-  const tiles = tilesOf(w), pool = tiles.slice(), extra = tiles.length > 3 ? 1 : 2; [0, tiles.length - 1].slice(0, extra).forEach(at => { const t = rivalTiles(o.units || [u], w, tiles, at, 1, pool)[0]; if (t) pool.push(t); }); return { k: 'build', u, w, tiles, pool: mix(pool) };
+  const tiles = tilesOf(w), pool = tiles.slice(), extra = tiles.length > 3 ? 1 : 2; [0, tiles.length - 1].slice(0, extra).forEach(at => { const t = rivalTiles(o.units || [u], w, tiles, at, 6, pool).find(x => ways(w, [...pool, x]) === 1); if (t) pool.push(t); }); return { k: 'build', u, w, tiles, pool: mix(pool) };
 }
 function oneStep(from, w) { // 타일 하나만 바꾸거나 끼우면 되는지
   const rime = from.length === w.length && /[aeiou][^aeiou]e$/.test(w) && from.slice(-3) === w.slice(-3), tries = [rime ? [[from.slice(0, -3), from.slice(-3)], [w.slice(0, -3), w.slice(-3)]] : null, [tilesOf(from), tilesOf(w)], [[...from], [...w]]].filter(Boolean);
@@ -200,7 +202,7 @@ function buildMission(st, pickId) { // pickId: 지도에서 직접 누른 소리
 function okMission(M, st) { return isObj(M) && M.v === FORM && M.d === today() && typeof M.id === 'string' && M.id !== st.doneId && Array.isArray(M.steps) && M.steps.length > 0 && Number.isInteger(M.at) && M.at >= 0 && M.at <= M.steps.length && Array.isArray(M.res) && M.res.every(isObj) && Array.isArray(M.units) && M.units.length > 0 && M.units.every(u => byId[u]) && typeof M.sec === 'number' && !!lesson[M.lid] && M.steps.every(okStep) && (M.cur === null || isObj(M.cur)); }
 const okOpt = (q, v) => q.k === 'first' ? !!byId[v] : typeof v === 'string';
 const okStep = (s) => { if (!isObj(s)) return false; if (s.a === 'song') return typeof s.id === 'string'; if (s.a === 'tell') return !!SENT[s.set]; if (s.a === 'magic') return Array.isArray(s.m) && s.m.every(w => ART[w]); const q = s.q; if (s.a !== 'q' || !isObj(q) || !byId[q.u]) return false;
-  if (q.k === 'build') return Array.isArray(q.tiles) && Array.isArray(q.pool) && q.tiles.join('') === q.w && q.tiles.every(t => q.pool.includes(t)); if (q.k === 'swap') return Array.isArray(q.tiles) && Array.isArray(q.o) && q.tiles[q.at] === q.a && q.o.includes(q.a) && typeof q.from === 'string';
+  if (q.k === 'build') return Array.isArray(q.tiles) && Array.isArray(q.pool) && q.tiles.join('') === q.w && q.tiles.every(t => q.pool.includes(t)) && ways(q.w, q.pool) === 1; if (q.k === 'swap') return Array.isArray(q.tiles) && Array.isArray(q.o) && q.tiles[q.at] === q.a && q.o.includes(q.a) && typeof q.from === 'string';
   if (q.k === 'sent') return !!SENT[q.set] && !!SENT[q.set][q.i] && !!SENT[q.set][q.i].blank && Array.isArray(q.o) && q.o.includes(q.a); return ['first', 'read', 'new'].includes(q.k) && Array.isArray(q.o) && q.o.includes(q.a) && q.o.every(v => okOpt(q, v)) && (q.k !== 'read' || q.o.every(v => ART[v])); };
 
 /* ---- 한 문항이 끝났을 때 ---- */
