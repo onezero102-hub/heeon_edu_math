@@ -5,7 +5,11 @@
   let sc = null, run = 0, P = null, guard = 0, idle = 0, L = null;
   const layout = () => { const c = getComputedStyle(inset), p = (k) => parseFloat(c['padding' + k]) || 0, W = innerWidth, H = innerHeight, small = Math.min(W, H) < 500, t = p('Top'), b = small ? 46 : 62; return { W, H, small, wide: W > H, t, bot: H - p('Bottom'), l: p('Left'), r: W - p('Right'), b, pad: small ? 10 : 18, top: t + (small ? 8 : 16) + b }; };
   const draw = () => { if (!sc) return; P = null; if (sc.release) sc.release(); L = layout(); stage.setAttribute('viewBox', `0 0 ${L.W} ${L.H}`); paint(); };
-  const paint = () => { base.replaceChildren(S('rect', { width: L.W, height: L.H, fill: sc.bg })); sc.draw(L, base); };
+  // 하늘 장식. 낮에는 구름, 밤에는 별. 세는 화면에는 쓰지 않는다
+  const cloud = (x, y, s, o = 1) => S('path', { d: 'M-50 18a18 18 0 01-2-36 26 26 0 0148-10 20 20 0 0132 12 17 17 0 012 34z', transform: `translate(${x} ${y}) scale(${s})`, fill: C.cloud, opacity: o });
+  const star = (x, y, r, o = 1) => S('path', { d: 'M0-1Q.16-.16 1 0 .16.16 0 1-.16.16-1 0-.16-.16 0-1z', transform: `translate(${x} ${y}) scale(${r})`, fill: '#FFE9A8', opacity: o });
+  const air = (W, H) => C.night ? [[.2, .07, 9], [.36, .47, 6], [.07, .5, 10], [.62, .5, 8], [.8, .08, 7], [.94, .45, 6]].map(([x, y, r]) => star(W * x, H * y, r, .8)) : [cloud(W * .3, H * .085, Math.min(W, H) / 900), cloud(W * .1, H * .52, Math.min(W, H) / 700)];
+  const paint = () => { base.replaceChildren(S('rect', { width: L.W, height: L.H, fill: sc.bg }), ...(sc.air ? air(L.W, L.H) : [])); sc.draw(L, base); };
   // f 는 화면이 바뀌면 부르지 않는다
   const later = (ms, f) => { const r = run; return setTimeout(() => { if (r === run) f(); }, ms); }, safe = (f) => { const r = run; return (...a) => { if (r === run) f(...a); }; };
   const go = (s) => { run++; NS.hush(); fx.replaceChildren(); sc = s; NS.scene = s; guard = Date.now() + 320; document.querySelectorAll('.over,#parent').forEach(e => e.remove()); draw(); wake(); if (s.enter) s.enter(); };
@@ -34,7 +38,7 @@
     const y = L.top - L.b / 2, hx = L.l + L.pad + L.b / 2, sw = L.b * 2; g.append(key(at(hx, y, S('circle', { r: L.b / 2, fill: '#fff' }), icon('home', 0, 0, L.b * .6)), 'home'), sun(L.r - L.pad - sw, y - L.b / 2, sw, L.b)); L.home = [hx, y];
     if (!n) return; const x0 = hx + L.b * .8, x1 = L.r - L.pad - sw - L.b * .35, five = n === 10 ? .5 : 0, st = Math.min((x1 - x0) / (n + five), L.b * .72), r = st * .4, m = (x0 + x1) / 2 - st * (n - 1 + five) / 2; L.pip = (i) => [m + st * (i + (i > 4 ? five : 0)), y, r];
     { const [a] = L.pip(0), [b] = L.pip(n - 1); g.append(S('rect', { x: a - r * 1.5, y: y - r * 1.5, width: b - a + r * 3, height: r * 3, rx: r * 1.5, fill: C.pill })); }
-    for (let i = 0; i < n; i++) { const [x] = L.pip(i); g.append(S('g', { transform: `translate(${x} ${y})`, class: 'pip' + (i < done ? ' on' : '') }, i < done ? NS.coin(r) : S('circle', { r, fill: i === done ? '#fff' : '#2A86BF' }))); }
+    for (let i = 0; i < n; i++) { const [x] = L.pip(i); g.append(S('g', { transform: `translate(${x} ${y})`, class: 'pip' + (i < done ? ' on' : '') }, i < done ? NS.coin(r) : S('circle', { r, fill: i === done ? '#fff' : C.pip }))); }
   }
   // 맞힌 자리에서 얼굴 동전이 윗줄 칸으로 날아간다
   function toPip(i, x, y) { if (!L.pip) return; const [px, py, r] = L.pip(i), z = Math.min(L.W, L.H) * .06, o = at(px, py, NS.coin(z)); fx.append(o); try { o.in.animate([{ transform: `translate(${x - px}px,${y - py}px) scale(.3)` }, { transform: `translate(${x - px}px,${y - py - z}px) scale(1.2)`, offset: .35 }, { transform: `translate(0,0) scale(${r / z})` }], { duration: 750, easing: 'ease-in-out', fill: 'forwards' }); } catch {} setTimeout(() => o.remove(), 760); }
@@ -53,5 +57,5 @@
   const timeUp = () => { if (!over()) return false; NS.bye(); return true; };
   NS.day = { get used() { return day.used; }, left, over, limit, setLimit(m) { store.set('limit', m); setSun(); }, more(m) { day.extra = Math.max(day.extra, day.used - limit()) + m * 60; day.end = false; late = 0; keep(); setSun(); }, stop() { day.end = true; keep(); } };
   document.addEventListener('visibilitychange', () => { if (document.hidden) { NS.hush(); keep(); NS.save(); } else NS.tick(); });
-  Object.assign(NS, { go, draw, paint, later, safe, wake, sun, hud, toPip, confetti, timeUp, lay: () => L, resetLate: () => { late = 0; } });
+  Object.assign(NS, { cloud, star, go, draw, paint, later, safe, wake, sun, hud, toPip, confetti, timeUp, lay: () => L, resetLate: () => { late = 0; } });
 })();
