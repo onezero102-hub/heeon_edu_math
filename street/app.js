@@ -58,7 +58,7 @@
     const dark = o.bg === '#FFA800' || o.bg === C.yellow, fz = Math.min(hh * .15, w * .15, 46, w * 1.02 / o.label.length), f = Math.min(w * .0046, hh * .0052);
     return G(S('rect', { x: -w / 2, y: -hh / 2, width: w, height: hh, rx: 28, fill: o.bg }), face(o.mood, 0, -hh * .04, f), ko(0, hh / 2 - fz * 1.15, o.label, fz, dark ? K : '#fff'), S('g', { transform: `translate(${-w / 2 + fz * 1.35} ${-hh / 2 + fz * 1.35})` }, MARK[o.g](Math.max(30, fz * 1.5), dark ? K : '#fff', o.min)));
   }
-  const HOME = () => [['num', { bg: C.orange, mood: 'sly', label: '셈 길', g: 'plus' }], ['yard', { bg: C.yard, mood: 'wink', label: '맘껏 노는 놀이터', g: 'hive' }]];
+  const HOME = () => [['num', { bg: C.orange, mood: 'sly', label: '숫자 여행', g: 'plus' }], ['yard', { bg: C.yard, mood: 'wink', label: '맘껏 노는 놀이터', g: 'hive' }]];
   // 놀이터의 갈래. 구구단은 열두 친구가 바로 나온다
   const YARD = () => [
     { id: 'num', name: '숫자 놀이', items: [['lift', { bg: C.green, mood: 'up', label: '엘리베이터', g: 'lift' }], ['hive', { bg: '#FFA800', mood: 'grin', label: '벌집', g: 'hive' }], ['dots', { bg: C.yard, mood: 'wink', label: '점 잇기', g: 'dots' }], ['pattern:big', { bg: C.orange, mood: 'sly', label: '큰 수', g: 'big' }]] },
