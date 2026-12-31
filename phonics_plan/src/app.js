@@ -86,10 +86,11 @@ function complete() {
 }
 function calmDown() { show('play'); setStage('meet'); const a = area(), me = item(pal(byId[nextUnits()[0]].label, 'calm'), W / 2, a.cy, Math.min(a.h * .56, W * .5, 300)); me.g.firstChild.classList.add('sway'); title('천천히 한 번 더 해 봐요'); later(400, () => speak(ko('천천히 한 번 더 해 봐요.'))); probe.q = null; probe.go = null; later(3400, () => run1()); }
 // 미션의 첫 순서: 오늘 소리의 공식 노래 한 편. 끝나면 저절로 문제로. 오른쪽 위 단추로 언제든 건너뛸 수 있고, 영상이 안 되면 저절로 넘어간다
+let skipAct = () => {}; holdGate($('skip'), () => skipAct());
 function songStep(step, next) {
   if (M.sung || navigator.onLine === false) { M.sung = true; return next(); }
   show('tv'); $('tv').classList.add('solo'); const mine = run, skip = $('skip'); let begun = false, over = false; const go = () => { if (over || mine !== run) return; over = true; if (M) M.sung = true; next(); };
-  skip.onclick = () => { tone(330); go(); }; probe.go = go; video({ id: step.id, more: () => null, onplay() { if (begun) return; begun = true; later(45000, () => { if (M) { M.sung = true; saveM(); } }); }, end: go, fail: () => later(1200, go) });
+  skipAct = () => { tone(330); go(); }; probe.go = go; video({ id: step.id, more: () => null, onplay() { if (begun) return; begun = true; later(45000, () => { if (M) { M.sung = true; saveM(); } }); }, end: go, fail: () => later(1200, go) });
   skip.hidden = false; later(45000, () => { if (!begun) go(); }); // 시작되지 않으면 기다리지 않는다
 }
 
@@ -115,7 +116,12 @@ function tv(list, start, from) {
 }
 
 /* ---- 영상: 고른 영상 하나만. 멈추거나 끝나면 플레이어를 치워 추천 영상이 나오지 않는다 ---- */
-let yt = null, guard, apiP; function stopVideo() { clearInterval(guard); if (yt) { try { yt.destroy(); } catch {} yt = null; } const f = $('frame'); if (f && f.querySelector('iframe')) f.replaceChildren(); }
+// 영상 잠금(기본): 나오는 동안 화면을 눌러도 멈추지 않고, 뒤로와 건너뛰기는 2초 꾹 눌러야 된다. 부모 화면에서 끌 수 있다
+let playing = false; const vlocked = () => page === 'tv' && tvFrom !== 'parent' && !st.vopen && playing;
+function holdGate(b, act) { let t = 0, done = 0; const stop = () => { clearTimeout(t); t = 0; b.classList.remove('hold'); };
+  b.addEventListener('pointerdown', () => { if (!vlocked()) return; stop(); b.classList.add('hold'); t = setTimeout(() => { stop(); done = Date.now(); act(); }, 2000); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => b.addEventListener(k, stop)); b.addEventListener('contextmenu', (e) => e.preventDefault());
+  b.onclick = () => { if (Date.now() - done < 800) return; if (vlocked()) return note('어른이 2초 동안 꾹 눌러 주세요', 2600); act(); }; }
+let yt = null, guard, apiP; function stopVideo() { playing = false; clearInterval(guard); if (yt) { try { yt.destroy(); } catch {} yt = null; } const f = $('frame'); if (f && f.querySelector('iframe')) f.replaceChildren(); }
 const warmApi = () => { if (navigator.onLine !== false) api().catch(() => {}); };
 const api = () => apiP = apiP || new Promise((ok, no) => { if (window.YT && YT.Player) return ok(); window.onYouTubeIframeAPIReady = ok; const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { apiP = null; s.remove(); no(); }; document.head.append(s); });
 const card = (text, ...bs) => { stopVideo(); const q = el('div'); q.textContent = text; $('frame').replaceChildren(q, ...bs.filter(Boolean)); };
@@ -124,11 +130,11 @@ function video(o, from = 0) {
   api().then(() => { if (!live()) return; const f = document.createElement('iframe'); let id = o.id; f.title = '슈퍼 매직 파닉스 영상'; f.allow = 'autoplay; encrypted-media'; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
     f.src = `https://www.youtube-nocookie.com/embed/${id}?enablejsapi=1&origin=${encodeURIComponent(location.origin)}&autoplay=1&playsinline=1&controls=0&disablekb=1&fs=0&rel=0&iv_load_policy=3&start=${Math.floor(from)}`; stopVideo(); box.replaceChildren(f);
     // 멈춰도 플레이어를 없애지 않는다: 태블릿은 새로 만든 플레이어가 저절로 재생되는 것을 막는다. 덮개로 추천 영상만 가리고, 그래도 안 되면 영상을 직접 누르게 한다
-    let begun = false, bufT = 0; const st0 = () => { try { return pl.getPlayerState(); } catch { return -1; } }, bare = () => { box.querySelectorAll('.cover0,.tap0').forEach(x => x.remove()); }, hint = () => { bare(); note('영상을 한 번 눌러 주세요', 5000); box.append(el('div', 'tap0', '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><path d="M39 28l34 22-34 22z"/></svg>')); }; // tap0 은 보이기만 한다: 손가락은 그대로 영상에 닿는다
+    let begun = false, bufT = 0; const st0 = () => { try { return pl.getPlayerState(); } catch { return -1; } }, bare = () => { box.querySelectorAll('.cover0,.tap0,.shield').forEach(x => x.remove()); playing = false; }, hint = () => { bare(); note('영상을 한 번 눌러 주세요', 5000); box.append(el('div', 'tap0', '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><path d="M39 28l34 22-34 22z"/></svg>')); }; // tap0 은 보이기만 한다: 손가락은 그대로 영상에 닿는다
     const cover = (text, label, act) => { bare(); const q = el('div', 'cover0'), t = el('div'); t.textContent = text; q.append(t, btn('big', label, act)); box.append(q); };
     const again0 = () => { try { pl.playVideo(); } catch {} setTimeout(() => { if (!live() || yt !== pl) return; if (![1, 3].includes(st0())) hint(); }, 1500); };
     box.swap = (n) => { if (!live() || !yt) return false; id = n; begun = false; from = 0; bare(); try { yt.loadVideoById(n); } catch { return false; } setTimeout(() => { if (live() && id === n && !begun && st0() !== 3) hint(); }, 3500); return true; }; // 같은 플레이어로 다음 영상: 한 번 누른 뒤에는 계속 이어진다
-    const pl = yt = new YT.Player(f, { events: { onReady() { if (yt !== pl || !live()) return; try { pl.playVideo(); } catch {} setTimeout(() => { if (live() && yt === pl && !begun && st0() !== 3) hint(); }, 3500); }, onStateChange(ev) { if (yt !== pl || !live()) return; clearTimeout(bufT); if (ev.data === 1) { bare(); begun = true; $('note').hidden = true; if (o.onplay) o.onplay(); }
+    const pl = yt = new YT.Player(f, { events: { onReady() { if (yt !== pl || !live()) return; try { pl.playVideo(); } catch {} setTimeout(() => { if (live() && yt === pl && !begun && st0() !== 3) hint(); }, 3500); }, onStateChange(ev) { if (yt !== pl || !live()) return; clearTimeout(bufT); if (ev.data === 1) { bare(); begun = playing = true; if (tvFrom !== 'parent' && !st.vopen) box.append(el('div', 'shield')); $('note').hidden = true; if (o.onplay) o.onplay(); }
       const end = () => { const n = o.more(); if (n) { id = n; begun = false; from = 0; pl.loadVideoById(n); } else { stopVideo(); o.end(); } }; if (ev.data === 0) return end();
       if (ev.data === 3) bufT = setTimeout(() => { if (live() && yt === pl && st0() === 3) cover('영상이 느려요', '다시 틀기', () => video({ ...o, id }, pl.getCurrentTime() || from)); }, 15000);
       if (ev.data === 2) { const t = pl.getCurrentTime() || 0, D = pl.getDuration(); if (begun && D && t > D - 1.5) return end(); if (!begun || t < from + 1.5) return setTimeout(() => { if (live() && yt === pl && st0() === 2) hint(); }, 300); setTimeout(() => { if (live() && yt === pl && st0() === 2) cover('잠깐 멈췄어요', '이어 보기', again0); }, 250); } }, onError() { if (yt === pl) { card('이 영상은 지금 볼 수 없어요'); if (o.fail) o.fail(); } } } });
@@ -183,7 +189,7 @@ function openParent() {
   sec('지금 위치', para(`지금 ${nameOf(pos)}${after ? `, 그다음은 ${nameOf(after)}` : ''}.`), m.type === 'rest' ? para('5권까지 모두 마쳤어요. 미션은 복습으로 이어져요.') : null, al);
   if (topDay > dayOf(clock.now())) sec('기기 날짜', para(`기기 날짜가 앱이 마지막으로 본 날(${topDay})보다 앞이에요. 기기 날짜가 맞다면 아래를 눌러 주세요.`), row(btn('', '기기 날짜로 맞추기', () => { topDay = ''; seeDay(); M = null; saveM(); save(); redraw(); })));
   sec('난이도', row(...[['쉬움', false], ['보통', true]].map(([t, h]) => btn(st.hard === h ? 'on' : '', t, () => { st.hard = h; save(); store.del('free'); M = null; saveM(); redraw(); }))), para(st.hard ? '글자를 하나씩 태우고, 보기 셋에서 고르고, 문장 빈칸을 채워요.' : '오늘 소리 한 칸만 채우고, 보기 둘에서 골라요. 문장은 듣고 따라 말해요.', 'dim'));
-  sec('영상', row(...[1, 2, 3, 4, 5].map(b => btn('', `${b}권 영상`, () => tv(bookVideos(b), -1, 'parent')))), row(btn('', st.vrest ? '이어서 3편 보면 쉬기' : '영상 편수 제한 없음', () => { st.vrest = !st.vrest; save(); redraw(); })), para(!st.vrest ? '아이가 책을 누르면 언제든 영상 목록을 열 수 있어요. 영상도 하루 시간에 들어가요.' : '아이는 3편을 이어 보면 쉬고, 놀이를 하나 하면 다시 볼 수 있어요. 영상도 하루 시간에 들어가요.', 'dim'));
+  sec('영상', row(...[1, 2, 3, 4, 5].map(b => btn('', `${b}권 영상`, () => tv(bookVideos(b), -1, 'parent')))), row(btn('', st.vrest ? '이어서 3편 보면 쉬기' : '영상 편수 제한 없음', () => { st.vrest = !st.vrest; save(); redraw(); }), btn('', st.vopen ? '영상 잠금 꺼짐' : '영상 잠금 켜짐', () => { st.vopen = !st.vopen; save(); redraw(); })), para(st.vopen ? '아이가 영상을 눌러 멈추거나 나갈 수 있어요.' : '영상이 나오는 동안 아이가 눌러도 멈추지 않아요. 나가기와 건너뛰기는 2초 동안 꾹 눌러 주세요.', 'dim'), para(!st.vrest ? '아이가 책을 누르면 언제든 영상 목록을 열 수 있어요. 영상도 하루 시간에 들어가요.' : '아이는 3편을 이어 보면 쉬고, 놀이를 하나 하면 다시 볼 수 있어요. 영상도 하루 시간에 들어가요.', 'dim'));
   const mv = el('select'); LESSONS.forEach(l => { const o = el('option'); o.value = l.id; o.textContent = nameOf(l); if (l.id === st.pos) o.selected = true; mv.append(o); }); mv.setAttribute('aria-label', '옮길 위치'); let sure = false; const go = btn('', '여기로 옮기기', () => { if (!sure) { sure = true; go.textContent = '앞은 지나온 길, 여기부터 다시. 옮길까요?'; return; } moveTo(st, mv.value); M = null; saveM(); save(); redraw(); }); mv.onchange = () => { sure = false; go.textContent = '여기로 옮기기'; }; sec('위치 옮기기', row(mv, go), doneToday() ? para('오늘 미션은 끝났어요. 옮긴 곳은 내일부터 시작해요.', 'dim') : null);
   const conf = {}; week.forEach(x => arr(x.conf).filter(Array.isArray).forEach(([a, b]) => { const k = [a, b].map(String).sort().join(', '); conf[k] = (conf[k] || 0) + 1; })); const cf = Object.keys(conf).filter(k => conf[k] > 1).sort((a, b) => conf[b] - conf[a]).slice(0, 2);
   sec('이번 주 모습', para(`소리 듣기: ${word(sum('S'))}`), para(`소리 나누기: ${word(sum('T'))}`), para(`글자 보고 읽기: ${word(sum('R'))}`), cf.length ? para(`헷갈린 것: ${cf.join(' / ')}`) : null, para(speedWord()), week.reduce((n, x) => n + num(x.tap, 0), 0) ? para('글자를 눌러 소리를 들으며 읽었어요. 좋은 방법이에요.') : null);
@@ -206,7 +212,7 @@ function weekly(sec) {
 }
 
 /* ---- 시작 ---- */
-$('close').onclick = () => { tone(330); if (page === 'map' || page === 'tv' && tvFrom === 'parent') goHome(); else { if (M) saveM(); openMap(page === 'play' && !game && !isFree() ? herePos().b : nowBook); } };
+holdGate($('close'), () => { tone(330); if (page === 'map' || page === 'tv' && tvFrom === 'parent') goHome(); else { if (M) saveM(); openMap(page === 'play' && !game && !isFree() ? herePos().b : nowBook); } });
 $('gear').onclick = () => gate(() => openParent());
 let rt; const redraw = () => { if (page === 'play') { if (Math.abs(innerWidth - W) < 40 && Math.abs(innerHeight - H) < 90) return; if (game) { const k = game; startGame(k); } else if (M) run1(true); } else if (page === 'map') openMap(nowBook); };
 addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(redraw, 220); });
