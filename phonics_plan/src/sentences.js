@@ -165,7 +165,7 @@ The sun is [up].|해가 떴어요.|cub tub|sun up
 The bug is on the [pup]!|벌레가 강아지 위에 있어요!|dug but|bug>pup
 #3-0
 The ape has a [cap].|유인원은 모자가 있어요.|n|ape cap
-The ape has a [cape].|유인원은 망토도 있어요.|n|ape cape
+The ape has a [cape].|유인원은 망토가 있어요.|n|ape cape
 The cape has [tape] on it.|망토에 테이프가 붙었어요.|n|cape tape
 #3-0+
 The [tape] is on the cap.|테이프가 모자 위에 있어요.|n|tape>cap
@@ -190,7 +190,7 @@ We like the same [cake]!|우리는 같은 케이크를 좋아해요!|n|cake
 #3:ape
 The [ape] has a cape.|유인원은 망토가 있어요.|n|ape cape
 The [cape] is by the lake.|망토가 호숫가에 있어요.|n|cape lake
-The ape has [tape].|유인원은 테이프도 있어요.|n|ape tape
+The ape has [tape].|유인원은 테이프가 있어요.|n|ape tape
 #3:ape+
 The [ape] is by the lake.|유인원이 호숫가에 있어요.|n|ape lake
 I see a [cape] on the ape.|유인원 위에 망토가 보여요.|n|cape>ape
@@ -262,7 +262,7 @@ The cube is cute!|네모 상자가 귀여워요!|-|cube cute
 #4:bl
 I have a [block].|나는 블록이 있어요.|n|block
 The block is [black].|블록이 검은색이에요.|clam plum|block black
-I have a blue block!|나는 파란 블록도 있어요!|-|blue block
+I have a blue block!|나는 파란 블록이 있어요!|-|blue block
 #4:bl+
 The [block] is on the plate.|블록이 접시 위에 있어요.|n|block>plate
 I like the [black] block.|나는 검은 블록이 좋아요.|bled clap|black block
@@ -277,7 +277,7 @@ The clock is on the [clam]!|시계가 조개 위에 있어요!|n|clock>clam
 I am glad and I [clap].|나는 기뻐서 손뼉을 쳐요.|plum clam|glad clap
 #4:gl
 I have a [glass].|나는 유리잔이 있어요.|bled blue|glass
-I have a [globe].|나는 지구본도 있어요.|bled blue|globe
+I have a [globe].|나는 지구본이 있어요.|bled blue|globe
 I am glad! I have a [globe]!|기뻐요! 나는 지구본이 있어요!|n|globe
 #4:gl+
 The [globe] is on the plane.|지구본이 비행기에 있어요.|bled blue|globe>plane
@@ -301,7 +301,7 @@ The [crab] is on the truck.|게가 트럭에 탔어요.|n|crab>truck
 The glass has a [crack]!|유리컵에 금이 갔어요!|n|glass crack
 #4:dr
 I have a [dress].|나는 드레스가 있어요.|n|dress
-I have a [drum].|나는 북도 있어요.|n|drum
+I have a [drum].|나는 북이 있어요.|n|drum
 Oh no! I [drop] the drum!|어머나! 북을 떨어뜨렸어요!|crab grass|drum
 #4:dr+
 The [drum] is on the truck.|북이 트럭에 있어요.|n|drum>truck
@@ -413,7 +413,7 @@ The goat has a [blue] suit.|염소는 파란 양복이 있어요.|grow road|blue
 The crow has blue glue!|까마귀가 파란 풀을 가졌어요!|-|crow glue
 #5:ui
 The goat has a [suit].|염소는 양복이 있어요.|n|goat suit
-The goat has [fruit].|염소는 과일도 있어요.|n|goat fruit
+The goat has [fruit].|염소는 과일이 있어요.|n|goat fruit
 Oh no! The fruit is on the suit!|어머나! 과일이 양복에 묻었어요!|-|fruit>suit
 #5:ui+
 The crow has [fruit].|까마귀는 과일이 있어요.|n|crow fruit
@@ -474,7 +474,7 @@ The pup is on the [rug].|강아지가 깔개 위에 있어요.|n|pup>rug
 #R3-1
 The ape can [bake].|유인원이 빵을 구워요.|lake game|ape bake
 The ape has a [cake].|유인원이 케이크를 가졌어요.|n|ape cake
-The ape has a [game].|유인원은 게임도 있어요.|n|ape game
+The ape has a [game].|유인원은 게임이 있어요.|n|ape game
 #R3-2
 I have a [bike].|나는 자전거가 있어요.|n|bike
 The bike is by the [pine].|자전거가 소나무 옆에 있어요.|n|bike pine
@@ -506,7 +506,7 @@ The snail is on the [tray]!|달팽이가 쟁반 위에 있어요!|n|snail>tray
 #R5-2
 The [goat] is in the snow.|염소가 눈 속에 있어요.|n|goat snow
 The goat has a blue [suit].|염소는 파란 양복이 있어요.|n|goat suit
-The goat has [fruit].|염소는 과일도 있어요.|n|goat fruit
+The goat has [fruit].|염소는 과일이 있어요.|n|goat fruit
 #R5-3
 The [ship] is at the beach.|큰 배가 바닷가에 있어요.|n|ship beach
 The [fish] is on the ship.|물고기가 배에 탔어요.|n|fish>ship
