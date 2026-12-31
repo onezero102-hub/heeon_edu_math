@@ -1286,6 +1286,7 @@ function readQ(st, w, u, o = {}) {
   const mate = op.find(x => vowelPair(w, x) && ART[x]); // 2권: 모음만 다른 그림은 바꾸지 않고 남긴다
   if (o.other && op.length === 2) { const lim = lesson[UNIT_OF[u]].b, tail = wordsOf(u).filter(x => x !== w && !op.includes(x) && canPic(x) && !lookAlike(x, w) && !(mate && lookAlike(x, mate))), head = Object.keys(READ).filter(x => x !== w && !op.includes(x) && x[0] === w[0] && canPic(x) && !lookAlike(x, w) && lesson[UNIT_OF[unitOfWord(x)]].b <= lim && !(lim === 5 && sameWordSound(x, w)));
     if (tail.length) op[0] = pick(tail); const h = head.filter(x => x !== op[0] && !lookAlike(x, op[0])); if (mate) op[1] = mate; else if (h.length && lim !== 3) op[1] = pick(h); }
+  if (o.pure) { const own = [...mix(wordsOf(u)), ...mix(teamUnits(u).filter(x => x !== u).flatMap(wordsOf))].filter((x, i, a) => x !== w && a.indexOf(x) === i && canPic(x) && !lookAlike(x, w)), two = own.reduce((l, x) => l.length < 2 && !l.includes(x) && !l.some(y => lookAlike(x, y)) ? [...l, x] : l, []); if (two.length === 2) op = two; }
   if (new Set([w, ...op]).size < 3) op = READ[w].slice(); // 보기는 늘 셋
   return { k: 'read', u, w, a: w, o: fewer(w, op, o.n) };
 }
@@ -1372,16 +1373,16 @@ const songOf = (u, turn) => SONGS[u][turn % 2]; // 처음은 노래, 다시 하�
 const tally = (steps) => { const n = {}; steps.forEach(s => { if (s.q && s.p > 1) n[s.q.w] = (n[s.q.w] || 0) + 1; }); return n; };
 const rotate = (a, n) => a.length ? [...a.slice(n % a.length), ...a.slice(0, n % a.length)] : [];
 
-function buildLesson(st, l, turn) {
+function buildLesson(st, l, turn, pure) { // pure: 지도에서 직접 누른 소리. 어제 소리를 끼우지 않고 보기도 같은 묶음에서만
   const u = l.u, steps = [{ a: 'song', p: 0, u, id: songOf(u, turn) }];
   if (l.b === 1) { rotate(wordsOf(u), turn).slice(0, 3).forEach(w => steps.push(Q(4, firstQ(st, u, { w }), { core: 1 }))); return [...steps, { a: 'tell', p: 5, set: u }]; }
-  steps.push(...warmup(st, [u]));
+  if (!pure) steps.push(...warmup(st, [u]));
   const bw = rotate(l.read, turn), nw = rotate(freshWords(u), turn), [A, B, C0] = bw, N = nw[0], N2 = nw[1];
   // 만들기 셋, 읽기 셋. 한 단어는 두 번까지
   const mk = C0 ? [A, B, N || C0] : [A, N, B].filter(Boolean), rd = C0 ? N ? [['r', C0], ['r', A], ['c', N]] : [['r', C0], ['r', A]] : [['r', A], ...(N ? [['c', N]] : []), ...(N2 ? [['c', N2]] : [])];
   let order = mk.map(w => [w, u]); for (let t = 0; t < 12; t++) { const m = mix(order); if (chainScore(m) > chainScore(order)) order = m; }
   steps.push(...makes(st, order, [u])); const lastMake = order[order.length - 1][0]; let reads = rd; for (let t = 0; t < 12 && reads[0][1] === lastMake; t++) reads = mix(rd);
-  reads.forEach(([k, w]) => steps.push(Q(4, k === 'r' ? readOr(st, w, u, { other: turn % 2 === 1 }) : cardQ(st, w, u), { core: 1 })));
+  reads.forEach(([k, w]) => steps.push(Q(4, k === 'r' ? readOr(st, w, u, { other: turn % 2 === 1, pure }) : cardQ(st, w, u), { core: 1 })));
   const s = sentence(st, turn % 2 ? [u + '+', u] : [u, u + '+'], turn >> 1, tally(steps), steps[steps.length - 1].q.w); s.q.u = u; return [...steps, s];
 }
 function buildMagic(st, turn) { // 3-0: 이미 읽는 짧은 단어에 e 붙이기
@@ -1399,10 +1400,10 @@ function buildReview(st, l, turn) { // 묶음 복습: 그 묶음의 소리끼리
   if (l.b === 2) { const vs = mix(us.flatMap(u => family(u).filter(w => VMATE[w] && !rd.some(r => r[0] === w)).map(w => [w, u]))).sort((a, b) => done.includes(a[0]) - done.includes(b[0])); if (vs[0]) steps.push(Q(4, cardQ(st, vs[0][0], vs[0][1]), { core: 1 })); }
   const s = sentence(st, [l.id, ...us.flatMap(u => [u, u + '+'])], turn, tally(steps), steps[steps.length - 1].q.w); if (s) { s.q.u = us.find(u => family(u).includes(s.q.w) || wordsOf(u).includes(s.q.w)) || us[0]; steps.push(s); } return steps;
 }
-function buildMission(st, pickId) { // pickId: 지도에서 고른 소리
+function buildMission(st, pickId) { // pickId: 지도에서 직접 누른 소리
   const m = pickId && pickId !== st.pos ? { type: 'free', id: pickId } : nextMission(st), l = lesson[m.id], r = st.L[l.id] || rec0(), turn = (m.type === 'free' ? st.log.filter(x => x.id === l.id).length : r.tries) + num(st.calm && st.calm.d === today() ? st.calm.n : 0, 0), units = l.u ? [l.u] : l.type === 'magic' ? ['3:ape'] : team(l).filter(x => x.u).map(x => x.u);
   const M = { v: FORM, id: today() + '#' + clock.now().toString(36) + rnd(100, 999), d: today(), type: m.type, lid: l.id, why: '', mode: 'normal', at: 0, sec: 0, res: [], cur: null, end: '', redo: 0, sung: false, units, review: l.type === 'review' };
-  M.steps = l.type === 'magic' ? buildMagic(st, turn) : l.type === 'review' ? buildReview(st, l, turn) : buildLesson(st, l, turn); M.core = M.steps.filter(s => s.q && s.q.core).length; return M;
+  M.steps = l.type === 'magic' ? buildMagic(st, turn) : l.type === 'review' ? buildReview(st, l, turn) : buildLesson(st, l, turn, !!pickId); M.core = M.steps.filter(s => s.q && s.q.core).length; return M;
 }
 // 저장된 미션이 오늘 것이고 모양이 맞을 때만 이어 한다
 function okMission(M, st) { return isObj(M) && M.v === FORM && M.d === today() && typeof M.id === 'string' && M.id !== st.doneId && Array.isArray(M.steps) && M.steps.length > 0 && Number.isInteger(M.at) && M.at >= 0 && M.at <= M.steps.length && Array.isArray(M.res) && M.res.every(isObj) && Array.isArray(M.units) && M.units.length > 0 && M.units.every(u => byId[u]) && typeof M.sec === 'number' && !!lesson[M.lid] && M.steps.every(okStep) && (M.cur === null || isObj(M.cur)); }
@@ -1780,7 +1781,7 @@ function playDay() {
 }
 // 지도에서 아무 소리나 눌러 하기. 지금 차례인 소리면 오늘의 미션, 아니면 자유롭게 한 판(순서와 통과에는 넣지 않는다)
 function startLesson(id) {
-  if (locked()) return; if (id === st.pos) { if (!M || !okMission(M, st)) M = buildMission(st); } else { M = store.get('free'); if (!okMission(M, st) || M.lid !== id) M = buildMission(st, id); }
+  if (locked()) return; if (id === st.pos) { if (!M || !okMission(M, st) || !M.at) M = buildMission(st, id); } else { M = store.get('free'); if (!okMission(M, st) || M.lid !== id) M = buildMission(st, id); }
   saveM(); show('play'); $('play').dataset.mode = 'mission'; run1();
 }
 

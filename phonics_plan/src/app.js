@@ -55,7 +55,7 @@ function playDay() {
 }
 // 지도에서 아무 소리나 눌러 하기. 지금 차례인 소리면 오늘의 미션, 아니면 자유롭게 한 판(순서와 통과에는 넣지 않는다)
 function startLesson(id) {
-  if (locked()) return; if (id === st.pos) { if (!M || !okMission(M, st)) M = buildMission(st); } else { M = store.get('free'); if (!okMission(M, st) || M.lid !== id) M = buildMission(st, id); }
+  if (locked()) return; if (id === st.pos) { if (!M || !okMission(M, st) || !M.at) M = buildMission(st, id); } else { M = store.get('free'); if (!okMission(M, st) || M.lid !== id) M = buildMission(st, id); }
   saveM(); show('play'); $('play').dataset.mode = 'mission'; run1();
 }
 
