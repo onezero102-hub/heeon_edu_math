@@ -48,8 +48,12 @@
   const DBL = { id: 'dbl', title: '두 배', name: '두 배', rounds: [
     { play: 'comb', sign: '6+6', label: '두 배 벌집', eqs: () => range(1, 10).map(a => add(a, a)) },
     { play: 'fork', sign: '6+7', label: '두 배에서 하나 더', eqs: () => [3, 4, 5, 6, 7].flatMap(a => [add(a, a), add(a, a + 1)]) } ] };
+  // 열 칸 기차: 끝자리가 같은 식을 이어서(8+3, 18+3). 쉬운 묶음이 먼저
+  const TRAIN = { id: 'train', title: '열 칸 기차', name: '기차', rounds: [
+    { play: 'train', sign: '+3', label: '기차 타기', eqs: () => { const d = R(1, 6); return [[d, d + 10, d + 20], ...mix([[7, 17, 27], [8, 18], [9, 19]])].flat().map(a => add(a, 3)); } },
+    { play: 'train', sign: '−5', label: '기차 내리기', eqs: () => { const d = R(16, 19); return [[d, d + 10], [15, 25], ...mix([11, 12, 13, 14]).slice(0, 3).map(a => [a, a + 10])].flat().map(a => sub(a, 5)); } } ] };
   // 소마셈 K·P 의 차례를 따른다: 5 → 6 → 10 → 9
-  const BUNDLES = [family(3), TEEN, BUD, family(2), family(4), family(5), family(6), DBL, TEN, family(9), family(8), family(7)];
+  const BUNDLES = [family(3), TEEN, BUD, family(2), family(4), family(5), family(6), DBL, TEN, family(9), family(8), family(7), TRAIN];
   // 구구단 뛰기는 지도 밖의 판. id 는 t1~t12
   const bundleOf = (id) => BUNDLES.find(b => b.id === id) || (id === 'split' ? SPLIT : null) || (/^t\d+$/.test(id) ? { id, name: id.slice(1) + '단', rounds: [{ play: 'hop', sign: '×' + id.slice(1), label: id.slice(1) + '단', starts: [+id.slice(1)], step: +id.slice(1), len: 11 }] } : BUNDLES[0]);
   const crosses = (q) => q.op === '+' ? q.a % 10 + q.b % 10 > 9 : q.a % 10 < q.b % 10;
@@ -74,7 +78,7 @@
     // 벌집 하나를 열 문제가 함께 쓴다. 다음 답은 늘 옆 칸에 있어 꿀길이 이어진다. 갈 수 있는 옆 칸은 되도록 둘 이상
     if (r.play === 'comb') { let path; for (let tries = 0; ; tries++) { path = [5 * R(0, 2)]; let ok = true; while (path.length < 10) { const c = beside(path[path.length - 1]).filter(x => !path.includes(x)); if (!c.length || (path.length < 8 && c.length < 2 && tries < 3000)) { ok = false; break; } path.push(pick(c)); } if (ok) break; }
       const qs = mix(r.eqs()), vs = qs.map(q => q.v), lo = Math.min(...vs), hi = Math.max(...vs), more = mix(range(1, hi + 6).filter(x => !vs.includes(x))).sort((a, b) => Math.min(Math.abs(a - lo), Math.abs(a - hi)) - Math.min(Math.abs(b - lo), Math.abs(b - hi))).slice(0, 5), board = []; path.forEach((c, i) => { board[c] = vs[i]; }); const rest = mix(more); for (let i = 0; i < 15; i++) if (board[i] === undefined) board[i] = rest.pop(); return qs.map(q => ({ t: 'comb', q, board })); }
-    if (r.play === 'join' || r.play === 'take') return r.eqs().map(q => ({ q, opts: mix([q.v, ...near(q.v, 2)]) }));
+    if (r.play === 'join' || r.play === 'take' || r.play === 'train') return r.eqs().map(q => ({ q, opts: mix([q.v, ...near(q.v, 2)]) }));
     const lone = (used) => pick(near(pick(used), 9, used, 4).filter(x => x <= Math.max(...used) + 2).slice(0, 3));
     // 모으기: 4 부터 10 까지. 앞 여섯은 구슬을 붓고 뒤 넷은 숫자만
     if (r.play === 'gather') { const vs = [4, 5, 6, 7, 8, 9, 10, 10, 8, 9], seen = []; return vs.map((v, i) => { let a; do { a = R(1, v - 1); } while (seen.includes(a + '+' + v)); seen.push(a + '+' + v); return { t: 'gather', a, b: v - a, v, beads: i < 6, opts: mix([v, ...near(v, 2, [v], Math.max(a, v - a) + 1)]) }; }); }
@@ -101,6 +105,7 @@
   if (old && old.v === 3) { const to = [0, 2, 3, 4, 5, 6, 7], up = (k) => { const [b, n] = k.split('.'), m = b.match(/^n(\d)$/); return m ? b + '.' + (to[+n] + (+m[1] > 3 ? 1 : 0)) : k; }, map = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => k.slice(0, 5) !== 'split').map(([k, v]) => [up(k), v])); go.done = map(go.done); go.been = map(go.been); go.curs = {}; if (go.b === 'split') { go.b = 'n2'; go.r = 0; } else go.r = +up(go.b + '.' + go.r).split('.')[1]; const keep = log.filter(l => l.b !== 'split'); keep.forEach(l => { l.no = +up(l.b + '.' + l.no).split('.')[1]; }); log.splice(0, log.length, ...keep); store.set('log', JSON.stringify(log)); go.v = 4; }
   if (!go.g5) { Object.keys(go.curs).filter(k => k.slice(0, 5) === 'split').forEach(k => delete go.curs[k]); go.g5 = 1; }
   if (!go.g6) { go.curs = {}; go.g6 = 1; if (!go.b) { const left = BUNDLES.flatMap(b => b.rounds.map((_, i) => [b.id, i])).find(([b, i]) => !go.done[b + '.' + i]); if (left) [go.b, go.r] = left; } }
+  if (!go.g7) { go.g7 = 1; if (!go.b) go.b = 'train', go.r = 0; }
   const save = () => store.set('go', JSON.stringify(go)); save();
   // 하루를 시작할 때의 모습을 적어 두고, 오늘만 지울 때 그리로 돌아간다. 암호와 설정은 어느 쪽도 건드리지 않는다
   const snap = () => { const d = today(), s = store.json('snap'); if (!s || s.d !== d) store.set('snap', JSON.stringify({ d, go, log })); };
