@@ -96,7 +96,7 @@
   const wOf = (n, z) => z * (.62 * String(n).length + .42);
   function equation(q, cx, cy, z, ans) {
     const wa = wOf(q.a, z), wb = wOf(q.b, z), wv = wOf(88, z), o = z * .72, tot = wa + wb + wv + o * 2, h = z * 1.16, g = G(); let x = cx - tot / 2;
-    const num = (w, n, f, l) => { const e = at(x + w / 2, cy, box(f === 'none' ? w : w * .88, h, f, l || {}), n === '' ? null : T(0, 0, n, z, f === 'none' ? C.on : C.ink)); x += w; g.append(e); return e; }, sym = (s) => { g.append(T(x + o / 2, cy - z * .02, s, z * .8, C.on)); x += o; };
+    const num = (w, n, f, l) => { const e = at(x + w / 2, cy, box(f === 'none' ? w : w * .88, h, f, l || {}), n === '' ? null : T(0, 0, n, f !== 'none' && String(n).length > 2 ? z * .78 : z, f === 'none' ? C.on : C.ink)); x += w; g.append(e); return e; }, sym = (s) => { g.append(T(x + o / 2, cy - z * .02, s, z * .8, C.on)); x += o; };
     num(wa, q.a, 'none'); sym(q.op); num(wb, q.b, 'none'); sym('='); g.ans = num(wv, ans ? ans.n : '', ans && ans.ok ? C.gSoft : '#fff', ans && ans.ok ? {} : { line: C.hole, dash: ans ? null : '10 8' }); if (ans && ans.n !== '' && ans.ok === false) { cls(g.ans, 'no'); g.ans.in.append(S('path', { d: `M${-wv * .34} ${h * .3}L${wv * .34} ${-h * .3}`, stroke: C.hole, 'stroke-width': z * .07, 'stroke-linecap': 'round', opacity: .75 })); } return g;
   }
   const eqEm = (q) => .62 * (String(q.a).length + String(q.b).length) + .84 + 1.66 + 1.44;

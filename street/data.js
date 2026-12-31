@@ -51,13 +51,16 @@
   const pages = (qs) => { const out = [[], []]; mix(qs.filter(crosses)).concat(mix(qs.filter(q => !crosses(q)))).forEach((q, i) => out[i % 2].push(q)); return out; };
   // 답이 v 인 다른 식: 10 을 열지 않는 빼기, 안 되면 앞뒤를 바꾼 더하기, 그것도 같은 식이면 10+낱개
   const twin = (v, n) => { if (v <= 10 || v % 10 + n <= 9) return sub(v + n, n); const a = v - n; return a === n ? add(10, v - 10) : add(n, a); };
+  // 벌집 칸(가로 5, 세로 3)의 이웃
+  const beside = (i) => { const c = i % 5, y = i / 5 | 0, o = y % 2; return [[c - 1, y], [c + 1, y], [c - 1 + o, y - 1], [c + o, y - 1], [c - 1 + o, y + 1], [c + o, y + 1]].filter(([a, b]) => a >= 0 && a < 5 && b >= 0 && b < 3).map(([a, b]) => b * 5 + a); };
   function build(r) {
     // 수 길: 첫 걸음은 몬스터가 보여 주고 다음부터 아이가 짚는다
     if (r.play === 'hop') return r.starts.flatMap(s => { const list = range(0, (r.len || 6)).map(i => s + i * r.step); return range(2, list.length - 1).map(i => ({ t: 'hop', list, i, step: r.step })); });
     if (r.play === 'split') return r.of().map(([n, a], i) => ({ t: 'split', n, a, v: n - a, hide: !!r.hide, beads: !!r.hide || i < 5, opts: mix([n - a, ...mix(range(1, Math.max(n, 4)).filter(x => x !== n - a && (x !== a || n < 4))).sort((x, y) => Math.abs(x - n + a) - Math.abs(y - n + a)).slice(0, 2)]) }));
     if (r.play === 'stair') return r.eqs().map(q => ({ t: 'stair', q, opts: mix([q.v, ...near(q.v, 2)]) }));
-    // 벌집 하나를 열 문제가 함께 쓴다. 답 열 개와 다른 수 다섯 개. 맞힐 때마다 그 칸에 꿀이 찬다
-    if (r.play === 'comb') { const qs = mix(r.eqs()), vs = qs.map(q => q.v), lo = Math.min(...vs), hi = Math.max(...vs), more = mix(range(1, hi + 6).filter(x => !vs.includes(x))).sort((a, b) => Math.min(Math.abs(a - lo), Math.abs(a - hi)) - Math.min(Math.abs(b - lo), Math.abs(b - hi))).slice(0, 5), board = mix(vs.concat(more)); return qs.map(q => ({ t: 'comb', q, board })); }
+    // 벌집 하나를 열 문제가 함께 쓴다. 다음 답은 늘 옆 칸에 있어 꿀길이 이어진다. 갈 수 있는 옆 칸은 되도록 둘 이상
+    if (r.play === 'comb') { let path; for (let tries = 0; ; tries++) { path = [5 * R(0, 2)]; let ok = true; while (path.length < 10) { const c = beside(path[path.length - 1]).filter(x => !path.includes(x)); if (!c.length || (path.length < 8 && c.length < 2 && tries < 3000)) { ok = false; break; } path.push(pick(c)); } if (ok) break; }
+      const qs = mix(r.eqs()), vs = qs.map(q => q.v), lo = Math.min(...vs), hi = Math.max(...vs), more = mix(range(1, hi + 6).filter(x => !vs.includes(x))).sort((a, b) => Math.min(Math.abs(a - lo), Math.abs(a - hi)) - Math.min(Math.abs(b - lo), Math.abs(b - hi))).slice(0, 5), board = []; path.forEach((c, i) => { board[c] = vs[i]; }); const rest = mix(more); for (let i = 0; i < 15; i++) if (board[i] === undefined) board[i] = rest.pop(); return qs.map(q => ({ t: 'comb', q, board })); }
     if (r.play === 'join' || r.play === 'take') return r.eqs().map(q => ({ q, opts: mix([q.v, ...near(q.v, 2)]) }));
     const lone = (used) => pick(near(pick(used), 9, used, 4).filter(x => x <= Math.max(...used) + 2).slice(0, 3));
     if (r.free === 'join') return [0, 1].map(() => linePage(mix(range(4, 10)).slice(0, 5).map(v => { const a = R(1, v - 1); return add(a, v - a); }), v => ({ v }), (u) => pick(range(4, 10).filter(x => !u.includes(x)))));
@@ -98,5 +101,5 @@
   // 틀린 후보: 정답 가까이, 그러나 줄에 있는 수와는 겹치지 않는다
   const decoy = (v, s) => { const c = [v - 1, v + 1, v + 2, v - 2, v + s.step - 1, v + s.step + 1, v + 3, v - 3].filter(x => x > 0 && !s.list.includes(x)); return pick(c.slice(0, 4).length ? c.slice(0, 4) : [s.list[s.list.length - 1] + R(1, 9)]); };
 
-  Object.assign(NS, { store, R, pick, range, mix, add, sub, near, BUNDLES, bundleOf, nextOf, build, count, weigh, filled, crosses, prog: go, log, addLog, save, today, RULES, EASY, climb, stepOf, series, fresh, decoy });
+  Object.assign(NS, { store, R, pick, range, mix, add, sub, near, BUNDLES, bundleOf, nextOf, build, count, weigh, filled, crosses, prog: go, log, addLog, save, today, RULES, beside, EASY, climb, stepOf, series, fresh, decoy });
 })();

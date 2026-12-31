@@ -41,7 +41,7 @@
     for (let i = 0; i < n; i++) { const [x] = L.pip(i); g.append(S('g', { transform: `translate(${x} ${y})`, class: 'pip' + (i < done ? ' on' : '') }, i < done ? NS.coin(r) : S('circle', { r, fill: i === done ? '#fff' : C.pip }))); }
   }
   // 맞힌 자리에서 얼굴 동전이 윗줄 칸으로 날아간다
-  function toPip(i, x, y) { if (!L.pip) return; const [px, py, r] = L.pip(i), z = Math.min(L.W, L.H) * .06, o = at(px, py, NS.coin(z)); fx.append(o); try { o.in.animate([{ transform: `translate(${x - px}px,${y - py}px) scale(.3)` }, { transform: `translate(${x - px}px,${y - py - z}px) scale(1.2)`, offset: .35 }, { transform: `translate(0,0) scale(${r / z})` }], { duration: 750, easing: 'ease-in-out', fill: 'forwards' }); } catch {} setTimeout(() => o.remove(), 760); }
+  function toPip(i, x, y) { if (!L.pip) return; const [px, py, r] = L.pip(i), z = Math.min(L.W, L.H) * .034, o = at(px, py, NS.coin(z)); fx.append(o); try { o.in.animate([{ transform: `translate(${x - px}px,${y - py}px) scale(.3)` }, { transform: `translate(${x - px}px,${y - py - z}px) scale(1.2)`, offset: .35 }, { transform: `translate(0,0) scale(${r / z})` }], { duration: 750, easing: 'ease-in-out', fill: 'forwards' }); } catch {} setTimeout(() => o.remove(), 760); }
   function confetti() { const c = [C.orange, C.yellow, C.cyan, C.pink]; for (let i = 0; i < 12; i++) { const o = at(L.W * (.1 + .8 * i / 11), -20, S('rect', { x: -7, y: -10, width: 14, height: 20, rx: 5, fill: c[i % 4] })); fx.append(o); try { o.in.animate([{ transform: 'translateY(0) rotate(0)' }, { transform: `translateY(${L.H + 60}px) rotate(${360 + i * 40}deg)` }], { duration: 1500, delay: i % 4 * 80, easing: 'ease-in', fill: 'both' }); } catch {} setTimeout(() => o.remove(), 1900); } }
 
   // ---- 하루 시간 ----
