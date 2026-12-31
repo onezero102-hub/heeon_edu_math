@@ -5,16 +5,16 @@
   let cur, sc, IT, t; // t: 지금 문제의 상태
 
   // 판을 연다. 판마다 제 열 칸을 따로 갖고, 하던 판이면 하던 문제부터
-  const roundOf = (c) => NS.bundleOf(c.b).rounds[c.no], isPath = (c) => c.b[0] !== 't' || c.b === 'teen', isToday = (c) => c.b === NS.prog.b && c.no === NS.prog.r;
+  const roundOf = (c) => NS.bundleOf(c.b).rounds[c.no], isPath = (c) => NS.BUNDLES.some(b => b.id === c.b), isToday = (c) => c.b === NS.prog.b && c.no === NS.prog.r;
   const doneNow = () => { const p = cur.items[cur.i]; return cur.items.slice(0, cur.i).reduce((s, x) => s + NS.weigh(x), 0) + (!p ? 0 : p.L || p.fill ? NS.filled(p) : t.ok ? 1 : 0); };
   NS.doneOf = (k) => { const c = NS.prog.curs[k]; return c ? c.items.slice(0, c.i).reduce((s, x) => s + NS.weigh(x), 0) + (c.items[c.i] ? NS.filled(c.items[c.i]) : 0) : 0; };
   NS.play = (b, no = 0) => {
     if (NS.timeUp()) return; const go = NS.prog, k = b + '.' + no, r = NS.bundleOf(b).rounds[no]; cur = go.curs[k] = go.curs[k] || { b, no, i: 0, items: NS.build(r), help: [], hard: 0, streak: 0, miss: 0, sec: 0 }; go.been[k] = 1; NS.save(); let t0 = NS.day.used;
     const line = r.play === 'lines' || r.play === 'pairs';
-    sc = { name: 'round', finish: true, bg: C.sky, enter: () => ask(), draw(L, g) { NS.hud(L, g, NS.count(cur.items), doneNow()); IT.draw(L, g); }, tap: (k, e) => IT.tap && IT.tap(k, e), down: p => IT.down && IT.down(p), move: (...a) => IT.move && IT.move(...a), up: (...a) => IT.up && IT.up(...a), release: () => IT.release && IT.release(), hint: () => IT.hint && IT.hint(), clock() { cur.sec += Math.max(0, NS.day.used - t0); t0 = NS.day.used; } };
+    sc = { name: 'round', finish: true, bg: r.play === 'comb' ? NS.HONEY().bg : C.sky, enter: () => ask(), draw(L, g) { NS.hud(L, g, NS.count(cur.items), doneNow()); IT.draw(L, g); }, tap: (k, e) => IT.tap && IT.tap(k, e), down: p => IT.down && IT.down(p), move: (...a) => IT.move && IT.move(...a), up: (...a) => IT.up && IT.up(...a), release: () => IT.release && IT.release(), hint: () => IT.hint && IT.hint(), clock() { cur.sec += Math.max(0, NS.day.used - t0); t0 = NS.day.used; } };
     load(); NS.go(sc);
   };
-  const load = () => { t = { miss: 0, it: cur.items[cur.i] }; sc.busy = false; const p = roundOf(cur).play; IT = p === 'hop' ? Hop : p === 'split' ? Split : p === 'join' ? Join : p === 'take' ? Take : p === 'cross' ? (t.it.t === 'pad' ? Pad : Cross) : Lines; if (IT.init) IT.init(); };
+  const load = () => { t = { miss: 0, it: cur.items[cur.i] }; sc.busy = false; const p = roundOf(cur).play; IT = p === 'hop' ? Hop : p === 'split' ? Split : p === 'stair' ? Stair : p === 'comb' ? Comb : p === 'join' ? Join : p === 'take' ? Take : p === 'cross' ? (t.it.t === 'pad' ? Pad : Cross) : Lines; if (IT.init) IT.init(); };
   const ask = () => { if (IT.ask) IT.ask(); };
   const wrong = (text) => { t.miss++; cur.miss++; bad(); say(text); NS.wake(4000); }, hold = (ms, f) => { sc.busy = true; NS.later(ms, () => { sc.busy = false; f(); }); };
   // 도움 그림이 나온 문제를 적어 둔다. 한 식은 한 번만
@@ -27,7 +27,7 @@
     draw(L, g) { NS.hud(L, g, 0, 0); const z = Math.min(L.W * .4, L.H * .5), v = !L.wide, put = (k, i, r, m) => g.append(key(at(L.W / 2 + (v ? 0 : (i - .5) * L.W * .46), L.top + (L.bot - L.top) * (v ? .27 + i * .46 : .5), box(z * 1.06, z * 1.06, '#fff'), S('g', { transform: `translate(0 ${-z * .1})` }, mon(i ? 0 : 1, z * .62, { mood: m })), T(0, z * .36, r.sign, z * .22)), k)); put('keep', 0, roundOf(c), 'wink'); put('today', 1, NS.bundleOf(go.b).rounds[go.r] || roundOf(c), 'up'); } }); }
   // 도움이 넷 이상이거나 10 을 넘는 식에서 둘 이상 막히면 오늘 판을 한 번 더(두 번까지). 숫자는 열 칸을 채울 때마다 받는다
   function finish() {
-    const go = NS.prog, k = cur.b + '.' + cur.no, path = isPath(cur); delete go.curs[k]; if (!path) { NS.save(); const b = cur.b; return NS.finale('times', () => NS.play(b)); }
+    const go = NS.prog, k = cur.b + '.' + cur.no, path = isPath(cur); delete go.curs[k]; if (!path) { NS.save(); const { b, no } = cur; return NS.finale(b === 'split' ? 'split' : 'times', () => NS.play(b, no)); }
     NS.addLog({ d: NS.today(), b: cur.b, no: cur.no, miss: cur.miss, sec: cur.sec, help: cur.help }); if (isToday(cur)) { if ((cur.help.length >= 4 || cur.hard >= 2) && go.again < 2) go.again++; else { go.again = 0; [go.b, go.r] = NS.nextOf(go.b, go.r); } go.day = NS.today(); } go.done[k] = 1; go.got += 10; NS.save();
     let ph = 0; const n = go.got, end = { name: 'end', bg: C.sky, air: true, busy: true, enter() { NS.tone(523); NS.later(900, () => { ph = 1; NS.paint(); cls(end.o, 'pop'); NS.tada(); if (n % 100 === 0) NS.confetti(); say([n + '!', n + '!'], NS.safe(() => { ph = 2; end.busy = false; NS.paint(); })); }); },
       tap(k) { if (k === 'more') go.b ? NS.play(go.b, go.r) : NS.home(); if (k === 'got') say(V.num(n)); }, hint: () => end.big,
@@ -79,6 +79,40 @@
     tap(k) { if (k[0] !== 'n' || t.stage !== 1 || t.ok) return; const n = +k.slice(1), it = t.it;
       if (n !== it.v) { t.bad = true; wrong(V.no(n)); if (t.miss >= 2) { t.help = true; helped({ a: it.n, op: '−', b: it.a }); } NS.paint(); const e = document.querySelector(`[data-k="${k}"]`); if (e) cls(e, 'no'); return hold(900, () => { t.bad = false; NS.paint(); }); }
       const [x, y] = t.pos[n]; right([{ say: it.hide ? V.hidFull(it.n, it.a, it.v) : V.cutFull(it.n, it.a, it.v) }], x, y); [...t.left, ...t.right].forEach(([a, c]) => { const o = at(t.top[0], t.top[1], bit(12, C.yellow)), f = document.getElementById('fx'); NS.later(450, () => { f.append(o); fly(o, a - t.top[0], c - t.top[1], 480); setTimeout(() => o.remove(), 490); }); }); }
+  };
+
+  // ---- 계단: 더하는 수만큼 칸이 있다. 계단을 누르면 한 칸씩 가며 수가 나타나고, 답을 바로 골라도 된다 ----
+  const Stair = {
+    init() { t.at = 0; }, ask() { say(V.ask(t.it.q)); },
+    draw(L, g) {
+      const { q, opts } = t.it, N = q.b, up = q.op === '+', H = L.bot - L.top, side = L.small && L.wide, cy = L.top + H * (side ? .13 : .13), z = Math.min((L.W - 36) / Math.max(5.6, eqEm(q)), H * (side ? .2 : .17)); g.append(key(equation(q, L.W / 2, cy, z, t.ans), 'eq'));
+      const hh = H * .23, hy = L.bot - H * .02 - hh / 2, y1 = hy - hh / 2 - H * .045, y0 = cy + z * .66, sw = Math.min((L.W - 24) / (N + 1), 150), x0 = L.W / 2 - sw * (N + 1) / 2, mz = Math.min(sw * 1.02, (y1 - y0) * .34), low = Math.max(Math.min(sw * .62, (y1 - y0) * .24), (y1 - y0) * .17), rise = (y1 - y0 - mz - low) / N, topOf = (i) => y1 - low - rise * (up ? i : N - i), xOf = (i) => x0 + sw * (i + .5), num = (i) => q.a + (up ? i : -i);
+      const st = S('g', {}); for (let i = 0; i <= N; i++) { const y = topOf(i), v = num(i), seen = i <= t.at, ten = seen && v === 10, last = i === N; st.append(S('rect', { x: xOf(i) - sw / 2 + 2, y, width: sw - 4, height: y1 - y, rx: Math.min(14, sw * .16), fill: ten ? C.ten : i === t.at ? C.orange : seen ? '#FFB48F' : last ? C.yellow : '#fff' })); if (seen || (t.help && !last)) st.append(T(xOf(i), y + low * .5, v, Math.min(low * .62, sw * .52), ten || i === t.at ? '#fff' : C.ink)); else if (last) st.append(T(xOf(i), y + low * .5, '?', Math.min(low * .62, sw * .52))); }
+      st.append(S('rect', { x: x0, y: y0, width: sw * (N + 1), height: y1 - y0, fill: 'transparent' })); g.append(key(st, 'step'));
+      const px = xOf(t.at), py = topOf(t.at) - mz * .46, m = at(px, py, mon(1, mz, { skin: up ? C.green : C.violet, mood: t.ok ? 'yum' : t.ans ? 'squint' : 'up' })); m.setAttribute('pointer-events', 'none'); m.id = 'walker'; g.append(m);
+      if (t.from !== undefined) { const dx = xOf(t.from) - px, dy = topOf(t.from) - topOf(t.at), far = Math.abs(t.at - t.from) > 1, hi = Math.min(0, dy) - mz * (far ? .7 : .4); t.from = undefined; try { m.in.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: `translate(${dx / 2}px,${hi}px)`, offset: .5 }, { transform: 'none' }], { duration: far ? 650 : 320, easing: 'ease-in-out' }); } catch {} }
+      const w = Math.min((L.W - 30) / 3.25, hh * 1.3), row = S('g', { class: 'a' }); t.pos = {}; opts.forEach((n, i) => { t.pos[n] = [L.W / 2 + (i - 1) * w * 1.14, hy]; if (!t.ok) row.append(key(at(...t.pos[n], holder(n, w, hh, i)), 'n' + n)); }); g.append(row); t.h = m;
+    },
+    hint: () => t.h,
+    tap(k) { const { q } = t.it, N = q.b; if (t.ok) return; if (k === 'eq') return this.ask();
+      if (k === 'step') { t.from = t.at; t.at++; const v = q.a + (q.op === '+' ? t.at : -t.at); if (t.at === N) return this.win(); NS.tone(v % 10 === 0 ? 784 : 400 + t.at * 40, .14); say(V.num(v)); return NS.paint(); }
+      if (k[0] !== 'n') return; const n = +k.slice(1); if (n === q.v) { t.from = t.at; t.at = N; return this.win(n); } t.ans = { n, ok: false }; wrong(V.no(n)); if (t.miss >= 2) { t.help = true; helped(q); } NS.paint(); hold(900, () => { t.ans = null; NS.paint(); }); },
+    win() { const { q } = t.it; t.ans = { n: q.v, ok: true }; right([q], ...t.pos[q.v]); }
+  };
+
+  // ---- 벌집에서 답 찾기: 열 문제가 벌집 하나를 함께 쓰고, 맞힐 때마다 꿀이 찬다 ----
+  const Comb = {
+    init() { t.off = []; }, ask() { say(V.ask(t.it.q)); },
+    draw(L, g) {
+      const { q, board } = t.it, Q = NS.HONEY(), H = L.bot - L.top, side = L.small && L.wide, cy = L.top + H * (side ? .13 : .13), z = Math.min((L.W - 36) / Math.max(5.6, eqEm(q)), H * (side ? .2 : .17)); g.append(key(equation(q, L.W / 2, cy, z, t.ans), 'eq'));
+      const cols = L.wide ? 5 : L.W < 500 ? 3 : 4, rows = Math.ceil(board.length / cols), y0 = cy + z * .8, y1 = L.bot - H * .02, r = Math.min((L.W - 30) / (cols + .5) / 1.732, (y1 - y0) / (rows * 1.5 + .5)), w = r * 1.732, gx = L.W / 2 - w * (cols + .5) / 2 + w / 2, gy = (y0 + y1) / 2 - (rows * 1.5 + .5) * r / 2 + r, pos = (i) => [gx + (i % cols + (i / cols | 0) % 2 / 2) * w, gy + (i / cols | 0) * r * 1.5], hex = 'M' + NS.range(0, 5).map(i => `${Math.sin(i * Math.PI / 3) * r * .9} ${-Math.cos(i * Math.PI / 3) * r * .9}`).join('L') + 'z';
+      const full = cur.items.slice(0, cur.i + (t.ok ? 1 : 0)).map(p => p.q.v); t.cells = {}; board.forEach((n, i) => { const on = full.includes(n), dim = !on && t.off.includes(n), [x, y] = pos(i), o = key(at(x, y, S('path', { d: hex, fill: on ? Q.full : Q.cell, stroke: on ? Q.full : Q.cell, 'stroke-width': r * .08, 'stroke-linejoin': 'round' }), T(0, 0, n, r * .8, on ? '#fff' : '#3A2A1A')), 'h' + n); if (dim) o.setAttribute('opacity', .3); t.cells[n] = o; g.append(o); });
+      const last = cur.i ? cur.items[cur.i - 1].q.v : null, spotOf = (n) => pos(board.indexOf(n)), rest = [L.wide ? Math.max(L.l + r * .9, gx - w * 1.35) : L.l + r * .62, side || L.wide ? (y0 + y1) / 2 : cy + z * .9], home = last === null ? rest : spotOf(last), here = t.ok ? spotOf(q.v) : home, br = r * (last === null && !t.ok ? .6 : .8), b = at(here[0], here[1] - (t.ok || last !== null ? r * .12 : 0), S('g', { class: 'hover' }, NS.beeArt(br, t.ok ? q.v : last === null ? undefined : last, { sad: t.sad }))); b.setAttribute('pointer-events', 'none'); b.id = 'bee'; g.append(b); t.h = b;
+      const fr = t.ok ? home : null; if (t.ok && !t.flew) { t.flew = true; try { b.in.animate([{ transform: `translate(${fr[0] - here[0]}px,${fr[1] - here[1]}px)` }, { transform: `translate(${(fr[0] - here[0]) / 2}px,${(fr[1] - here[1]) / 2 - r * .9}px) rotate(8deg)`, offset: .5 }, { transform: 'none' }], { duration: 560, easing: 'ease-in-out' }); } catch {} } if (t.bump !== undefined) { const [bx, by] = spotOf(t.bump); t.bump = undefined; try { b.in.animate([{ transform: 'none' }, { transform: `translate(${(bx - here[0]) * .6}px,${(by - here[1]) * .6}px)`, offset: .4 }, { transform: 'none' }], { duration: 750, easing: 'ease-in-out' }); } catch {} } t.pos = spotOf(q.v);
+    },
+    hint: () => t.h,
+    tap(k) { if (t.ok) return; if (k === 'eq') return this.ask(); if (k[0] !== 'h') return; const n = +k.slice(1), { q, board } = t.it, full = cur.items.slice(0, cur.i).map(p => p.q.v); if (full.includes(n)) return cls(t.cells[n], 'no'); if (n === q.v) { t.ans = { n, ok: true }; return right([q], ...t.pos); }
+      t.ans = { n, ok: false }; t.bump = n; t.sad = true; wrong(V.no(n)); if (t.miss >= 2) { helped(q); const keep = board.filter(x => x !== q.v && x !== n && !full.includes(x)).sort((a, b) => Math.abs(a - q.v) - Math.abs(b - q.v)).slice(0, 2).concat(q.v); t.off = board.filter(x => !keep.includes(x)); } NS.paint(); cls(t.cells[n], 'no'); hold(900, () => { t.ans = null; t.sad = false; NS.paint(); }); }
   };
 
   // ---- 떼기 판이 함께 쓰는 자리. n = 열 칸 판이 몇 개 놓이나 ----

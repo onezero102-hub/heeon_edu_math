@@ -10,7 +10,7 @@
 
   // ==== 벌집: 벌이 수를 따라 꽃까지 날아간다. 수 순서대로 아니면 구구단을 처음부터 ====
   const HONEY = () => C.night ? { bg: '#8A4B00', cell: '#FFE9AE', full: '#FF9A0A', on: '#fff' } : { bg: '#FFB31A', cell: '#FFF3CF', full: '#E97700', on: '#26315C' };
-  const DK = '#3A2A1A';
+  NS.HONEY = HONEY; const DK = '#3A2A1A';
   function beeArt(r, n, o = {}) {
     const w = S('g', { class: 'wing' }, S('ellipse', { cx: -r * .34, cy: -r * .72, rx: r * .3, ry: r * .46, fill: '#fff', opacity: .92, transform: `rotate(-24 ${-r * .34} ${-r * .72})` }), S('ellipse', { cx: r * .34, cy: -r * .72, rx: r * .3, ry: r * .46, fill: '#fff', opacity: .92, transform: `rotate(24 ${r * .34} ${-r * .72})` })), k = r * .92, id = 'bee' + (++nBee);
     return G(w, S('clipPath', { id }, S('ellipse', { rx: k, ry: r * .68 })), S('ellipse', { rx: k, ry: r * .68, fill: '#FFC81E' }), S('g', { 'clip-path': `url(#${id})` }, S('rect', { x: -k, y: -r, width: k * .26, height: r * 2, fill: DK }), S('rect', { x: k * .74, y: -r, width: k * .26, height: r * 2, fill: DK })), [-1, 1].map(d => S('circle', { cx: d * r * .24, cy: -r * .34, r: r * .1, fill: DK })), S('path', { d: o.sad ? `M${-r * .1} ${-r * .14}q${r * .1} ${-r * .09} ${r * .2} 0` : `M${-r * .12} ${-r * .2}q${r * .12} ${r * .13} ${r * .24} 0`, fill: 'none', stroke: DK, 'stroke-width': r * .06, 'stroke-linecap': 'round' }), n === undefined ? null : T(0, r * .24, n, r * (String(n).length > 2 ? .46 : .58), DK));

@@ -1,0 +1,33 @@
+/* 엘리베이터: 식의 앞 수가 지금 층. 더하는 만큼 올라가고 빼는 만큼 내려가서 문을 연다 */
+(() => {
+  'use strict';
+  const NS = window.NS, { C, S, G, T, at, key, cls, box, mon, equation, eqEm, V, say, good, bad, R, pick, mix, add, sub } = NS;
+  // 10 을 넘는 식 셋, 내려가는 식 둘, 100 앞뒤 하나, 십씩 둘. 누르는 횟수는 다섯 번까지
+  const items = () => { const m = mix([9, 8, 7, 6].map(a => add(a, R(11 - a, 5)))), d = mix([11, 12, 13]).slice(0, 2).map(a => sub(a, R(a - 9, 5))), big = pick([add(98, R(3, 5)), add(97, 4), add(99, 3), sub(101, 3), add(198, 4), sub(203, 5)]); return [m[0], m[1], d[0], add(pick([20, 30, 34, 45]), pick([10, 20, 30])), m[2], d[1], big, sub(pick([50, 60, 72, 85]), pick([10, 20]))].map((q, i) => ({ q, show: i < 4 })); };
+  NS.liftItems = items;
+  let nLift = 0;
+  NS.lift = () => {
+    if (NS.timeUp()) return; const t = { items: items(), i: 0 }, it = () => t.items[t.i], unit = () => it().q.b >= 10 ? 10 : 1, set = () => Object.assign(t, { cur: it().q.a, miss: 0, ok: false, open: false, bad: false, help: false, from: 0 }), ask = () => say(V.ask(it().q)); set();
+    const sc = { name: 'lift', finish: true, get bg() { return C.sky; }, t, enter: ask, hint: () => t.h,
+      draw(L, g) {
+        const { q, show } = it(), H = L.bot - L.top, small = L.small && L.wide, cx = small ? L.W * .68 : L.W / 2, cy = L.top + H * (small ? .14 : .115), z = Math.min((small ? L.W * .58 : L.W - 36) / Math.max(5.6, eqEm(q)), H * (small ? .2 : .15)), y0 = small ? L.top + 4 : cy + z * .95 + H * .055, tw = Math.min(L.W * (small ? .34 : .54), 520), x0 = L.l + (small ? 14 : L.W * .05), n = small ? 3 : 5, fh = (L.bot + 4 - y0) / n, mid = y0 + fh * n / 2, u = unit();
+        [[.02, .5, .13], [.2, .34, .12], [.6, .42, .13], [.76, .26, .12], [.89, .46, .12]].forEach(([x, h, w]) => g.append(S('rect', { x: L.W * x, y: L.H - H * h, width: L.W * w, height: H * h + 4, rx: 10, fill: C.road, opacity: .45 }))); NS.hud(L, g, t.items.length, t.i + (t.ok ? 1 : 0)); g.append(key(equation(q, cx, cy, z, t.ok ? { n: q.v, ok: true } : t.bad ? { n: t.cur, ok: false } : undefined), 'eq'));
+        // 움직일 층수를 화살표로. 한 층 갈 때마다 하나씩 찬다
+        const moved = Math.abs(t.cur - q.a) / u, need = q.b / u, dir = q.op === '+' ? 1 : -1; if (show || t.help) { const r = Math.min(z * .2, 20), gap = r * 2.7, y = cy + z * .86; for (let i = 0; i < need; i++) { const on = i < moved && Math.sign(t.cur - q.a) === dir; g.append(at(cx + (i - (need - 1) / 2) * gap, y, S('path', { d: `M0 ${-r * dir}L${r} ${r * .75 * dir}H${-r}z`, fill: on ? C.orange : C.road, stroke: on ? C.orange : C.road, 'stroke-width': r * .35, 'stroke-linejoin': 'round' }))); } }
+        const id = 'lf' + (++nLift), tower = S('g', { class: 'a' }), clip = S('g', { 'clip-path': `url(#${id})` }, tower); g.append(S('clipPath', { id }, S('rect', { x: x0 - 4, y: y0, width: tw + 8, height: fh * n })), clip); if (t.cur < 9 && u === 1) tower.append(S('rect', { x: x0 - 4, y: mid + (t.cur - 1) * fh + fh / 2, width: tw + 8, height: L.H, fill: C.hill }));
+        for (let k = -7; k <= 7; k++) { const f = t.cur + k * u; if (f < 1) continue; const y = mid - k * fh, ten = u === 1 && f % 10 === 0; tower.append(S('rect', { x: x0, y: y - fh / 2 + 4, width: tw, height: fh - 8, rx: Math.min(24, fh * .2), fill: ten ? C.ten : '#fff' }), T(x0 + tw * .27, y, f, Math.min(fh * .58, tw * (f > 99 ? .22 : .27)), ten ? '#fff' : C.ink)); }
+        if (t.from) { const d = Math.max(-3, Math.min(3, t.from)) * fh; try { tower.animate([{ transform: `translateY(${-d}px)` }, { transform: 'none' }], { duration: 330, easing: 'ease-out' }); } catch {} t.from = 0; }
+        const cw = Math.min(tw * .36, fh * 1.15), ch = fh - 16, X = x0 + tw - cw / 2 - 12, slide = t.open ? cw * .42 : 0, cab = at(X, mid, S('rect', { x: -cw / 2 + 2, y: -ch / 2 + 2, width: cw - 4, height: ch - 4, rx: 12, fill: '#3A2A1A' }), t.open ? S('g', { transform: `translate(0 ${ch * .04})` }, mon(t.i + 1, Math.min(cw * .9, ch * .88), { mood: t.ok ? 'yum' : 'squint' })) : null, [-1, 1].map(d => { const w = cw / 2 - slide; return S('rect', { x: d < 0 ? -cw / 2 : cw / 2 - w, y: -ch / 2, width: w - 1.5, height: ch, rx: 10, fill: t.ok ? C.green : C.orange }); }), t.open ? null : [-1, 1].map(d => S('circle', { cx: d * cw * .1, r: cw * .035, fill: '#fff' }))); cab.id = 'cab'; g.append(cab);
+        const px = small ? L.W * .68 : (x0 + tw + L.r) / 2, pw = L.r - x0 - tw, br = small ? Math.min(pw * .13, fh * .5) : Math.min(pw * .27, H * .095, 88), bh = small ? br * 1.7 : br * 1.9, btn = (d) => key(at(small ? px + d * br * 2.9 : px, small ? mid + fh * .62 : mid - d * (bh * .5 + br + 14), S('circle', { r: br, fill: '#fff' }), S('path', { d: `M0 ${-br * .42 * d}L${br * .46} ${br * .3 * d}H${-br * .46}z`, fill: d > 0 ? C.green : C.yard, stroke: d > 0 ? C.green : C.yard, 'stroke-width': br * .16, 'stroke-linejoin': 'round' }), u > 1 ? T(0, br * .1 * d, 10, br * .36, '#fff') : null), d > 0 ? 'up' : 'dn');
+        t.h = null; if (t.ok) return; const bw = small ? br * 3 : Math.min(pw * .86, br * 3.1), a = br * .8, word = T(0, bh * .22, '문 열기', Math.min(bh * .2, bw * .17)); word.setAttribute('class', 'ko');
+        const door = key(at(px, small ? mid + fh * .62 : mid, box(bw, bh, C.yellow), S('path', { d: `M${-a * .18} ${-a * .3}L${-a * .5} 0L${-a * .18} ${a * .3}M${a * .18} ${-a * .3}L${a * .5} 0L${a * .18} ${a * .3}`, transform: `translate(0 ${small ? 0 : -bh * .12})`, fill: 'none', stroke: C.ink, 'stroke-width': br * .15, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }), small ? null : word), 'door'); g.append(btn(1), btn(-1), door); t.h = moved ? door : null;
+      },
+      tap(k) { if (k === 'eq') return ask(); if (t.ok) return; const { q } = it(), u = unit(); if (k === 'up' || k === 'dn') { const f = t.cur + (k === 'up' ? u : -u); if (f < 1 || f > q.a + 60) return; t.from = t.cur > f ? 1 : -1; t.cur = f; NS.tone(f % 10 === 0 ? 660 : 440, .1, .08); say(V.num(f)); return NS.paint(); }
+        if (k !== 'door') return;
+        // 틀리면 문이 열렸다 닫힌다. 두 번 틀리면 화살표를 보여 주고 처음 층으로
+        if (t.cur !== q.v) { t.bad = t.open = true; t.miss++; bad(); if (t.miss >= 2) t.help = true; say(V.no(t.cur)); NS.paint(); cls(document.getElementById('cab').firstChild, 'no'); sc.busy = true; return NS.later(1100, () => { sc.busy = false; t.bad = t.open = false; if (t.miss >= 2 && t.cur !== q.a) { t.from = Math.sign(t.cur - q.a); t.cur = q.a; } NS.paint(); NS.wake(4000); }); }
+        t.ok = t.open = true; good(); sc.busy = true; NS.paint(); let n = 2; const f = NS.safe(() => { if (!--n) next(); }); NS.later(1500, f); say(V.full(q), f); } };
+    function next() { if (t.i === t.items.length - 1) return NS.finale('lift', NS.lift); if (NS.timeUp()) return; t.i++; set(); sc.busy = false; NS.paint(); ask(); NS.wake(); }
+    NS.go(sc);
+  };
+})();
