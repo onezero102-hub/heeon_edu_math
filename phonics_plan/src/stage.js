@@ -5,7 +5,22 @@ const audio = () => { ac = ac || new (window.AudioContext || window.webkitAudioC
 const buffer = (id) => { const i = SOUND.map[id]; return bufs[i] = bufs[i] || audio().decodeAudioData(Uint8Array.from(atob(SOUND.data[i]), z => z.charCodeAt(0)).buffer); };
 const tone = (f, d = .13, v = .11, at = 0) => { if (!st.sound) return; try { const a = audio(), t = a.currentTime + at, o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02); } catch {} };
 const SC = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880], tada = () => [0, 2, 4, 5, 7].forEach((n, i) => tone(SC[n], .2, .1, i * .09)), ding = () => { tone(660); tone(880, .13, .11, .08); };
-const hush = () => { turn++; if (synth) synth.cancel(); if (src) { try { src.stop(); } catch {} src = null; } };
+let recEnd = null; // 녹음 중이면 멈추는 함수
+const hush = () => { turn++; if (recEnd) recEnd(); if (synth) synth.cancel(); if (src) { try { src.stop(); } catch {} src = null; } };
+/* 아이 목소리 녹음: 화면을 떠나면 사라진다. 저장하지도 보내지도 않는다 */
+const canRec = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder), sess = (t) => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch {} };
+function record(cb) { // 말이 끝나면(1.8초 조용하면) 저절로, 길어도 9초에 멈춘다
+  hush(); let dead = false, stream = null, mr = null, iv = 0; const parts = [], off = () => { clearInterval(iv); if (stream) stream.getTracks().forEach(t => t.stop()); sess('playback'); }, stop = () => { if (mr && mr.state !== 'inactive') mr.stop(); };
+  const kill = recEnd = () => { dead = true; if (recEnd === kill) recEnd = null; try { stop(); } catch {} off(); }; sess('play-and-record'); const a = audio();
+  navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then((s) => { stream = s; if (dead) return off(); mr = new MediaRecorder(s); mr.ondataavailable = (e) => { if (e.data && e.data.size) parts.push(e.data); };
+    mr.onstop = () => { if (recEnd === kill) recEnd = null; off(); if (dead) return; new Blob(parts, { type: mr.mimeType || 'audio/mp4' }).arrayBuffer().then(b => audio().decodeAudioData(b)).then(b => { if (!dead) cb.done(b); }, () => { if (!dead) cb.done(null); }); };
+    mr.start(); cb.start(); const an = a.createAnalyser(); an.fftSize = 1024; a.createMediaStreamSource(s).connect(an); const d = new Uint8Array(an.fftSize), t0 = Date.now(); let loud = 0;
+    iv = setInterval(() => { an.getByteTimeDomainData(d); let m = 0; for (const v of d) m = Math.max(m, Math.abs(v - 128)); cb.level(m / 128); const t = Date.now(); if (m > 9) loud = t; if (loud && t - loud > 1800 || !loud && t - t0 > 7000 || t - t0 > 9000) { clearInterval(iv); stop(); } }, 90);
+  }).catch((e) => { const was = dead; kill(); if (!was) cb.fail(e); }); return { stop };
+}
+function replay(b, then) { // 작은 목소리는 키워서
+  hush(); const a = audio(), d = b.getChannelData(0); let m = .05; for (let i = 0; i < d.length; i += 8) m = Math.max(m, Math.abs(d[i])); const g = a.createGain(), n = src = a.createBufferSource(), me = turn; g.gain.value = Math.min(6, .9 / m); n.buffer = b; n.connect(g).connect(a.destination); n.onended = () => { if (me === turn && then) then(); }; n.start();
+}
 const voice = (ko) => { const vs = synth.getVoices(), names = ko ? ['Yuna', '유나', 'Google 한국의'] : ['Samantha', 'Ava', 'Google US English']; return names.map(n => vs.find(v => v.name.startsWith(n))).find(Boolean) || vs.find(v => v.lang.replace('_', '-') === (ko ? 'ko-KR' : 'en-US')); };
 const ko = (t) => ({ ko: t }), snd = (id) => ({ id }), rest = (ms) => ({ wait: ms });
 const heard = []; // 검사용: 방금 낸 소리들
@@ -51,7 +66,7 @@ const BG = { merge: '#FEF3EB', magic: '#F4F0FB', meet: '#FFFAEA', hear: '#EEF8FA
 // 같은 글자 친구는 어디서나 같은 색과 모양. 글자가 곧 이름표다
 const numOf = (t) => { const u = t.length === 1 ? byId['1:' + t] : UNITS.find(x => x.b > 1 && x.pat === t); return u ? u.n : [...t].reduce((s, k) => s * 7 + k.charCodeAt(0), 3) % 32; };
 const pal = (t, kind) => friend(t, numOf(t), kind), label = (id, kind) => pal(byId[id].label, kind);
-const setStage = (bg) => { run++; hush(); items = []; held = null; on = {}; stir = () => {}; W = innerWidth; H = innerHeight; $('play').style.setProperty('--c', BG[bg]); stage.replaceChildren(scenery()); document.querySelectorAll('#play .line').forEach(e => e.remove()); tools.replaceChildren(); title(''); };
+const setStage = (bg) => { run++; hush(); items = []; held = null; on = {}; stir = () => {}; W = innerWidth; H = innerHeight; $('play').style.setProperty('--c', BG[bg]); stage.replaceChildren(scenery()); document.querySelectorAll('#play .rec, #play .line').forEach(e => e.remove()); tools.replaceChildren(); title(''); };
 const still = (g, x, y, s) => { g.style.pointerEvents = 'none'; stage.append(put(g, x, y, s / 100)); return g; };
 const EAR = () => G(G(S('circle', { r: 50, fill: '#fff' }), S('path', { d: 'M-26 -10v20h13l19 16v-52l-19 16zM16 -14q12 14 0 28M27 -24q20 24 0 48', fill: 'none', stroke: INK, 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })));
 const textW = (t) => { if (!t) return 0; // 글자 크기 1일 때의 폭. 화면에 그려 재고, 못 재면 어림한다
@@ -89,6 +104,6 @@ function scene(list, cy, h, answer) {
   const parts = answer ? [...new Set(list.flatMap(t => t.split(/[<>]/)))] : list, z = Math.min(W / (parts.length + .3) * .9, h, 300), out = [], add = (w, x, y, q, g) => { const it = item(g || many(w), x, y, q, { tap() { buzz(it); speak(w.split('*')[0]); } }); out.push(it); return it; };
   parts.forEach((t, i) => { const x = W / 2 + (i - (parts.length - 1) / 2) * z * 1.14, [a, b] = t.split(/[<>]/), k = z * .84 / 100;
     if (!b) { if (t === answer) stage.append(S('circle', { cx: x, cy, r: z * .56, fill: '#fff', stroke: C.S, 'stroke-width': 4, 'stroke-dasharray': '3 11', 'stroke-linecap': 'round' })); return add(t, x, cy, z * (answer && t !== answer ? .8 : .86)); }
-    if (t.includes('>')) { const by = cy + z * .22, s = .64, it = (add(b, x, by, k * 100), add(a, x, by, k * 100 * s)), bb = it.g.firstChild.getBBox(), top = TOP[b] === undefined ? -32 : TOP[b]; it.y = it.hy = by + (top - (bb.y + bb.height) * s) * k; put(it.g, x, it.y, it.s); return; }
+    if (t.includes('>')) { const by = cy + z * .22, s = .64, it = (add(b, x, by, k * 100), add(a, x, by, k * 100 * s)), bb = it.g.firstChild.getBBox(), top = TOP[b] === undefined ? -32 : TOP[b]; it.y = it.hy = by + (top - (bb.y + bb.height) * s) * k; it.g.classList.remove('mv'); put(it.g, x, it.y, it.s); void it.g.getBoundingClientRect(); it.g.classList.add('mv'); return; }
     const [ix, iy, s, fy] = IN[b] || [0, 0, .5], by = cy + (iy < -10 ? z * .14 : 0); add(b, x, by, k * 100, b === 'pan' ? barePan() : null); add(a, x + ix * k, by + iy * k, k * 100 * s); if (fy !== undefined) add(b, x, by, k * 100, frontOf(b, fy)).tap = () => {}; }); return out;
 }

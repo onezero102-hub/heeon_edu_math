@@ -61,7 +61,7 @@ function ask(q, o) {
   }
   function win(it) {
     if (rail) { const car = cars[slot]; car.full = true; it.off = 1; if (k === 'build') picks.splice(picks.indexOf(it), 1); else picks.forEach(p => { if (p !== it) p.g.style.opacity = 0; }); move(it, car.x, car.y, .2); later(260, () => { gone(it); car.draw(true); buzz(car); }); if (cars.some(c0 => !c0.full)) { lock = true; if (!isSilent(q.tiles || [], slot)) speak(bits(car.c0.t)); ding(); return later(k === 'build' ? 650 : 900, () => { lock = false; nextSlot(); }); } }
-    over = true; clearTimeout(idleT); tools.replaceChildren(...[...tools.children].filter(x => !x.classList.contains('help'))); ding(); const cheer = !o.free && ++cheerN % 3 === 0 ? ko(k === 'swap' && q.easy ? CHEER.build : CHEER[k]) : null; const slow = k === 'build' || k === 'swap'; o.solved({ tap: used, ms: clock.now() - t0, long: (cheer ? 1300 : 0) + (slow ? 500 + cars.length * 520 : 0), then: k === 'sent' ? (go) => { line.fill(); line.ko(); picks.scene.forEach(gone); stage.querySelectorAll('circle[stroke-dasharray]').forEach(e => e.remove()); scene(text.scene, a.top + a.h * .58, a.h * (low ? .56 : .56)).forEach(e => e.g.firstChild.classList.add('pop')); title(''); later(650, () => readAloud(line, text.t, () => ender(line, text.t, go))); } : null });
+    over = true; clearTimeout(idleT); tools.replaceChildren(...[...tools.children].filter(x => !x.classList.contains('help'))); ding(); const cheer = !o.free && ++cheerN % 3 === 0 ? ko(k === 'swap' && q.easy ? CHEER.build : CHEER[k]) : null; const slow = k === 'build' || k === 'swap'; o.solved({ tap: used, ms: clock.now() - t0, long: (cheer ? 1300 : 0) + (slow ? 500 + cars.length * 520 : 0), then: k === 'sent' ? (go) => { line.fill(); line.ko(); picks.scene.forEach(gone); stage.querySelectorAll('circle[stroke-dasharray]').forEach(e => e.remove()); scene(text.scene, a.top + a.h * .56, a.h * .44).forEach(e => e.g.firstChild.classList.add('pop')); title(''); later(650, () => readAloud(line, text.t, () => ender(line, text.t, go, q.more))); } : null });
     picks.forEach(p => { if (p !== it) p.g.style.opacity = .22; });
     if (k === 'read') { tokens.gapTo(0, true); speak(q.w, cheer); buzz(it); it.g.firstChild.classList.add('dance'); }
     else if (k === 'hear') { buzz(it); it.g.firstChild.classList.add('dance'); speak(snd(q.u), cheer); }
@@ -143,14 +143,20 @@ function magicE(s, done) {
 
 /* ===== 이어 듣기: 세 문장을 처음부터 끝까지. 문항은 없다 ===== */
 function tell(s, done, k = s.one || 0) { // one: 그 문장 하나만 듣고 한 번 더 천천히
-  setStage('story'); const x = SENT[s.set][k], a = area(), low = H < 500, line = sentLine(x, a.top - (low ? 8 : 0), a.h * .32); if (x.blank) line.spans.forEach(e => { if (e.word.replace(/[^A-Za-z]/g, '') === x.blank) e.classList.add('mine'); }); line.ko(); const one = s.one !== undefined; if (one) title('문장을 들어요'); else if (!k) title('이야기를 들어요'); scene(x.scene, a.top + a.h * .68, a.h * .58).forEach(e => e.g.firstChild.classList.add('sway'));
-  probe.q = null; probe.go = () => {}; later(500, () => readAloud(line, x.t, () => later(600, () => { if (!one && k < 2) return tell(s, done, k + 1); ender(line, x.t, done); })));
+  setStage('story'); const one = s.one !== undefined, x = SENT[s.set][k], a = area(), low = H < 500, line = sentLine(x, a.top - (low ? 8 : 0), a.h * .32); if (x.blank) line.spans.forEach(e => { if (e.word.replace(/[^A-Za-z]/g, '') === x.blank) e.classList.add('mine'); }); line.ko(); if (one) title('문장을 들어요'); else if (!k) title('이야기를 들어요'); scene(x.scene, a.top + a.h * (one ? low ? .55 : .57 : .68), a.h * (one ? .44 : .58)).forEach(e => e.g.firstChild.classList.add('sway'));
+  probe.q = null; probe.go = () => {}; later(500, () => readAloud(line, x.t, () => later(600, () => { if (!one && k < 2) return tell(s, done, k + 1); ender(line, x.t, done, s.more); })));
 }
-// 문장 끝: 저절로 넘어가지 않는다. 단어를 마음껏 눌러 보고 '다 했어요'를 누르면 끝난다
-function ender(line, text, done) {
-  let quit = false; const finish = () => { if (quit) return; quit = true; hush(); ding(); later(500, done); }, read = () => { line.touched = false; readAloud(line, text, () => {}, .8); }, box = el('div', 'enders');
-  box.append(btn('help again', EARPIC, read), btn('help fin', '다 했어요', finish)); box.firstChild.setAttribute('aria-label', '다시 듣기'); tools.append(box); title('단어를 눌러 봐요'); probe.q = null; probe.go = finish; line.touched = false;
-  speak(ko('따라 말해 봐요.')); later(2400, () => { if (!line.touched && !quit) read(); });
+// 문장 끝: 저절로 넘어가지 않는다. 단어를 눌러 보고, 따라 말해 녹음하고, 단추를 누르면 끝난다
+const MICPIC = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="6" width="20" height="33" rx="10"/><path d="M13 30a19 19 0 0038 0M32 49v9M22 58h20"/></svg>', MEPIC = '<svg viewBox="0 0 64 64" aria-hidden="true"><path class="f" d="M20 12l32 20-32 20z"/></svg>';
+function ender(line, text, done, more) {
+  let quit = false, mine = null, rec = null; const me = run, here = () => me === run && !quit, finish = () => { if (quit) return; quit = true; hush(); ding(); later(500, done); }, read = (then) => { line.touched = false; readAloud(line, text, () => { if (here() && then) then(); }, .8); }, box = el('div', 'enders');
+  box.append(btn('help again', EARPIC, () => read()), btn('help fin', more ? '다음 문장' : '다 했어요', finish)); box.firstChild.setAttribute('aria-label', '다시 듣기'); tools.append(box); title('따라 말해 봐요'); probe.q = null; probe.go = finish; line.touched = false;
+  const bar = el('div', 'rec'), mic = btn('mic', MICPIC, () => { if (rec) return rec.stop(); mic.disabled = true; line.classList.add('busy'); const end = () => { rec = null; mic.disabled = false; mic.className = 'mic'; mic.style.removeProperty('--v'); line.classList.remove('busy'); };
+    hush(); const r0 = record({ start() { if (!here()) return; rec = r0; mic.disabled = false; mic.className = 'mic on'; title('지금 말해요!'); }, level(v) { mic.style.setProperty('--v', Math.min(1, v * 2.2).toFixed(2)); },
+      done(b) { end(); if (!here()) return; if (!b) return title('다시 해 볼까요?'); mine = b; my.hidden = false; title('내 목소리예요'); replay(b, () => { if (!here()) return; ding(); title('참 잘했어요!'); speak(ko('참 잘했어요!')); }); },
+      fail() { end(); if (!here()) return; title('따라 말해 봐요'); note('마이크를 켜 주세요. 설정에서 허용할 수 있어요', 5000); } }); }), my = btn('mic me', MEPIC, () => { if (mine && !rec) { title('내 목소리예요'); replay(mine); } });
+  mic.setAttribute('aria-label', '녹음하기'); my.setAttribute('aria-label', '내 목소리 듣기'); my.hidden = true; if (canRec()) { bar.append(mic, my); $('play').querySelectorAll('.rec').forEach(e => e.remove()); line.after(bar); }
+  speak(ko('따라 말해 봐요.')); later(2400, () => { if (line.touched || !here() || rec || mic.disabled) return; read(() => { if (!canRec() || rec || mine || mic.disabled) return; mic.classList.add('call'); speak(ko('마이크를 누르고 말해 봐요.')); }); });
 }
 
 /* ===== 오늘의 게임 (기록하지 않음) ===== */
