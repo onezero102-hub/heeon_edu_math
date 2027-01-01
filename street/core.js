@@ -13,7 +13,7 @@
   // f 는 화면이 바뀌면 부르지 않는다
   const later = (ms, f) => { const r = run; return setTimeout(() => { if (r === run) f(); }, ms); }, safe = (f) => { const r = run; return (...a) => { if (r === run) f(...a); }; };
   // 마지막으로 머문 큰 화면. 놀이를 하다가 뒤로 가면 거기로 돌아간다
-  let hub = null; NS.hub = (name, f) => { hub = { name, f }; }; NS.back = () => hub && hub.name !== 'home' && sc.name !== hub.name ? hub.f() : NS.home();
+  let hub = null; NS.hub = (name, f) => { hub = { name, f }; }; NS.back = () => sc.leave ? sc.leave() : hub && hub.name !== 'home' && sc.name !== hub.name ? hub.f() : NS.home();
   const go = (s) => { run++; NS.hush(); fx.replaceChildren(); if (bonus5 && !['round', 'end'].includes(s.name)) bonus5 = false; sc = s; NS.scene = s; guard = Date.now() + 320; document.querySelectorAll('.over,#parent').forEach(e => e.remove()); draw(); wake(); if (s.enter) s.enter(); };
   // 3초 쉬면 다음에 만질 것 하나만 세 번 움직이고 8초 쉰다
   const wake = (ms = 3000) => { clearTimeout(idle); idle = later(ms, () => { const e = !P && sc.hint && !sc.busy && sc.hint(); if (e) cls(e, 'pulse'); wake(11300); }); };

@@ -134,7 +134,7 @@
   const save = () => store.set('go', JSON.stringify(go)); save();
   // 하루를 시작할 때의 모습을 적어 두고, 오늘만 지울 때 그리로 돌아간다. 암호와 설정은 어느 쪽도 건드리지 않는다
   const snap = () => { const d = today(), s = store.json('snap'); if (!s || s.d !== d) store.set('snap', JSON.stringify({ d, go, log })); };
-  const wipe = (onlyToday) => { const s = store.json('snap'), put = (k, v) => { try { localStorage.setItem(P + k, JSON.stringify(v)); } catch {} }, cut = (...k) => k.forEach(x => { try { localStorage.removeItem(P + x); } catch {} }); store.set = () => {}; cut('day'); if (onlyToday && s) { put('go', s.go); put('log', s.log); put('data', data.filter(e => e.d !== today())); } else cut('go', 'log', 'data', 'recent', 'homes', 'seen', 'snap'); location.reload(); };
+  const wipe = (onlyToday) => { const s = store.json('snap'), put = (k, v) => { try { localStorage.setItem(P + k, JSON.stringify(v)); } catch {} }, cut = (...k) => k.forEach(x => { try { localStorage.removeItem(P + x); } catch {} }); store.set = () => {}; cut('day'); if (onlyToday && s) { put('go', s.go); put('log', s.log); put('data', data.filter(e => e.d !== today())); put('quiz', (store.json('quiz') || []).filter(e => e.d !== today())); } else cut('go', 'log', 'data', 'quiz', 'recent', 'homes', 'seen', 'snap'); location.reload(); };
   // d 날짜, r 판, q 식, ok 첫 답이 맞음, w 틀린 답들, p 놀이 중 막힌 횟수, ms 첫 답까지, hid 그림을 가림, aid 도움 그림, idle 헛누름, rush 장난 의심
   const data = store.json('data') || [], addData = (e) => { data.push(e); data.splice(0, data.length - 4000); store.set('data', JSON.stringify(data)); };
   const addLog = (e) => { log.push(e); log.splice(0, log.length - 200); store.set('log', JSON.stringify(log)); };
