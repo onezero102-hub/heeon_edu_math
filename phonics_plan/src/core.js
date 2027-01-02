@@ -166,9 +166,10 @@ const songOf = (u, turn) => SONGS[u][turn % 2]; // 처음은 노래, 다시 하�
 const tally = (steps) => { const n = {}; steps.forEach(s => { if (s.q && s.p > 1) n[s.q.w] = (n[s.q.w] || 0) + 1; }); return n; };
 const rotate = (a, n) => a.length ? [...a.slice(n % a.length), ...a.slice(0, n % a.length)] : [];
 
+const tells = (set, turn) => { const n = SENT[set].length, i = turn * 2 % n; return n < 2 ? [{ a: 'tell', p: 5, set, one: i }] : [{ a: 'tell', p: 5, set, one: i, more: 1 }, { a: 'tell', p: 5, set, one: (i + 1) % n }]; }; // 1권도 문장 둘
 function buildLesson(st, l, turn, pure) { // pure: 지도에서 직접 누른 소리. 어제 소리를 끼우지 않고 보기도 같은 묶음에서만
   const u = l.u, steps = [{ a: 'song', p: 0, u, id: songOf(u, turn) }];
-  if (l.b === 1) { rotate(wordsOf(u), turn).slice(0, 3).forEach(w => steps.push(Q(4, firstQ(st, u, { w }), { core: 1 }))); return [...steps, { a: 'tell', p: 5, set: u }]; }
+  if (l.b === 1) { rotate(wordsOf(u), turn).slice(0, 3).forEach(w => steps.push(Q(4, firstQ(st, u, { w }), { core: 1 }))); return [...steps, ...tells(u, turn)]; }
   if (!pure) steps.push(...warmup(st, [u]));
   const bw = rotate(l.read, turn), nw = rotate(freshWords(u), turn), [A, B, C0] = bw, N = nw[0], N2 = nw[1];
   // 만들기 셋, 읽기 셋. 한 단어는 두 번까지
@@ -185,7 +186,7 @@ function buildMagic(st, turn) { // 3-0: 이미 읽는 짧은 단어에 e 붙이�
 }
 function buildReview(st, l, turn) { // 묶음 복습: 그 묶음의 소리끼리만 견준다
   const us = l.units && l.units.length ? l.units : team(l).filter(x => x.u).map(x => x.u), lead = us[turn % us.length], steps = [{ a: 'song', p: 0, u: lead, id: SONGS[lead][1] }];
-  if (l.b === 1) { mix(us).slice(0, 6).forEach(u => steps.push(Q(4, firstQ(st, u, { review: 1 }), { core: 1 }))); return [...steps, { a: 'tell', p: 5, set: l.id }]; }
+  if (l.b === 1) { mix(us).slice(0, 6).forEach(u => steps.push(Q(4, firstQ(st, u, { review: 1 }), { core: 1 }))); return [...steps, ...tells(l.id, turn)]; }
   const all = us.flatMap(u => bookWords(u).filter(w => w !== byId[u].pat).map(w => [w, u])); let best = null; // 세 단어가 한 글자씩 바뀌며 이어지게
   for (let t = 0; t < 200; t++) { const c = mix(all).slice(0, 3); if (new Set(c.map(x => x[1])).size < Math.min(3, us.length)) continue; const s = chainScore(c); if (!best || s > best.s) best = { c, s }; }
   steps.push(...makes(st, best.c, us)); const done = best.c.map(x => x[0]), us2 = mix(us).sort((a, b) => best.c.some(x => x[1] === a) - best.c.some(x => x[1] === b)), rd = []; for (let i = 0; rd.length < 3 && i < 8; i++) { const u = us2[i % us2.length], w = mix(bookWords(u)).find(x => !done.includes(x) && !rd.some(r => r[0] === x)); if (w) rd.push([w, u]); }

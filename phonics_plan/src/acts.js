@@ -144,7 +144,8 @@ function magicE(s, done) {
 /* ===== 이어 듣기: 세 문장을 처음부터 끝까지. 문항은 없다 ===== */
 function tell(s, done, k = s.one || 0) { // one: 그 문장 하나만 듣고 한 번 더 천천히
   setStage('story'); const one = s.one !== undefined, x = SENT[s.set][k], a = area(), low = H < 500, line = sentLine(x, a.top - (low ? 8 : 0), a.h * .32); if (x.blank) line.spans.forEach(e => { if (e.word.replace(/[^A-Za-z]/g, '') === x.blank) e.classList.add('mine'); }); line.ko(); if (one) title('문장을 들어요'); else if (!k) title('이야기를 들어요'); scene(x.scene, a.top + a.h * (one ? low ? .55 : .57 : .68), a.h * (one ? .44 : .58)).forEach(e => e.g.firstChild.classList.add('sway'));
-  probe.q = null; probe.go = () => {}; later(500, () => readAloud(line, x.t, () => later(600, () => { if (!one && k < 2) return tell(s, done, k + 1); ender(line, x.t, done, s.more); })));
+  probe.q = null; probe.go = () => {}; later(500, () => readAloud(line, x.t, () => later(600, () => { const go = !one && k < 2; ender(line, x.t, go ? () => tell(s, done, k + 1) : done, go || s.more); // 어느 권이든 단추를 눌러야 넘어간다
+    })));
 }
 // 문장 끝: 저절로 넘어가지 않는다. 단어를 눌러 보고, 따라 말해 녹음하고, 단추를 누르면 끝난다
 const MICPIC = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="6" width="20" height="33" rx="10"/><path d="M13 30a19 19 0 0038 0M32 49v9M22 58h20"/></svg>', MEPIC = '<svg viewBox="0 0 64 64" aria-hidden="true"><path class="f" d="M20 12l32 20-32 20z"/></svg>';
