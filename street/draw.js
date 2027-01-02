@@ -28,7 +28,7 @@
   const OPS = { '+': ['plus', '더하기'], '−': ['minus', '빼기'], '×': ['times', '곱하기'] };
   const words = (q) => [0, 1].map(k => q.xs[0] + q.ops.map((o, i) => ` ${OPS[o][k]} ${q.xs[i + 1]}`).join(''));
   const V = { eun,
-    ask: (q) => q.xs ? words(q) : [`${q.a} ${OPS[q.op][0]} ${q.b}`, `${q.a} ${OPS[q.op][1]} ${q.b}`],
+    ask: (q) => q.xs ? [`${words(q)[0]} equals?`, `${words(q)[1]}${eun(q.xs[2])}?`] : [`${q.a} ${OPS[q.op][0]} ${q.b} equals?`, `${q.a} ${OPS[q.op][1]} ${q.b}${eun(q.b)}?`],
     full: (q) => q.xs ? [`${words(q)[0]} equals ${q.v}!`, `${words(q)[1]}${eun(q.xs[2])} ${q.v}!`] : [`${q.a} ${OPS[q.op][0]} ${q.b} equals ${q.v}!`, `${q.a} ${OPS[q.op][1]} ${q.b}${eun(q.b)} ${q.v}!`],
     no: (n) => [`Not ${n}. Try again!`, `${n} 아니야. 다시 해 보자!`], nope: ['Not that one. Try again!', '그거 아니야. 다시 해 보자!'],
     same: ['Not the same. Try again!', '답이 달라. 다시 해 보자!'], list: (a) => [a.join(', ') + '!', a.join(', ') + '!'], two: (a) => [a.join(', ') + '...', a.join(', ') + '...'],

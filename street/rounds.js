@@ -100,7 +100,7 @@
 
   // ---- 10 짝꿍: 셋 가운데 더해서 10 이 되는 둘을 누르면 꽉 찬 열 칸이 되고 식이 10+몇 으로 바뀐다 ----
   const Bud = {
-    init() { t.stage = 0; t.sel = -1; const [x, y, z] = t.it.xs; t.pair = x + y === 10 ? [0, 1] : y + z === 10 ? [1, 2] : [0, 2]; const w = (k) => t.it.xs.join(` ${['plus', '더하기'][k]} `), v = t.it.q.v; t.it.q.say = [`${w(0)} equals ${v}!`, `${w(1)}${V.eun(z)} ${v}!`]; }, ask() { say([t.it.xs.join(' plus '), t.it.xs.join(' 더하기 ')]); },
+    init() { t.stage = 0; t.sel = -1; const [x, y, z] = t.it.xs; t.pair = x + y === 10 ? [0, 1] : y + z === 10 ? [1, 2] : [0, 2]; const w = (k) => t.it.xs.join(` ${['plus', '더하기'][k]} `), v = t.it.q.v; t.it.q.say = [`${w(0)} equals ${v}!`, `${w(1)}${V.eun(z)} ${v}!`]; }, ask() { say([`${t.it.xs.join(' plus ')} equals?`, `${t.it.xs.join(' 더하기 ')}${V.eun(t.it.xs[2])}?`]); },
     draw(L, g) {
       const { xs, q, opts } = t.it, H = L.bot - L.top, side = L.small && L.wide;
       if (t.stage) { const p = t.p = spaces(L, q, 2); mate(L, g, p); g.append(key(equation(q, L.W / 2, p.cy, p.z, t.ans), 'eq')); const own = xs[t.pair[0]], lid = closed(p, 0, own); g.append(lid); trayAt(g, p, 1); for (let i = 0; i < q.b; i++) { const [x, y] = cell(p, 1, i); g.append(at(x, y, bit(p.s * .4, '#9A6BF0'), t.help ? T(0, 0, 11 + i, p.s * .42, '#fff') : null)); } if (t.pop) { t.pop = false; cls(lid, 'pop'); } if (!t.ok) t.h = options(L, g, p, opts); return; }
